@@ -15,11 +15,9 @@ que no existe, sin cambiar nada ni hacer `commit`; uno autorizado, el 404 de
 siempre. Al cerrar se guardan `cerrado_en` y `cerrado_por`; al reabrir,
 `reabierto_en` y `reabierto_por` y el cierre a nulo (tres columnas nulables
 nuevas en `PeriodoORM`, que `esquema.py` añade al arrancar). Hay un log INFO
-`[periodo] cerrado 11/2026 por <usuario>`. Quién cerró no sale en ninguna
-respuesta (D6). El cuadrante trae `puede_cerrar_periodo` del que pregunta, y
-`app.js` solo enseña los dos botones con un `true` (`false`, `null` o la clave
-ausente los ocultan). El 403 sale por el toast de siempre. El proxy del front
-y el transfer no se tocan.
+`[periodo] cerrado 11/2026 por <usuario>`; quién cerró no sale en ninguna
+respuesta (D6). El cuadrante trae `puede_cerrar_periodo` y `app.js` enseña los
+dos botones solo con `true`. Proxy del front y transfer, sin tocar.
 
 ## Tareas y commits
 
@@ -48,17 +46,15 @@ y el transfer no se tocan.
   `interface_adapters/api/{app,routes,schemas}.py`.
 - front: `static/js/app.js` (`state.puedeCerrarPeriodo`, `aplicarCuadrante`,
   `renderCabecera`). `index.html` y el proxy, sin tocar.
-- infra: `00_vars_dedicacion.ps1`, `create_api_dedicacion.ps1` (UTF-8 con BOM,
-  CRLF, ASCII, como estaban), `README_dedicacion.md` (§3 ter).
-- docs: `ARCHITECTURE.md` (regla 25 `#regla-cierre` y endpoints),
-  `INTEGRACION.md` (§3, §5, cadena de identidad y una fila en §7).
+- infra: `00_vars_dedicacion.ps1`, `create_api_dedicacion.ps1` (BOM, CRLF y
+  ASCII, como estaban), `README_dedicacion.md` (§3 ter). docs: `ARCHITECTURE.md`
+  (regla 25 `#regla-cierre`, endpoints), `INTEGRACION.md` (§3, §5, identidad, §7).
 - Tests nuevos: `services/dedicacion-api/tests/test_f046_permiso_cierre_api.py`
   (99), `services/dedicacion-front/tests/test_f046_permiso_cierre_front.py`
   (19, en node), `tests/test_f046_docs_infra.py` (25, uno de ellos ejecuta en
   PowerShell el bloque real de `create_api`).
-- Test cambiado (lista CERRADA de requirements §6, sin otro):
-  `services/dedicacion-api/tests/test_f034_rutas.py`, `CAMPOS_CUADRANTE` +
-  `"puede_cerrar_periodo"`. Ningún otro test anterior se tocó ni se puso rojo.
+- Test cambiado (lista CERRADA, requirements §6): `test_f034_rutas.py`,
+  `CAMPOS_CUADRANTE` + `"puede_cerrar_periodo"`. Ningún otro se tocó.
 
 ## Decisiones y desviaciones
 
@@ -71,26 +67,19 @@ y el transfer no se tocan.
 2. **T10 la hice yo** (la tarea dice «el líder»). Lo pedían `implementer.md`
    («Documento del ecosistema»: la frontera es «sí» y `CLAUDE.md` declara
    `azure-apps`) y el encargo. Hice `pull --rebase` antes (sin conflicto, ya
-   estaba al día), toqué solo `dedicacion.md`, en un commit aparte y sin push.
-   Lo marqué «sin desplegar a 2026-11-28», como hizo F-078.
+   estaba al día); solo `dedicacion.md`, commit aparte, sin push, «sin desplegar».
 3. **RED de T7 y T8 con `git stash`**: en T7 escribí los scripts antes que el
-   test. La fase RED la demostré ejecutando los tests contra el árbol sin esos
-   cambios (`git stash push -- infra/` o `-- docs/`, pytest, `git stash pop`).
-   Las trazas están abajo.
-4. **R18 con el mes abierto**: `#btn-reabrir` no lleva `oculto` (design §8:
-   `oculto` solo si `!puede`), pero está dentro de `#aviso-cerrado`, que sí lo
-   lleva, así que no se ve. El test lo dice así.
+   test; la RED, con los tests contra el árbol sin esos cambios
+   (`git stash push -- infra/` o `-- docs/`, pytest, `git stash pop`).
+4. **R18, mes abierto**: `#btn-reabrir` sin `oculto` (design §8), pero dentro
+   de `#aviso-cerrado`, que sí lo lleva: no se ve.
 5. **R19 sin código nuevo** (design §8): el test pasa desde el principio y fija
    que el 403 llega al toast de error, por el `api()` real con un `fetch`
    doble, sin `cargarPeriodo`.
-6. `#regla-cierre` va como punto 25 de «Semántica de dominio». No la añadí a
-   la lista de anclas de la cabecera: esa lista es la de las reglas que vigila
-   `test_f002_fuente_unica.py` del transfer.
-7. En `INTEGRACION.md` añadí una fila a §7 («vaciar o quitar la variable»).
-   R21 no la pide, pero es lo que se rompe; también está en `azure-apps`.
-8. `create_api` **no aborta** si la variable falta o está vacía: un
-   `Write-Warning` que nombra la variable y el README, 3 ter. La variable no
-   entra en la lista de obligatorias del `foreach`.
+6. `#regla-cierre`, punto 25 de «Semántica de dominio»; no va en la lista de
+   anclas de la cabecera (la que vigila `test_f002_fuente_unica.py`).
+7. Fila nueva en §7 de `INTEGRACION.md` (y `azure-apps`): «vaciar la variable».
+8. `create_api` **no aborta** sin la variable: `Write-Warning` con el README.
 
 ## Fase RED (trazas reales)
 
@@ -198,7 +187,18 @@ reviewer (`azure-apps` `05fc07a`) · R24 → MANUAL M1.
 
 ## Salida de `init.sh`
 
-PENDIENTE_INIT
+Primera pasada: **un `[KO]`**, mío: `test_f019_r22_ningun_test_lanza_subprocesos_con_timeout_literal`
+cazó el `timeout=120` literal del test de PowerShell. Lo escalé con
+`escalar_timeout` (`f7806e9`; el guardián no se toca). Segunda pasada, **sin `[KO]`**, `exit=0`:
+
+```
+[OK] pytest en verde (con medición de cobertura)      2344 passed, 47 skipped in 1247.07s
+[OK] servicio api / front / transfer: pytest en verde (caché del verde de las 12:55-12:59)
+[OK] PUERTA COBERTURA: 100.0% de 33 líneas cambiadas cubiertas (33/33, umbral 90% (del nivel critico)...)
+[OK] PUERTA TAMAÑO: F-046 dentro de los topes (requirements 141/150, design 220/250, impl 214/220)
+[OK] PUERTA CARRIL: N/A (F-046 es de nivel critico: no declara límites)
+[OK] CAPA E2E: N/A (ningún servicio declara el bloque e2e)
+```
 
 ## Pendiente
 
@@ -211,4 +211,10 @@ PENDIENTE_INIT
 
 ## Evidencias
 
-PENDIENTE_EVIDENCIAS
+| Evidencia | Valor real |
+|---|---|
+| Tests | api 1947 passed (177,6 s); front 790 passed (174,2 s); transfer 2021 passed (47,8 s); raíz 2344 passed, 47 skipped (1247 s). Los 19 del front, `passed` con node |
+| Cobertura de líneas cambiadas | 100,0 % (33/33), umbral 90 % |
+| Mutación | se lanza en la pasada de campaña, tras el APPROVED (`critico`: exigida) |
+| Capa e2e | N/A (`CAPA E2E` de `init.sh`) |
+| JS y PowerShell | sin cobertura ni mutación de Python; cubiertos con node (código real de `app.js`) y PowerShell (bloque real de `create_api`) |
