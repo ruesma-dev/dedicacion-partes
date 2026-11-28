@@ -81,7 +81,9 @@ Hexagonal estricto:
   (contenedor de dependencias), `app.py`.
 
 Endpoints bajo `/api/v1`: `health`, `sync` y `sync/preview`, CRUD de
-`periodos` (crear/cerrar/reabrir/copiar-anterior), `cuadrante`, sustitución
+`periodos` (crear/cerrar/reabrir/copiar-anterior; cerrar y reabrir, solo los
+autorizados, 403 al resto, [`#regla-cierre`](#regla-cierre)), `cuadrante`
+(con `puede_cerrar_periodo` del que pregunta), sustitución
 atómica de asignaciones por trabajador, `deshacer` (solo lo propio,
 [`#regla-deshacer`](#regla-deshacer)), `completar` (lote «completar al
 100 %» en una obra, [`#regla-completar`](#regla-completar)), `export.xlsx`,
@@ -1366,6 +1368,41 @@ Réplica del patrón validado en `partes-transfer`. Contrato de dos fases:
     2026-10-29 (D16 = C: también los vinculados; D17 = A: la casilla sale
     desmarcada) y el 2026-10-30 (D19, «b»: la `Postv-` omitida tras
     resolver su partida cubre solo esa) · F-054, `specs/F-054-sync-trae-porcentajes/requirements.md`.*
+25. <a id="regla-cierre"></a>**Cerrar y reabrir el periodo, solo ciertos
+    usuarios.** `POST /api/v1/periodos/{a}/{m}/cerrar` y `…/reabrir` (el
+    mismo permiso para las dos) solo los atiende la api si el usuario que
+    llega en `X-Usuario` (Easy Auth, vía el front; sin cabecera, `local`)
+    está en `USUARIOS_CIERRE_PERIODO`, variable de la api: cuentas
+    separadas por comas o puntos y coma, sin entradas vacías.
+
+    - **Cómo se compara**: con la clave de usuario de
+      [`#regla-deshacer`](#regla-deshacer), sin mayúsculas ni espacios en
+      los extremos; el interior no se toca (`ana` no es `ana.perez@…`). Una
+      sola función: `dedicacion-api/domain/permisos.py`.
+    - **Lista vacía = nadie**, `local` incluido: un olvido al desplegar
+      nunca abre el cierre a todos. En local se pone `local` en el `.env`.
+    - **Al resto, 403** con «Cerrar y reabrir el periodo está reservado a
+      los usuarios autorizados; «usuario» no lo está.», sin cambiar el
+      periodo ni hacer `commit`, y **antes** de mirar si existe (un no
+      autorizado recibe 403 también para un mes que no existe; un
+      autorizado, el 404 de siempre). El mensaje nunca enumera a los
+      autorizados. Ninguna otra ruta pide este permiso.
+    - **Quién y cuándo**: al cerrar, `periodo.cerrado_en` y `cerrado_por`;
+      al reabrir, `reabierto_en` y `reabierto_por`, y el cierre a nulo (un
+      cierre posterior no borra la reapertura). El usuario, tal cual llega.
+      Más un log INFO (`[periodo] cerrado 11/2026 por …`). **No se enseña**
+      en ninguna respuesta.
+    - **El front no decide**: el cuadrante trae `puede_cerrar_periodo` del
+      que pregunta, con esta misma regla; sin un `true` (también sin la
+      clave, una api de antes), «Cerrar periodo» y «Reabrir» se ocultan. El
+      aviso «Periodo cerrado: solo lectura.» se ve igual. `app.js` no guarda
+      ninguna lista.
+    - El permiso vale lo que vale el ingress interno de la api
+      (sección «Topología», más abajo): no lo empeora ni lo arregla.
+
+    *Decidido por Pablo Gris el 2026-11-28 (D1-D8 en la (a): «ok»), a
+    petición de negocio del 2026-11-22 («abrir y cerrar solo ciertos
+    usuarios») · F-046, `specs/F-046-permiso-cerrar-periodo/requirements.md`.*
 
 ## Acceso a datos y sistemas externos
 

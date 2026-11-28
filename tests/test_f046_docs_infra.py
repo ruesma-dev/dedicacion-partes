@@ -10,6 +10,8 @@ Trazabilidad con `specs/F-046-permiso-cerrar-periodo/requirements.md`:
     variable de la copia local y avisa sin abortar si viene vacía (el bloque
     REAL del script se ejecuta en PowerShell; sin PowerShell, ese test se
     salta con su motivo); `README_dedicacion.md` lleva el paso MANUAL.
+  - R21: `#regla-cierre` en `docs/ARCHITECTURE.md` y la variable, el 403,
+    `puede_cerrar_periodo` y la cadena de identidad en `docs/INTEGRACION.md`.
 
 Sin red, sin Azure: el bloque se ejecuta con `$entorno` de mentira y nunca
 llama a `az`. Las cuentas son de ejemplo (`@ejemplo`).
@@ -187,3 +189,80 @@ def test_f046_r22_readme_lleva_el_paso_manual():
     assert "#regla-cierre" in seccion
     # Sin cuentas: solo los marcadores.
     assert not re.search(r"[\w.-]+@[\w-]+\.\w+", seccion)
+
+
+# ================================== R21 ================================= #
+ARQUITECTURA = RAIZ / "docs" / "ARCHITECTURE.md"
+INTEGRACION = RAIZ / "docs" / "INTEGRACION.md"
+
+
+def _regla_cierre() -> str:
+    """El punto `#regla-cierre` de «Semántica de dominio», hasta el
+    siguiente punto o sección."""
+    texto = ARQUITECTURA.read_text(encoding="utf-8")
+    m = re.search(r'^\d+\. <a id="regla-cierre"></a>.*?(?=^\d+\. <a id=|^## )',
+                  texto, re.DOTALL | re.MULTILINE)
+    assert m, "no está `#regla-cierre` en docs/ARCHITECTURE.md"
+    return " ".join(m.group(0).split())
+
+
+def _seccion(texto: str, titulo: str) -> str:
+    m = re.search(rf"^## {re.escape(titulo)}.*?(?=^## )", texto,
+                  re.DOTALL | re.MULTILINE)
+    assert m, f"no está la sección «{titulo}»"
+    return m.group(0)
+
+
+@pytest.mark.parametrize("pieza", [
+    "USUARIOS_CIERRE_PERIODO",                 # quién
+    "domain/permisos.py",                      # una sola función
+    "#regla-deshacer",                         # cómo se compara
+    "sin mayúsculas ni espacios en los extremos",
+    "403",                                     # al resto
+    "antes** de mirar si existe",
+    "cerrado_por", "reabierto_en", "reabierto_por",   # quién y cuándo
+    "Lista vacía = nadie",                     # lista vacía
+    "puede_cerrar_periodo",
+    "F-046",
+])
+def test_f046_r21_architecture_lleva_la_regla_cierre(pieza):
+    assert pieza in _regla_cierre()
+
+
+def test_f046_r21_architecture_la_regla_va_en_semantica_de_dominio():
+    texto = ARQUITECTURA.read_text(encoding="utf-8")
+    semantica = _seccion(texto, "Semántica de dominio imprescindible")
+    assert '<a id="regla-cierre"></a>' in semantica
+    # Y los endpoints de `periodos` remiten a ella.
+    endpoints = " ".join(texto[texto.index("Endpoints bajo `/api/v1`"):]
+                         .split("\n\n", 1)[0].split())
+    assert "[`#regla-cierre`](#regla-cierre)" in endpoints
+
+
+def test_f046_r21_integracion_variable_en_el_3():
+    seccion = _seccion(INTEGRACION.read_text(encoding="utf-8"),
+                       "3 · Variables de entorno")
+    api = seccion.split("### `dedicacion-front`", 1)[0]
+    [fila] = [ln for ln in api.splitlines()
+              if ln.startswith("| `USUARIOS_CIERRE_PERIODO` |")]
+    assert "nadie" in fila and "nunca" in fila
+    assert "#regla-cierre" in fila
+
+
+def test_f046_r21_integracion_403_y_puede_cerrar_en_el_5():
+    seccion = " ".join(_seccion(INTEGRACION.read_text(encoding="utf-8"),
+                                "5 · Qué exponemos").split())
+    assert "Desde F-046" in seccion
+    assert "**403**" in seccion and "puede_cerrar_periodo" in seccion
+    assert "quién cierra y reabre (F-046)" in seccion        # el diagrama
+    assert "decide además quién cierra y reabre el periodo" in seccion
+
+
+def test_f046_r21_ninguna_cuenta_en_la_documentacion_de_f046():
+    """Ni en la regla ni en lo que F-046 añade a INTEGRACION: solo
+    marcadores."""
+    texto = INTEGRACION.read_text(encoding="utf-8")
+    trozos = [_regla_cierre()] + [
+        p for p in texto.split("\n\n") if "F-046" in p]
+    for trozo in trozos:
+        assert not re.search(r"[\w.-]+@[\w-]+\.\w+", trozo), trozo[:80]
