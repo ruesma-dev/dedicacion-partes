@@ -176,6 +176,9 @@ $ python -m pytest tests/test_f046_docs_infra.py -k r21 -q -p no:cacheprovider -
   vacías, cuadrante siempre `true`, vacía = `local`, comprobar `local` en vez del usuario,
   quién/cuándo, y cinco en `app.js`. Tabla en `progress/mutacion_F-046.md`. Ninguno
   destapó un fallo de producción.
+- **`init.sh` final** (sobre `141169a`), **sin `[KO]`**, `exit=0`: raíz 2344 passed, 47
+  skipped (827,9 s); api 1947 passed (108,1 s); front 790 passed (112,1 s); transfer en verde
+  (caché); PUERTA COBERTURA 100,0 % (33/33); PUERTA TAMAÑO impl 211/220; CAPA E2E N/A.
 
 ## Salida de `init.sh`
 
