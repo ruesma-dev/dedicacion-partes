@@ -38,48 +38,27 @@ dos botones solo con `true`. Proxy del front y transfer, sin tocar.
 
 ## Ficheros
 
-- api: `domain/permisos.py` (nuevo), `domain/errors.py` (`SinPermisoPeriodo`),
-  `domain/ports.py` (`cambiar_estado(..., usuario)`), `config/settings.py`
-  (`usuarios_cierre_periodo: str = ""`), `.env.example`,
-  `application/use_cases.py` (`CambiarEstadoPeriodo`),
-  `infrastructure/db/orm_models.py`, `infrastructure/db/repositories.py`,
-  `interface_adapters/api/{app,routes,schemas}.py`.
-- front: `static/js/app.js` (`state.puedeCerrarPeriodo`, `aplicarCuadrante`,
-  `renderCabecera`). `index.html` y el proxy, sin tocar.
-- infra: `00_vars_dedicacion.ps1`, `create_api_dedicacion.ps1` (BOM, CRLF y
-  ASCII, como estaban), `README_dedicacion.md` (§3 ter). docs: `ARCHITECTURE.md`
-  (regla 25 `#regla-cierre`, endpoints), `INTEGRACION.md` (§3, §5, identidad, §7).
-- Tests nuevos: `services/dedicacion-api/tests/test_f046_permiso_cierre_api.py`
-  (99), `services/dedicacion-front/tests/test_f046_permiso_cierre_front.py`
-  (19, en node), `tests/test_f046_docs_infra.py` (25, uno de ellos ejecuta en
-  PowerShell el bloque real de `create_api`).
-- Test cambiado (lista CERRADA, requirements §6): `test_f034_rutas.py`,
-  `CAMPOS_CUADRANTE` + `"puede_cerrar_periodo"`. Ningún otro se tocó.
+- api: `domain/permisos.py` (nuevo), `domain/{errors,ports}.py`, `config/settings.py`,
+  `.env.example`, `application/use_cases.py`, `infrastructure/db/{orm_models,repositories}.py`,
+  `interface_adapters/api/{app,routes,schemas}.py`. front: `static/js/app.js`.
+- infra: `00_vars_dedicacion.ps1`, `create_api_dedicacion.ps1` (BOM, CRLF y ASCII, como
+  estaban), `README_dedicacion.md` (§3 ter). docs: `ARCHITECTURE.md` (regla 25), `INTEGRACION.md`.
+- Tests nuevos: `test_f046_permiso_cierre_api.py` (99), `test_f046_permiso_cierre_front.py`
+  (19, node), `tests/test_f046_docs_infra.py` (25; uno ejecuta en PowerShell el bloque real).
+- Test cambiado (lista CERRADA, requirements §6): `test_f034_rutas.py`, `CAMPOS_CUADRANTE`.
 
 ## Decisiones y desviaciones
 
-1. **`.env.example` con `USUARIOS_CIERRE_PERIODO=local`**, como dicen R3 y
-   design §4. El encargo del líder decía «vacía en `.env.example` e
-   `infra/00_vars_dedicacion.ps1`». Sigo la spec aprobada: `local` no es una
-   cuenta ni un dato personal, y con la variable vacía el M1 del humano no
-   podría cerrar en local (D7). En `infra/` sí va vacía. Si el líder prefiere
-   vacía también en el ejemplo, es una línea más el test de R3.
-2. **T10 la hice yo** (la tarea dice «el líder»). Lo pedían `implementer.md`
-   («Documento del ecosistema»: la frontera es «sí» y `CLAUDE.md` declara
-   `azure-apps`) y el encargo. Hice `pull --rebase` antes (sin conflicto, ya
-   estaba al día); solo `dedicacion.md`, commit aparte, sin push, «sin desplegar».
-3. **RED de T7 y T8 con `git stash`**: en T7 escribí los scripts antes que el
-   test; la RED, con los tests contra el árbol sin esos cambios
-   (`git stash push -- infra/` o `-- docs/`, pytest, `git stash pop`).
-4. **R18, mes abierto**: `#btn-reabrir` sin `oculto` (design §8), pero dentro
-   de `#aviso-cerrado`, que sí lo lleva: no se ve.
-5. **R19 sin código nuevo** (design §8): el test pasa desde el principio y fija
-   que el 403 llega al toast de error, por el `api()` real con un `fetch`
-   doble, sin `cargarPeriodo`.
-6. `#regla-cierre`, punto 25 de «Semántica de dominio»; no va en la lista de
-   anclas de la cabecera (la que vigila `test_f002_fuente_unica.py`).
-7. Fila nueva en §7 de `INTEGRACION.md` (y `azure-apps`): «vaciar la variable».
-8. `create_api` **no aborta** sin la variable: `Write-Warning` con el README.
+1. **`.env.example` con `USUARIOS_CIERRE_PERIODO=local`**, como R3 y design §4 (el encargo
+   decía vacía): `local` no es una cuenta, y vacía impediría el M1 en local (D7). En `infra/`, vacía.
+2. **T10 la hice yo** (la tarea dice «el líder»), como piden `implementer.md` y el encargo:
+   `pull --rebase` antes, solo `dedicacion.md`, commit aparte, sin push, «sin desplegar».
+3. **RED de T7 y T8 con `git stash`**: en T7 escribí los scripts antes que el test; la RED,
+   con los tests contra el árbol sin esos cambios (`git stash push -- infra/` o `-- docs/`).
+4. **R18, mes abierto**: `#btn-reabrir` sin `oculto` (design §8), dentro de `#aviso-cerrado`.
+5. **R19 sin código nuevo** (design §8): el test fija el 403 en el toast con el `api()` real.
+6. `#regla-cierre`, punto 25; fila nueva en §7 de `INTEGRACION.md` (y `azure-apps`);
+   `create_api` no aborta sin la variable (`Write-Warning` que remite al README, 3 ter).
 
 ## Fase RED (trazas reales)
 
@@ -179,11 +158,24 @@ $ python -m pytest tests/test_f046_docs_infra.py -k r21 -q -p no:cacheprovider -
 16 failed, 9 deselected in 0.23s
 ```
 
-## Tests por requisito
+## Pasada de campaña (tras el APPROVED de la review principal)
 
-R1-R16 → `test_f046_rN_*` del fichero de la api (R3 también en la raíz) ·
-R17-R20 → el del front · R21-R22 → `tests/test_f046_docs_infra.py` · R23 →
-reviewer (`azure-apps` `05fc07a`) · R24 → MANUAL M1.
+- **Observaciones**: O1, README 3 ter: «En Azure, nunca `local` ni `desconocido`», fijado en
+  `test_f046_r22_readme_lleva_el_paso_manual` (RED con `git stash` del README: 1 failed).
+  O4, el doble `_PeriodosMem.cambiar_estado(self, anio, mes, estado, usuario)`, con la firma
+  del original. O5, ruff a 0 en los tres ficheros de test, con el ruff de la raíz y con el
+  de cada servicio (los dos clasifican distinto los imports del servicio: van en su propio
+  bloque). Commit `b950d9c`; los tres ficheros, 99 + 19 + 25 `passed`.
+- **Mutación** (`python -m harness.mutacion --feature F-046`, sobre `b950d9c`): **7
+  generados, 7 muertos, 0 supervivientes**, 0 timeouts, 384,9 s, 4 workers, campaña completa
+  (7 ≤ 100). Las cuatro declaraciones de ficheros sin mutantes (`settings`, `errors`,
+  `ports`, `routes`) están escritas en `progress/mutacion_F-046.md`.
+- **Mutantes a mano sobre la autorización** (7 eran pocos para el riesgo, como en F-078):
+  **19 de 19 muertos**: quitar el permiso, comprobarlo después de leer, `commit` antes,
+  separadores, normalización de lista y de usuario, vacía = todos, subcadena, entradas
+  vacías, cuadrante siempre `true`, vacía = `local`, comprobar `local` en vez del usuario,
+  quién/cuándo, y cinco en `app.js`. Tabla en `progress/mutacion_F-046.md`. Ninguno
+  destapó un fallo de producción.
 
 ## Salida de `init.sh`
 
@@ -207,7 +199,6 @@ cazó el `timeout=120` literal del test de PowerShell. Lo escalé con
   valores reales, están en «⚠» de `progress/current.md` y en
   `infra/README_dedicacion.md`, 3 ter. Nadie del arnés ejecuta nada en Azure.
 - Push del humano: la rama (tras el cierre) y `azure-apps` `05fc07a`.
-- La mutación (exigida en `critico`), en la pasada de campaña.
 
 ## Evidencias
 
@@ -215,6 +206,6 @@ cazó el `timeout=120` literal del test de PowerShell. Lo escalé con
 |---|---|
 | Tests | api 1947 passed (177,6 s); front 790 passed (174,2 s); transfer 2021 passed (47,8 s); raíz 2344 passed, 47 skipped (1247 s). Los 19 del front, `passed` con node |
 | Cobertura de líneas cambiadas | 100,0 % (33/33), umbral 90 % |
-| Mutación | se lanza en la pasada de campaña, tras el APPROVED (`critico`: exigida) |
+| Mutación | herramienta 7/7 muertos, 0 supervivientes (384,9 s); a mano 19/19 muertos |
 | Capa e2e | N/A (`CAPA E2E` de `init.sh`) |
 | JS y PowerShell | sin cobertura ni mutación de Python; cubiertos con node (código real de `app.js`) y PowerShell (bloque real de `create_api`) |
