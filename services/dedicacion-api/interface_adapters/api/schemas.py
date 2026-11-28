@@ -306,6 +306,9 @@ class CuadranteOut(_Base):
     resumen: ResumenOut
     # F-055 (R30): alguna línea del periodo en la cola de propuestas.
     propuestas_en_curso: bool = False
+    # F-046 (R16): si el usuario que pregunta puede cerrar y reabrir el
+    # periodo (`#regla-cierre`). El front solo enseña los botones con `true`.
+    puede_cerrar_periodo: bool = False
 
 
 class PropuestaLineaOut(_Base):

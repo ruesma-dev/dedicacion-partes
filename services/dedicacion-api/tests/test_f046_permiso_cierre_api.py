@@ -9,6 +9,7 @@ Trazabilidad con `specs/F-046-permiso-cerrar-periodo/requirements.md`:
     app real y un contenedor falso (UoW en memoria); R10, con el de F-024.
   - R11-R13, R15: quién y cuándo en `periodo` (repositorio con una sesión
     doble y `esquema.alters_faltantes`, sin PostgreSQL) y que no se enseña.
+  - R16: `puede_cerrar_periodo` en el cuadrante (contenedor de F-024).
 
 Todas las cuentas son de ejemplo (`@ejemplo`): ninguna real entra en el
 repositorio (R3). Sin red ni BBDD.
@@ -525,3 +526,46 @@ def test_f046_r15_la_respuesta_de_cerrar_no_trae_quien(monkeypatch):
     cuerpo = cliente.post(CERRAR, headers=_como("beto@ejemplo")).json()
     assert set(cuerpo) == {"anio", "mes", "estado"}
     assert "beto" not in str(cuerpo)
+
+
+# --------------------------------- R16 --------------------------------- #
+@pytest.mark.parametrize("estado", ["ABIERTO", "CERRADO"])
+@pytest.mark.parametrize(("lista", "usuario", "puede"), [
+    (LISTA, "ana.perez@ejemplo", True),
+    (LISTA, " BETO@Ejemplo ", True),
+    (LISTA, "otra.cuenta@ejemplo", False),
+    (LISTA, "ana", False),
+    (LISTA, None, False),                       # sin cabecera: `local`
+    ("local;ana.perez@ejemplo", None, True),
+    ("", "ana.perez@ejemplo", False),           # lista vacía: nadie
+    ("", None, False),
+])
+def test_f046_r16_cuadrante_dice_si_el_usuario_puede_cerrar(
+        api, estado, lista, usuario, puede):  # noqa: F811
+    """Con el contenedor de F-024: `puede_cerrar_periodo` del que pregunta,
+    con el mes abierto y cerrado."""
+    from domain.models import EstadoPeriodo, Periodo
+
+    cliente, contenedor = api
+    contenedor.settings = contenedor.settings.model_copy(
+        update={"usuarios_cierre_periodo": lista})
+    periodos = contenedor.uow().periodos
+    obtener = periodos.obtener
+
+    def _obtener(a: int, m: int):
+        r = obtener(a, m)
+        return (r[0], Periodo(a, m, EstadoPeriodo(estado))) if r else None
+
+    periodos.obtener = _obtener
+    r = cliente.get(f"{BASE_F024}/cuadrante", headers=_como(usuario))
+    assert r.status_code == 200, r.text
+    cuerpo = r.json()
+    assert cuerpo["periodo"]["estado"] == estado
+    assert cuerpo["puede_cerrar_periodo"] is puede
+
+
+def test_f046_r16_campo_booleano_con_defecto_falso():
+    from interface_adapters.api.schemas import CuadranteOut
+
+    campo = CuadranteOut.model_fields["puede_cerrar_periodo"]
+    assert campo.annotation is bool and campo.default is False

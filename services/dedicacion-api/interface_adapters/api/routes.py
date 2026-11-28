@@ -36,7 +36,7 @@ from domain.errors import (
     TrabajadorNoValido,
 )
 from domain.models import EstadoPeriodo, FiltroEmpresa
-from domain.permisos import autorizados_de
+from domain.permisos import autorizados_de, puede_cerrar_periodo
 from interface_adapters.api.deps import (
     Contenedor,
     obtener_contenedor,
@@ -320,7 +320,8 @@ def obtener_cuadrante(
     anio: int, mes: int, contenedor: Cont, usuario: Usuario,
     empresa: EmpresaQ = None,
 ) -> CuadranteOut:
-    """`puede_deshacer` de cada fila es el del usuario que pregunta (F-027).
+    """`puede_deshacer` de cada fila es el del usuario que pregunta (F-027),
+    y `puede_cerrar_periodo`, también (F-046, R16).
     Un periodo ABIERTO encola sus propuestas pendientes (F-055, R29) y
     publica `propuestas_en_curso`; no las espera (R30)."""
     filtro = _filtro(contenedor, empresa)
@@ -330,6 +331,9 @@ def obtener_cuadrante(
     en_curso, marcas = _encolar(contenedor, anio, mes)
     return CuadranteOut(
         propuestas_en_curso=en_curso,
+        # F-046 (R16): la misma regla que cerrar y reabrir.
+        puede_cerrar_periodo=puede_cerrar_periodo(
+            usuario, _autorizados(contenedor)),
         periodo=a_periodo_out(cuadrante.periodo),
         empresa=cuadrante.empresa,
         obras=[a_obra_out(o) for o in cuadrante.obras],
