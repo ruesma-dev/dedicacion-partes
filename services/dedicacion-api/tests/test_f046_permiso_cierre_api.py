@@ -155,7 +155,7 @@ INEXISTENTE = "/api/v1/periodos/2031/2/{accion}"
 
 class _PeriodosMem:
     """Repositorio de periodos en memoria: anota cada `obtener` y cada
-    `cambiar_estado` (con el usuario, si se lo pasan)."""
+    `cambiar_estado` (con el usuario)."""
 
     def __init__(self, estado: str = "ABIERTO") -> None:
         from domain.models import EstadoPeriodo, Periodo
@@ -170,10 +170,12 @@ class _PeriodosMem:
         p = self.periodos.get((anio, mes))
         return (7, p) if p else None
 
-    def cambiar_estado(self, anio: int, mes: int, estado: str, *usuario):
+    def cambiar_estado(self, anio: int, mes: int, estado: str,
+                       usuario: str):
+        """Firma del original (`PgPeriodoRepository.cambiar_estado`)."""
         from domain.models import EstadoPeriodo, Periodo
 
-        self.cambios.append((anio, mes, estado, *usuario))
+        self.cambios.append((anio, mes, estado, usuario))
         p = Periodo(anio, mes, EstadoPeriodo(estado))
         self.periodos[(anio, mes)] = p
         return p
@@ -199,12 +201,15 @@ def _cliente(monkeypatch, autorizados: str, estado: str = "ABIERTO"):
     `settings` traen `USUARIOS_CIERRE_PERIODO = autorizados`."""
     from types import SimpleNamespace
 
-    from config.settings import Settings
     from fastapi.testclient import TestClient
+
+    monkeypatch.delenv("USUARIOS_CIERRE_PERIODO", raising=False)
+    # Los del servicio, en su propio bloque: así el orden vale igual con el
+    # ruff de la raíz y con el del servicio (los clasifican distinto).
+    from config.settings import Settings
     from interface_adapters.api.app import build_app
     from interface_adapters.api.deps import obtener_contenedor
 
-    monkeypatch.delenv("USUARIOS_CIERRE_PERIODO", raising=False)
     settings = Settings(_env_file=None, usuarios_cierre_periodo=autorizados)
     uow = _UowMem(estado)
     contenedor = SimpleNamespace(settings=settings, uow=lambda: uow)
@@ -415,9 +420,9 @@ def _repo_con(estado: str = "ABIERTO", **columnas):
 
 
 def _reciente(momento) -> bool:
-    from datetime import datetime, timedelta, timezone
+    from datetime import UTC, datetime, timedelta
 
-    ahora = datetime.now(timezone.utc)
+    ahora = datetime.now(UTC)
     return (momento is not None and momento.tzinfo is not None
             and ahora - timedelta(seconds=60) <= momento <= ahora)
 
@@ -442,9 +447,9 @@ def test_f046_r11_la_ruta_pasa_el_usuario_al_repositorio(monkeypatch):
 
 # --------------------------------- R12 --------------------------------- #
 def test_f046_r12_reabrir_guarda_cuando_y_quien_y_borra_el_cierre():
-    from datetime import datetime, timezone
+    from datetime import UTC, datetime
 
-    antes = datetime(2026, 11, 1, 9, 0, tzinfo=timezone.utc)
+    antes = datetime(2026, 11, 1, 9, 0, tzinfo=UTC)
     repo, orm = _repo_con("CERRADO", cerrado_en=antes,
                           cerrado_por="ana.perez@ejemplo")
     periodo = repo.cambiar_estado(ANIO, MES, "ABIERTO", "Beto@ejemplo")
@@ -455,9 +460,9 @@ def test_f046_r12_reabrir_guarda_cuando_y_quien_y_borra_el_cierre():
 
 
 def test_f046_r12_un_cierre_posterior_no_borra_la_reapertura():
-    from datetime import datetime, timezone
+    from datetime import UTC, datetime
 
-    reapertura = datetime(2026, 11, 2, 10, 0, tzinfo=timezone.utc)
+    reapertura = datetime(2026, 11, 2, 10, 0, tzinfo=UTC)
     repo, orm = _repo_con("ABIERTO", reabierto_en=reapertura,
                           reabierto_por="beto@ejemplo")
     repo.cambiar_estado(ANIO, MES, "CERRADO", "ana.perez@ejemplo")
@@ -483,15 +488,17 @@ COLUMNAS_F046 = {"cerrado_por": "TEXT",
 
 
 def test_f046_r13_columnas_nulables_en_el_orm():
-    from infrastructure.db.orm_models import PeriodoORM
     from sqlalchemy.dialects import postgresql
+
+    dialecto = postgresql.dialect()
+    from infrastructure.db.orm_models import PeriodoORM
 
     tabla = PeriodoORM.__table__
     for nombre, tipo in COLUMNAS_F046.items():
         columna = tabla.columns[nombre]
         assert columna.nullable is True, nombre
         assert columna.server_default is None, nombre
-        assert columna.type.compile(dialect=postgresql.dialect()) == tipo
+        assert columna.type.compile(dialect=dialecto) == tipo
 
 
 def test_f046_r13_el_arranque_las_anade_a_una_base_ya_creada():

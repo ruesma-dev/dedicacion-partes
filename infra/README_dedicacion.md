@@ -187,7 +187,9 @@ api) pueden cerrar y reabrir el periodo
 ([`#regla-cierre`](../docs/ARCHITECTURE.md#regla-cierre)). Cada cuenta es el
 `X-MS-CLIENT-PRINCIPAL-NAME` de esa persona (el mismo valor que queda en
 `evento.usuario` cuando guarda algo), separadas por comas. **Vacía o sin
-definir = nadie**, `local` incluido.
+definir = nadie**, `local` incluido. **En Azure, nunca `local` ni
+`desconocido`**: son los usuarios de las peticiones sin identidad, y ponerlos
+abriría el cierre a toda petición sin identidad.
 
 Las cuentas son **dato personal**: no se escriben en el repositorio, ni en
 `progress/`, ni en este README. Van como variable de entorno en claro de

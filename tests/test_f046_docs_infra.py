@@ -138,7 +138,7 @@ def bloque_ejecutado(tmp_path_factory) -> dict:
         [_powershell(), "-NoProfile", "-NonInteractive",
          "-ExecutionPolicy", "Bypass", "-File", str(script)],
         capture_output=True, text=True, encoding="utf-8",
-        timeout=escalar_timeout(120))
+        timeout=escalar_timeout(120), check=False)
     assert salida.returncode == 0, salida.stderr
     return json.loads(salida.stdout.strip().splitlines()[-1])
 
@@ -190,6 +190,10 @@ def test_f046_r22_readme_lleva_el_paso_manual():
     assert SHOW in seccion
     assert "redeploy_dedicacion.ps1 -Solo api,front" in seccion
     assert "#regla-cierre" in seccion
+    # O1 de la review: en Azure, ni `local` ni `desconocido`.
+    plano = " ".join(seccion.split())
+    assert ("**En Azure, nunca `local` ni `desconocido`**" in plano
+            and "abriría el cierre a toda petición sin identidad" in plano)
     # Sin cuentas: solo los marcadores.
     assert not re.search(r"[\w.-]+@[\w-]+\.\w+", seccion)
 

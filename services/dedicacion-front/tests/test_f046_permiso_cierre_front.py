@@ -77,7 +77,8 @@ def _node(programa: str) -> object:
         pytest.skip("node no está instalado: los tests de lógica de F-046 "
                     "no se ejecutan")
     salida = subprocess.run([node, "-"], input=programa, capture_output=True,
-                            text=True, encoding="utf-8", timeout=30)
+                            text=True, encoding="utf-8", timeout=30,
+                            check=False)
     assert salida.returncode == 0, salida.stderr
     return json.loads(salida.stdout)
 
@@ -182,8 +183,8 @@ def test_f046_r17_aplicar_cuadrante_solo_true_da_permiso(datos, puede):
         DOBLES_APLICAR, _funcion("aplicarCuadrante"),
         "var state = { puedeCerrarPeriodo: 'sin tocar' };",
         f"aplicarCuadrante({json.dumps(datos)});",
-        "process.stdout.write(JSON.stringify("
-        "{ puede: state.puedeCerrarPeriodo, llamadas }));"]))
+        ("process.stdout.write(JSON.stringify("
+         "{ puede: state.puedeCerrarPeriodo, llamadas }));")]))
     assert resultado == {"puede": puede, "llamadas": [puede]}
 
 
