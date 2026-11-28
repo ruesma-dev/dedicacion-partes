@@ -124,6 +124,9 @@ const state = {
   // segundo plano. Este `bool` solo gobierna la consulta de 5 s; qué línea
   // dice «buscando partida…» lo marca la API en cada una (F-057).
   propuestasEnCurso: false,
+  // F-046 (R17): si la api deja a este usuario cerrar y reabrir el periodo
+  // (lo dice cada cuadrante, F-046 R16). Sin cuadrante, no.
+  puedeCerrarPeriodo: false,
 };
 
 // F-055 (R36): la consulta de `GET …/propuestas` mientras hay propuestas en
@@ -436,6 +439,9 @@ async function cargarPeriodo(anio, mes) {
 function aplicarCuadrante(datos) {
   selector.cache.clear();          // F-050: otro mes, empresa o recarga
   state.periodoEstado = datos.periodo.estado;
+  // F-046 (R17): solo un `true` de la api da permiso; `false`, `null` o la
+  // clave ausente (una api de antes) dejan los dos botones ocultos.
+  state.puedeCerrarPeriodo = datos.puede_cerrar_periodo === true;
   state.trabajadores = datos.trabajadores;
   state.obras = datos.obras;
   state.resumen = datos.resumen;
@@ -639,7 +645,10 @@ function renderCabecera() {
   chipEstado.textContent = abierto ? "ABIERTO" : "CERRADO";
   chipEstado.className = "badge " + (abierto ? "ok" : "danger");
   $("#aviso-cerrado").classList.toggle("oculto", abierto);
-  $("#btn-cerrar").classList.toggle("oculto", !abierto);
+  // F-046 (R17, R18): «Cerrar periodo» y «Reabrir», solo si la api lo dice.
+  const puede = state.puedeCerrarPeriodo;
+  $("#btn-cerrar").classList.toggle("oculto", !abierto || !puede);
+  $("#btn-reabrir").classList.toggle("oculto", !puede);
   ["#btn-copiar-mes", "#btn-sync"].forEach((s) => { $(s).disabled = !abierto; });
   $("#btn-completar").disabled = !abierto;
 
