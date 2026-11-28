@@ -440,7 +440,11 @@ class PgPeriodoRepository:
         self._s.flush()
         return orm.id, _a_periodo(orm)
 
-    def cambiar_estado(self, anio: int, mes: int, estado: str) -> Periodo:
+    def cambiar_estado(self, anio: int, mes: int, estado: str,
+                       usuario: str) -> Periodo:
+        """F-046 (R11, R12): al cerrar, `cerrado_en` y `cerrado_por`; al
+        reabrir, `reabierto_en` y `reabierto_por`, y el cierre a nulo. Un
+        cierre posterior no borra `reabierto_*`. El usuario, tal cual."""
         stmt = select(PeriodoORM).where(
             PeriodoORM.anio == anio, PeriodoORM.mes == mes
         )
@@ -448,11 +452,12 @@ class PgPeriodoRepository:
         orm.estado = estado
         from datetime import datetime, timezone
 
-        orm.cerrado_en = (
-            datetime.now(timezone.utc)
-            if estado == EstadoPeriodo.CERRADO.value
-            else None
-        )
+        ahora = datetime.now(timezone.utc)
+        if estado == EstadoPeriodo.CERRADO.value:
+            orm.cerrado_en, orm.cerrado_por = ahora, usuario
+        else:
+            orm.cerrado_en, orm.cerrado_por = None, None
+            orm.reabierto_en, orm.reabierto_por = ahora, usuario
         return _a_periodo(orm)
 
     def anterior_con_datos(self, anio: int, mes: int) -> tuple[int, Periodo] | None:

@@ -95,6 +95,19 @@ $entorno = @(
     "TRANSFER_TIMEOUT_S=$TIMEOUT_API_TRANSFER"
 )
 
+# --- Quien cierra y reabre el periodo (F-046, R22) -------------------------
+# Las cuentas salen de $USUARIOS_CIERRE_PERIODO, vacia en 00_vars_dedicacion.ps1
+# y con valor en la copia local ignorada: NUNCA un literal en este fichero.
+# Vacia = nadie cierra ni reabre: se avisa y se sigue (no aborta), y se arregla
+# despues con el paso MANUAL de README_dedicacion.md, 3 ter.
+if ([string]::IsNullOrWhiteSpace($USUARIOS_CIERRE_PERIODO)) {
+    Write-Warning ("USUARIOS_CIERRE_PERIODO vacia: nadie podra cerrar ni reabrir el periodo. " +
+        "Ponla en 00_vars_dedicacion.local.ps1 o sigue README_dedicacion.md, 3 ter.")
+} else {
+    $entorno += "USUARIOS_CIERRE_PERIODO=$USUARIOS_CIERRE_PERIODO"
+}
+# --- fin F-046 ---
+
 $argumentos = @(
     "containerapp", "create", "-n", $APP, "-g", $RG, "--environment", $CAE,
     "--image", (Imagen "api"),

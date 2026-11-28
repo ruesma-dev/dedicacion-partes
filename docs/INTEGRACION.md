@@ -206,6 +206,7 @@ despliegue no tenga que aprender dos vocabularios.
 | `SIGRID_API_FUNCTION_KEY` | **Secreto**. Por referencia a Key Vault |
 | `TRANSFER_BASE_URL`, `TRANSFER_TIMEOUT_S` | El registro en Sigrid, por HTTP interno |
 | `EMPRESA_IMPUTACION` | **Empresa de las obras** (`con.emp` de Sigrid): la de las obras que se ofrecen, postventa incluida, y la que viaja en cada línea del registro, sea cual sea la elegida en el selector (F-034). Es además la **empresa por defecto** del selector: la que sale elegida al entrar y la que se usa si una petición no trae empresa. `1` por defecto; entero > 0 o la api no arranca |
+| `USUARIOS_CIERRE_PERIODO` | Cuentas de Entra (el `X-MS-CLIENT-PRINCIPAL-NAME` de cada una) que pueden **cerrar y reabrir el periodo** (F-046), separadas por comas o puntos y coma. **Vacía o sin definir = nadie**, `local` incluido. No es un secreto pero sí **dato personal**: va en claro en la Container App y **nunca** en el repositorio (`infra/README_dedicacion.md`, 3 ter). En local, `local` ([`ARCHITECTURE.md#regla-cierre`](ARCHITECTURE.md#regla-cierre)) |
 
 ### `dedicacion-front`
 
@@ -293,6 +294,18 @@ que le falta hasta el 100 % en esa obra, en una transacción, y devuelve el
 resultado de cada uno y el resumen. Escribe solo en la base `dedicacion`:
 **no llama al transfer ni a `sigrid-api`**. Interna como las demás. La regla
 está en `docs/ARCHITECTURE.md#regla-completar`.
+
+Desde F-046, `POST /api/v1/periodos/{anio}/{mes}/cerrar` y `…/reabrir`
+(**solo para el front**, internas como las demás) solo los atiende la api si
+el `X-Usuario` está en `USUARIOS_CIERRE_PERIODO` (§3); al resto responde
+**403** `{"error": "Cerrar y reabrir el periodo está reservado a los usuarios
+autorizados; «usuario» no lo está."}` sin tocar nada, también para un mes que
+no existe. Con la variable vacía, 403 a todos. `GET …/cuadrante` trae además
+`puede_cerrar_periodo` (booleano, del usuario que pregunta), y el front
+enseña los dos botones solo con `true`. La base `dedicacion` gana tres
+columnas nulables en `periodo` (`cerrado_por`, `reabierto_en`,
+`reabierto_por`), que la api añade al arrancar; nada a nivel de servidor. La
+regla está en `docs/ARCHITECTURE.md#regla-cierre`.
 
 Desde F-025 el transfer expone, **solo para la api**, `POST
 /api/postventa/universo` (`{empresa, obras: [{ide, codigo, nombre}]}` →
@@ -672,7 +685,8 @@ Entra ──▶ Easy Auth ──▶ X-MS-CLIENT-PRINCIPAL-NAME
                             │  (proxy del front)
                             ▼  X-Usuario
                         dedicacion-api ──▶ auditoría (tabla `evento`)
-                                       └──▶ quién puede deshacer (F-027)
+                                       ├──▶ quién puede deshacer (F-027)
+                                       └──▶ quién cierra y reabre (F-046)
 ```
 
 El `X-Usuario` que llegue **de fuera** se descarta: el proxy lo escribe él, no
@@ -695,6 +709,14 @@ Dos consecuencias:
   con Easy Auth**: su autor no coincide con ningún usuario real. Es lo
   correcto —no se sabe de quién son—, no una avería. Lo mismo vale para los
   guardados como `desconocido`.
+
+**Desde F-046, `X-Usuario` decide además quién cierra y reabre el periodo**:
+solo las cuentas de `USUARIOS_CIERRE_PERIODO` (§3), comparadas igual que
+deshacer; el resto recibe 403 y no ve los botones
+([`docs/ARCHITECTURE.md#regla-cierre`](ARCHITECTURE.md#regla-cierre)). Una
+lista vacía es nadie, `local` incluido. `local` y `desconocido` solo pasan si
+alguien los pone en la lista; en Azure no se ponen. Quien cambie de cuenta de
+Entra (UPN) se queda sin permiso hasta que se actualice la variable.
 
 ### La tarjeta del Portal Ruesma
 
@@ -759,6 +781,7 @@ que sí se estaba haciendo. En local el front venía con 120 s y la api con
 | Poner `AUTO_CREATE_DATABASE=true` en Azure | El servicio volvería a intentar `CREATE ROLE` / `CREATE DATABASE` en un servidor de producción compartido, y necesitaría credenciales de administrador que hoy no se le dan |
 | Bajar `API_TIMEOUT_S` por debajo de `TRANSFER_TIMEOUT_S` | El usuario ve un error de un registro que sí se está haciendo |
 | Poner `OBRA_PRUEBAS_FORZAR=false` | Se escribe **de verdad** en las obras reales de Sigrid (§8) |
+| Vaciar o quitar `USUARIOS_CIERRE_PERIODO` | Nadie puede cerrar ni reabrir el periodo (403 a todos y sin botones); nadie de más, eso sí. Poner `local` o `desconocido` en Azure abriría el cierre a cualquier petición sin identidad (F-046) |
 | Reescribir un tag de imagen ya publicado | Deja de poder saberse qué código está corriendo |
 | Cambiar `sync.vinculados.importes` o `precio_km` | Un tipo que deja de ser de cantidad vuelve a registrarse con el precio de su hora; un `precio_km` distinto cambia el importe de todos los km del mes que se registre. Mal escrito, la api no arranca (F-069) |
 | Vaciar `dedicacion` reiniciando las secuencias (`RESTART IDENTITY`) | Un `asignacion.id` nuevo reutiliza la `synckey` `porcentajes:{id}` de una línea ya escrita en Sigrid y el transfer la da por registrada sin escribirla. Por eso el vaciado de F-026 usa `CONTINUE IDENTITY` |

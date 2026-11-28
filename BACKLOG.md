@@ -3,7 +3,7 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **78 features**, 30 abiertas y 48 terminadas. Por columna: 0 en Review, 1 en Blocked, 0 en In progress, 0 en Spec aprobada, 6 en To do, 23 en Backlog y 48 en Done.
+Resumen: **78 features**, 29 abiertas y 49 terminadas. Por columna: 0 en Review, 1 en Blocked, 0 en In progress, 0 en Spec aprobada, 5 en To do, 23 en Backlog y 49 en Done.
 
 ## Review
 
@@ -27,7 +27,6 @@ _Ninguna feature con la spec lista._
 
 | # | Feature | Prioridad | Rigor | Rama |
 |---|---|---|---|---|
-| F-046 | Cerrar y reabrir el periodo solo para ciertos usuarios | 5 | estandar | `feature/F-046-permiso-cerrar-periodo` |
 | F-079 | En Sigrid, las líneas del parte se ven agrupadas por persona y no por concepto | 6 | critico | `feature/F-079-orden-por-persona-en-sigrid` |
 | F-073 | Informe Excel de cada registro en Sigrid: lo escrito, lo omitido y por qué, guardado en Descargas y en la nube | 8 | critico | `feature/F-073-informe-registro-excel` |
 | F-077 | Km en euros: la casilla del km se teclea en € (lo que queda de F-077 tras F-080) | 9 | critico | `feature/F-077-importes-en-euros-por-persona` |
@@ -66,6 +65,7 @@ _Ninguna feature con la spec lista._
 
 | # | Feature | Cierre | OK humano | Prioridad | Rigor |
 |---|---|---|---|---|---|
+| F-046 | Cerrar y reabrir el periodo solo para ciertos usuarios | 2026-11-28 | 2026-11-28 | 5 | critico |
 | F-078 | Registrar en Sigrid solo los trabajadores seleccionados o visibles (por paquetes) | 2026-11-27 | 2026-11-27 | 7 | critico |
 | F-080 | Caja de obra: una por trabajador y repartida con su %, como los km | 2026-11-26 | 2026-11-26 | 1 | critico |
 | F-081 | Operaciones matemáticas en las celdas numéricas del cuadrante | 2026-11-26 | 2026-11-26 | 1 | estandar |
@@ -122,12 +122,6 @@ _Ninguna feature con la spec lista._
 estado **bloqueada** · spec aprobada el 2026-11-27 · prioridad 4 · rigor `critico` · SDD sí · rama `feature/F-071-trabajador-mes-parcial`
 
 Petición del humano del 2026-11-05: «añade feature de como tratar a alguien que ha trabajado parcialmente el mes, ya sea por empezar con mes avanzado o causar baja en la empresa». Por decidir en la spec: cómo se detecta (fechas de alta y baja del recurso en Sigrid; hoy F-023 D1 solo usa la fecha de baja para excluirlo como inactivo, así que quien causa baja a mitad de mes puede no salir en el cuadrante del mes); si sigue saliendo en el cuadrante del mes de su alta o baja; si el 100 % se mantiene o se prorratea por días; qué importe mensual (`pre` de la hora M* y de sus vinculados) se registra en Sigrid; y cómo se le avisa al usuario. Probablemente toca api (sync y regla del 100 %), transfer (importe que se escribe) y front (aviso). AMPLIADA el mismo día con la solución que quiere el humano: «que se pueda poner baja del trabajador o alta en una fecha y que se calcule el % a escribir modificado por el % trabajado del mes». O sea, en el cuadrante se puede indicar una fecha de alta o de baja del trabajador en el mes, y lo que se escribe en Sigrid es el % de cada obra multiplicado por la fracción del mes trabajada. Por decidir en la spec: si la fecha se mete a mano, se propone desde Sigrid o ambas; si la fracción va por días naturales o laborables; si se ajusta el % (`can`) o el importe; y cómo cuadra con la regla del 100 % y con los vinculados. REDEFINIDA por el humano el 2026-11-10: «debe buscar el alta y baja del trabajador en sesame/cegid para calcular proporcionalmente cuanto ha estado en el mes si causa alta o baja de la empresa y llevar ese %. no el que se ponga en la app». Las fechas de alta y baja NO se meten a mano en el cuadrante: se leen de Sesame o de Cegid, y el % que se escribe en Sigrid es el del reparto multiplicado por la fracción del mes en alta. Por decidir en la spec: qué sistema manda si Sesame y Cegid no coinciden; cómo se accede (azure-apps/partes.md 5.3 bis para sesame-api; Cegid, por ver si hay acceso); días naturales o laborables; cómo se le enseña al usuario el ajuste antes de registrar; y cómo cuadra con la regla del 100 % y con los vinculados. Cruza la frontera del proyecto: leer `azure-apps/` antes de diseñar. Apunte de F-069 (design §10, 2026-11-21): no debe tocar la caja (`can` 1); en `VP`/`VIAJE` repartiría sobre el `can` ajustado. AMPLIADA el 2026-11-22 (petición de negocio, punto 5): «coger de Sesame la fecha de alta y baja, y llevar el % de contratación × % de la obra». Además de la fracción del mes en alta, entra el **% de contratación** (jornada parcial): lo que se escribe es el % de la obra × el % de contratación (y × la fracción del mes, si hay alta o baja). Por decidir en la spec: de dónde sale el % de contratación (Sesame o Cegid) y si aplica también a los vinculados.
-
-### F-046 · Cerrar y reabrir el periodo solo para ciertos usuarios
-
-estado **to do (comprometida)** · prioridad 5 · rigor `estandar` · SDD sí · rama `feature/F-046-permiso-cerrar-periodo`
-
-Pedida por el humano el 2026-10-07: «que cerrar y abrir solo sea posible en ciertos usuarios». Hoy cualquier usuario puede pulsar «Cerrar periodo» (deja el mes en solo lectura) y «Reabrir» (aviso amarillo). El permiso lo hace cumplir la api (el usuario llega del front por la cabecera de Easy Auth); el front solo oculta o desactiva los botones a quien no lo tiene, sin decidir nada. DECISIONES PARA LA SPEC: qué usuarios (lista en configuración de la api, por variable de entorno, sin secretos; o tabla en la base `dedicacion`); si cerrar y reabrir llevan el mismo permiso; qué ve quien no lo tiene; si se registra quién cerró y reabrió; cómo se configura en Azure al desplegar (azure-apps en el mismo trabajo). CONFIRMADA por negocio el 2026-11-22 (punto 6): «abrir y cerrar solo ciertos usuarios (Juan, Carmen y Miguel Ángel)». Los usuarios con permiso son esos tres; en la spec, sus cuentas de Entra (sin escribirlas en el repositorio si se consideran dato personal: por decidir dónde se configuran).
 
 ### F-079 · En Sigrid, las líneas del parte se ven agrupadas por persona y no por concepto
 
@@ -296,6 +290,12 @@ Decision D5 de F-008, que se estaba cayendo por la rendija: viajaba dentro de T3
 estado **to do (comprometida)** · prioridad 34 · rigor `estandar` · SDD no · rama `feature/F-075-excel-cabecera-logo`
 
 Petición de negocio transmitida por el humano el 2026-11-22 (punto 3): «la cabecera excel con logo». El Excel de exportación (F-040, F-045) lleva una cabecera con el logo de Ruesma. Por decidir: qué logo y de dónde sale (fichero versionado en el repositorio, sin datos sensibles), qué más va en la cabecera (título, mes, empresa, fecha de generación) y en qué pestañas. Solo api (export a Excel). El 2026-11-24 el humano la baja al final del backlog («f75 bájala a la última de todo»).
+
+### F-046 · Cerrar y reabrir el periodo solo para ciertos usuarios
+
+estado **terminada** · cerrada el 2026-11-28 · spec aprobada el 2026-11-28 · OK del humano el 2026-11-28 · prioridad 5 · rigor `critico` · SDD sí · rama `feature/F-046-permiso-cerrar-periodo`
+
+Pedida por el humano el 2026-10-07: «que cerrar y abrir solo sea posible en ciertos usuarios». Hoy cualquier usuario puede pulsar «Cerrar periodo» (deja el mes en solo lectura) y «Reabrir» (aviso amarillo). El permiso lo hace cumplir la api (el usuario llega del front por la cabecera de Easy Auth); el front solo oculta o desactiva los botones a quien no lo tiene, sin decidir nada. DECISIONES PARA LA SPEC: qué usuarios (lista en configuración de la api, por variable de entorno, sin secretos; o tabla en la base `dedicacion`); si cerrar y reabrir llevan el mismo permiso; qué ve quien no lo tiene; si se registra quién cerró y reabrió; cómo se configura en Azure al desplegar (azure-apps en el mismo trabajo). CONFIRMADA por negocio el 2026-11-22 (punto 6): «abrir y cerrar solo ciertos usuarios (Juan, Carmen y Miguel Ángel)». Los usuarios con permiso son esos tres; en la spec, sus cuentas de Entra (sin escribirlas en el repositorio si se consideran dato personal: por decidir dónde se configuran). 2026-11-28: SPEC en specs/F-046-permiso-cerrar-periodo/ (spec_ready), con D1-D8 ABIERTAS para el humano (design §13; recomendada la (a) en todas): D1 rigor `critico` (disparador 3, autorización); lista en la variable `USUARIOS_CIERRE_PERIODO` de la api (cuentas de `X-Usuario`, fuera del repo, en claro en la Container App); un mismo permiso para cerrar y reabrir; 403 en la api y botones ocultos en el front según `puede_cerrar_periodo` del cuadrante; `cerrado_por`, `reabierto_en` y `reabierto_por` en `periodo`; lista vacía = nadie; en Azure, `az containerapp update --set-env-vars` MANUAL del humano. Tests anteriores que cambian: `CAMPOS_CUADRANTE` de `test_f034_rutas.py`. 2026-11-28: D1-D8 decididas en la (a) por el humano («ok»); rigor subido a `critico` (D1).
 
 ### F-078 · Registrar en Sigrid solo los trabajadores seleccionados o visibles (por paquetes)
 

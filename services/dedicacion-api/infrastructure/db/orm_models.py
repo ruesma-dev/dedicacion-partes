@@ -132,6 +132,12 @@ class PeriodoORM(Base):
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
     cerrado_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # F-046 (R11-R13): quién cerró (tal cual llega en X-Usuario) y quién y
+    # cuándo reabrió por última vez. Solo auditoría: no sale en ninguna
+    # respuesta (D6). Nulables: `esquema.py` las añade a una base ya creada.
+    cerrado_por: Mapped[str | None] = mapped_column(Text)
+    reabierto_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reabierto_por: Mapped[str | None] = mapped_column(Text)
 
     __table_args__ = (
         UniqueConstraint("anio", "mes", name="uq_periodo_anio_mes"),

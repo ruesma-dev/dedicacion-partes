@@ -25,6 +25,7 @@ from domain.errors import (
     PropuestaNoDisponible,
     SigridError,
     SigridNoConfigurado,
+    SinPermisoPeriodo,
     TrabajadorNoEncontrado,
     TrabajadorNoValido,
     UniversoPostventaNoDisponible,
@@ -39,6 +40,7 @@ logger = logging.getLogger(__name__)
 _HTTP_POR_ERROR: list[tuple[type[ErrorDominio], int]] = [
     (PeriodoNoEncontrado, 404),
     (TrabajadorNoEncontrado, 404),
+    (SinPermisoPeriodo, 403),   # F-046 (R6): cerrar y reabrir, reservado
     (LineaNoEncontrada, 404),   # F-050 (R13)
     (PeriodoCerrado, 409),
     (NadaQueDeshacer, 409),

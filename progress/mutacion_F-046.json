@@ -1,0 +1,83 @@
+{
+ "version": 1,
+ "criterio": "codigo_1",
+ "fiable": true,
+ "feature": "F-046",
+ "sha": "b950d9c21050ef57ebb4279a9f37b5e910670fbf",
+ "nivel": "critico",
+ "regla": {
+  "por_linea": true,
+  "fraccion": 0.6,
+  "suelo": 100,
+  "techo": 300,
+  "origen": "nivel"
+ },
+ "semilla": 20261030,
+ "generados": 7,
+ "candidatos": 7,
+ "evaluados": [
+  {
+   "fichero": "services/dedicacion-api/application/use_cases.py",
+   "linea": 790,
+   "col": 11,
+   "operador": "not",
+   "original": "if not puede_cerrar_periodo(usuario, autorizados):",
+   "mutado": "if puede_cerrar_periodo(usuario, autorizados):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/application/use_cases.py",
+   "linea": 798,
+   "col": 38,
+   "operador": "comparacion",
+   "original": "accion = (\"cerrado\" if estado == EstadoPeriodo.CERRADO",
+   "mutado": "accion = (\"cerrado\" if estado != EstadoPeriodo.CERRADO",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/domain/permisos.py",
+   "linea": 35,
+   "col": 34,
+   "operador": "comparacion",
+   "original": "return clave_usuario(usuario) in autorizados",
+   "mutado": "return clave_usuario(usuario) not in autorizados",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/infrastructure/db/orm_models.py",
+   "linea": 139,
+   "col": 76,
+   "operador": "booleano",
+   "original": "reabierto_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))",
+   "mutado": "reabierto_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=False))",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/infrastructure/db/repositories.py",
+   "linea": 456,
+   "col": 18,
+   "operador": "comparacion",
+   "original": "if estado == EstadoPeriodo.CERRADO.value:",
+   "mutado": "if estado != EstadoPeriodo.CERRADO.value:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/interface_adapters/api/app.py",
+   "linea": 43,
+   "col": 24,
+   "operador": "entero",
+   "original": "(SinPermisoPeriodo, 403),   # F-046 (R6): cerrar y reabrir, reservado",
+   "mutado": "(SinPermisoPeriodo, 404),   # F-046 (R6): cerrar y reabrir, reservado",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/interface_adapters/api/schemas.py",
+   "linea": 311,
+   "col": 33,
+   "operador": "booleano",
+   "original": "puede_cerrar_periodo: bool = False",
+   "mutado": "puede_cerrar_periodo: bool = True",
+   "veredicto": "muerto"
+  }
+ ]
+}

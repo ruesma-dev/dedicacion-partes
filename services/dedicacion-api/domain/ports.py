@@ -188,7 +188,10 @@ class PeriodoRepository(Protocol):
 
     def crear(self, anio: int, mes: int) -> tuple[int, Periodo]: ...
 
-    def cambiar_estado(self, anio: int, mes: int, estado: str) -> Periodo: ...
+    def cambiar_estado(self, anio: int, mes: int, estado: str,
+                       usuario: str) -> Periodo:
+        """Pone el estado y guarda quién y cuándo (F-046, R11, R12)."""
+        ...
 
     def anterior_con_datos(self, anio: int, mes: int) -> tuple[int, Periodo] | None:
         """Último periodo anterior a (anio, mes) con alguna asignación."""

@@ -3319,3 +3319,13 @@ Rama `feature/F-078-registrar-por-paquetes` · `sdd: true` · rigor `critico` ·
 - **Verificado.** `init.sh` en verde (también sin caché en la review); api 1848, front 771, raíz 2319 + 47 skipped; cobertura 29/29. Review principal APPROVED (`8ca80b5`): RED con producción de `dev` 121 fallos (46 del riesgo «paquete = mes»), 22 roturas a mano detectadas salvo una equivalente. Mutación 9/9 y 8 a mano muertos. Review de evidencias APPROVED (`7b741b4`).
 - **Ecosistema.** `azure-apps/dedicacion.md` `ce8437c` (pendiente de push del humano; «sin desplegar» se quita al desplegar).
 - **Pendiente.** MANUAL T9 (humano, modo pruebas) y despliegue de api y front.
+
+## 2026-11-28 · F-046 · Cerrar y reabrir el periodo solo para ciertos usuarios
+
+Rama `feature/F-046-permiso-cerrar-periodo` · `sdd: true` · rigor `critico` (subido desde `estandar` por D1: autorización) · spec aprobada y OK del humano a la PARADA 2 («ok») el 2026-11-28.
+
+- **Qué cambió.** La api solo deja cerrar y reabrir a las cuentas de `USUARIOS_CIERRE_PERIODO` (variable en claro de la Container App, nunca en el repo; vacía = nadie); al resto, 403. `periodo` guarda `cerrado_por`, `reabierto_en` y `reabierto_por`. El cuadrante trae `puede_cerrar_periodo` y el front oculta los dos botones según eso. Proxy y transfer, sin tocar. `infra` (vars, alta y README 3 ter con el paso MANUAL).
+- **Decisiones.** D1-D8 en la (a) («ok»): variable de entorno, cuenta de Entra (`X-Usuario`), un permiso para cerrar y reabrir, botones ocultos, registro en la base y en el log, vacía = nadie, `az containerapp update` manual para la app de hoy.
+- **Verificado.** `init.sh` en verde; raíz 2344 + 47 skipped, api 1947, front 790; cobertura 33/33. Review principal APPROVED (`201ef89`), sin forma de saltarse el permiso. Mutación 7/7 y 19/19 a mano (texto en `progress/mutantes_a_mano_F-046.md`). Review de evidencias APPROVED (`2cc0c64`).
+- **Ecosistema.** `azure-apps/dedicacion.md` `05fc07a` (pendiente de push del humano; «sin desplegar» se quita al desplegar).
+- **Pendiente.** MANUAL M1 y M2; al desplegar, la variable antes que la api.

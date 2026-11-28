@@ -15,6 +15,12 @@ class PeriodoCerrado(ErrorDominio):
     pass
 
 
+class SinPermisoPeriodo(ErrorDominio):
+    """Quien pide cerrar o reabrir el periodo no está entre los autorizados
+    de `USUARIOS_CIERRE_PERIODO` (F-046, R6): 403 sin tocar nada. El mensaje
+    lleva el usuario tal cual llega y nunca la lista de autorizados."""
+
+
 class TrabajadorNoEncontrado(ErrorDominio):
     pass
 

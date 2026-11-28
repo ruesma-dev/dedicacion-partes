@@ -27,6 +27,7 @@ from domain.errors import (
     ObraNoValida,
     PeriodoCerrado,
     PeriodoNoEncontrado,
+    SinPermisoPeriodo,
     TrabajadorNoEncontrado,
 )
 from domain.estados import calcular_estado, completar_hasta_100, resumir
@@ -61,6 +62,7 @@ from domain.models import (
     TipoIncidencia,
     Trabajador,
 )
+from domain.permisos import puede_cerrar_periodo
 from domain.ports import SigridGateway, UnitOfWork, UniversosGateway
 from domain.vinculados import ResultadoVinculos, codigos
 
@@ -776,12 +778,26 @@ class CrearObtenerPeriodo:
 
 
 class CambiarEstadoPeriodo:
+    """Cierra o reabre el periodo (F-046): solo los autorizados de
+    `USUARIOS_CIERRE_PERIODO` (`docs/ARCHITECTURE.md#regla-cierre`). El
+    permiso va ANTES que leer nada (R8): un no autorizado recibe 403 también
+    para un periodo que no existe."""
+
     def ejecutar(
-        self, uow: UnitOfWork, anio: int, mes: int, estado: EstadoPeriodo
+        self, uow: UnitOfWork, anio: int, mes: int, estado: EstadoPeriodo,
+        usuario: str, autorizados: frozenset[str],
     ) -> Periodo:
+        if not puede_cerrar_periodo(usuario, autorizados):
+            raise SinPermisoPeriodo(
+                "Cerrar y reabrir el periodo está reservado a los usuarios "
+                f"autorizados; «{usuario}» no lo está.")
         _periodo_o_error(uow, anio, mes)
-        periodo = uow.periodos.cambiar_estado(anio, mes, estado.value)
+        periodo = uow.periodos.cambiar_estado(anio, mes, estado.value,
+                                              usuario)
         uow.commit()
+        accion = ("cerrado" if estado == EstadoPeriodo.CERRADO
+                  else "reabierto")
+        logger.info("[periodo] %s %02d/%s por %s", accion, mes, anio, usuario)
         return periodo
 
 
