@@ -100,7 +100,7 @@ La herramienta solo saca 7 (todos muertos) para una feature cuyo riesgo es
 saltarse el permiso. Como en F-078, 19 mutantes más a mano: cada uno se aplicó,
 se corrieron los tests de F-046 de su servicio y se restauró el fichero con
 `git checkout --` (el árbol quedó limpio). Guion:
-`scratchpad/mutantes_a_mano.py` (fuera del repo). **19 de 19 muertos.**
+`scratchpad/mutantes_a_mano.py` (texto exacto copiado a `progress/mutantes_a_mano_F-046.md`, O-E1). **19 de 19 muertos.**
 
 | Mutante | Fichero | Resultado |
 |---|---|---|
