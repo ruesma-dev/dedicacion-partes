@@ -77,6 +77,13 @@ class Settings(BaseSettings):
     # arranca.
     empresa_imputacion: Annotated[int, Field(gt=0)] = 1
 
+    # Cuentas que pueden cerrar y reabrir el periodo (F-046), separadas por
+    # comas o puntos y coma; se comparan sin espacios en los extremos y sin
+    # distinguir mayúsculas (docs/ARCHITECTURE.md#regla-cierre). VACÍA =
+    # NADIE, `local` incluido: un olvido al desplegar nunca lo abre a todos.
+    # En Azure, las cuentas reales en la Container App; NUNCA en el repo.
+    usuarios_cierre_periodo: str = ""
+
     # ------------------------------------------------------------------
     @property
     def database_url(self) -> str:
