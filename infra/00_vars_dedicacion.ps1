@@ -126,6 +126,14 @@ $Global:MAX_REPLICAS = 1
 #   az ad group member add --group <objectId> --member-id <objectIdUsuario>
 $Global:GRUPO_ACCESO = "dedicacion-portal-users"
 
+# --- Quien cierra y reabre el periodo (F-046) ------------------------------
+# Cuentas de Entra (el X-MS-CLIENT-PRINCIPAL-NAME de cada uno, el mismo que
+# queda en evento.usuario al guardar) separadas por comas. Son DATO PERSONAL:
+# aqui va VACIA y el valor real vive en tu copia 00_vars_dedicacion.local.ps1
+# (ignorada). Vacia = NADIE puede cerrar ni reabrir; create_api_dedicacion.ps1
+# avisa y sigue. Para la app ya creada: README_dedicacion.md, 3 ter.
+$Global:USUARIOS_CIERRE_PERIODO = ""
+
 # --- Tags acens (OBLIGATORIOS por Azure Policy) ----------------------------
 $Global:TAGS = @(
   "acens-customer=Construcciones-Ruesma",

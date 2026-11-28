@@ -180,6 +180,44 @@ Si el paso 2 se olvida, nada se escribe mal: las filas viejas se desactivan en
 el sync, sus trabajadores dejan de estar vigentes y sus líneas van a
 `no_vigentes` (no se mandan al transfer ni se trazan).
 
+### 3 ter · F-046: quién cierra y reabre el periodo (MANUAL, una vez)
+
+Desde F-046 solo las cuentas de `USUARIOS_CIERRE_PERIODO` (variable de la
+api) pueden cerrar y reabrir el periodo
+([`#regla-cierre`](../docs/ARCHITECTURE.md#regla-cierre)). Cada cuenta es el
+`X-MS-CLIENT-PRINCIPAL-NAME` de esa persona (el mismo valor que queda en
+`evento.usuario` cuando guarda algo), separadas por comas. **Vacía o sin
+definir = nadie**, `local` incluido.
+
+Las cuentas son **dato personal**: no se escriben en el repositorio, ni en
+`progress/`, ni en este README. Van como variable de entorno en claro de
+`ca-dedicacion-api` (no es un secreto: no da acceso a nada).
+
+**App ya creada (la de hoy)**, antes de desplegar la api de F-046:
+
+```powershell
+. .\00_vars_dedicacion.ps1 ; . .\00_vars_dedicacion.local.ps1
+az containerapp update -n ca-dedicacion-api -g rg-dedicacion-dev --set-env-vars "USUARIOS_CIERRE_PERIODO=<cuenta1>,<cuenta2>,<cuenta3>"
+# Comprobación (enseña el valor: no lo pegues en progress/):
+az containerapp show -n ca-dedicacion-api -g rg-dedicacion-dev --query "properties.template.containers[0].env[?name=='USUARIOS_CIERRE_PERIODO'].value" -o tsv
+```
+
+El `update` crea una revisión con la imagen de siempre (inocuo: esa imagen no
+lee la variable). **Después**, el orden de siempre, api y luego front:
+`.\redeploy_dedicacion.ps1 -Solo api,front`. `redeploy` no toca variables:
+la de arriba se conserva.
+
+**Alta desde cero**: `create_api_dedicacion.ps1` la toma de
+`$USUARIOS_CIERRE_PERIODO` (vacía en `00_vars_dedicacion.ps1`; el valor, en tu
+copia `00_vars_dedicacion.local.ps1`). Si llega vacía, **avisa y sigue**: la
+app se crea y nadie puede cerrar hasta el `update` de arriba.
+
+Si algo sale en otro orden, nadie cierra de más: api nueva sin variable ⇒ 403
+a todos (se arregla con el `update`); front nuevo con api vieja ⇒ nadie ve los
+botones. Para cambiar a quién se autoriza, el mismo `update` con la lista
+nueva; un cambio de cuenta de Entra (UPN) deja a esa persona sin permiso hasta
+actualizarla.
+
 ---
 
 ## 4 · Las cosas que hay que saber antes de perder una tarde
