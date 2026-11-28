@@ -36,6 +36,7 @@ from domain.errors import (
     TrabajadorNoValido,
 )
 from domain.models import EstadoPeriodo, FiltroEmpresa
+from domain.permisos import autorizados_de
 from interface_adapters.api.deps import (
     Contenedor,
     obtener_contenedor,
@@ -265,22 +266,34 @@ def crear_periodo(payload: PeriodoIn, contenedor: Cont) -> PeriodoCreadoOut:
     )
 
 
+def _autorizados(contenedor: Contenedor) -> frozenset[str]:
+    """F-046 (R1): los autorizados a cerrar y reabrir, leídos de los
+    `settings` en cada petición (`USUARIOS_CIERRE_PERIODO`)."""
+    return autorizados_de(contenedor.settings.usuarios_cierre_periodo)
+
+
 @router.post("/periodos/{anio}/{mes}/cerrar", response_model=PeriodoOut,
              tags=["periodos"])
-def cerrar_periodo(anio: int, mes: int, contenedor: Cont) -> PeriodoOut:
+def cerrar_periodo(anio: int, mes: int, contenedor: Cont,
+                   usuario: Usuario) -> PeriodoOut:
+    """F-046: solo los autorizados (`#regla-cierre`); el resto, 403."""
     with contenedor.uow() as uow:
         periodo = CambiarEstadoPeriodo().ejecutar(
-            uow, anio, mes, EstadoPeriodo.CERRADO
+            uow, anio, mes, EstadoPeriodo.CERRADO, usuario,
+            _autorizados(contenedor)
         )
     return a_periodo_out(periodo)
 
 
 @router.post("/periodos/{anio}/{mes}/reabrir", response_model=PeriodoOut,
              tags=["periodos"])
-def reabrir_periodo(anio: int, mes: int, contenedor: Cont) -> PeriodoOut:
+def reabrir_periodo(anio: int, mes: int, contenedor: Cont,
+                    usuario: Usuario) -> PeriodoOut:
+    """F-046: solo los autorizados (`#regla-cierre`); el resto, 403."""
     with contenedor.uow() as uow:
         periodo = CambiarEstadoPeriodo().ejecutar(
-            uow, anio, mes, EstadoPeriodo.ABIERTO
+            uow, anio, mes, EstadoPeriodo.ABIERTO, usuario,
+            _autorizados(contenedor)
         )
     return a_periodo_out(periodo)
 
