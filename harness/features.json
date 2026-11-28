@@ -775,7 +775,7 @@
         "Tests de la api con usuario autorizado y no autorizado; probado por el humano en local",
         "Veredicto APROBADO del reviewer contra CHECKPOINTS.md y bash harness/init.sh en verde"
       ],
-      "status": "in_progress",
+      "status": "in_review",
       "sdd": true,
       "rigor": "critico",
       "priority": 5,
