@@ -767,7 +767,7 @@
     {
       "id": "F-046",
       "title": "Cerrar y reabrir el periodo solo para ciertos usuarios",
-      "description": "Pedida por el humano el 2026-10-07: «que cerrar y abrir solo sea posible en ciertos usuarios». Hoy cualquier usuario puede pulsar «Cerrar periodo» (deja el mes en solo lectura) y «Reabrir» (aviso amarillo). El permiso lo hace cumplir la api (el usuario llega del front por la cabecera de Easy Auth); el front solo oculta o desactiva los botones a quien no lo tiene, sin decidir nada. DECISIONES PARA LA SPEC: qué usuarios (lista en configuración de la api, por variable de entorno, sin secretos; o tabla en la base `dedicacion`); si cerrar y reabrir llevan el mismo permiso; qué ve quien no lo tiene; si se registra quién cerró y reabrió; cómo se configura en Azure al desplegar (azure-apps en el mismo trabajo). CONFIRMADA por negocio el 2026-11-22 (punto 6): «abrir y cerrar solo ciertos usuarios (Juan, Carmen y Miguel Ángel)». Los usuarios con permiso son esos tres; en la spec, sus cuentas de Entra (sin escribirlas en el repositorio si se consideran dato personal: por decidir dónde se configuran).",
+      "description": "Pedida por el humano el 2026-10-07: «que cerrar y abrir solo sea posible en ciertos usuarios». Hoy cualquier usuario puede pulsar «Cerrar periodo» (deja el mes en solo lectura) y «Reabrir» (aviso amarillo). El permiso lo hace cumplir la api (el usuario llega del front por la cabecera de Easy Auth); el front solo oculta o desactiva los botones a quien no lo tiene, sin decidir nada. DECISIONES PARA LA SPEC: qué usuarios (lista en configuración de la api, por variable de entorno, sin secretos; o tabla en la base `dedicacion`); si cerrar y reabrir llevan el mismo permiso; qué ve quien no lo tiene; si se registra quién cerró y reabrió; cómo se configura en Azure al desplegar (azure-apps en el mismo trabajo). CONFIRMADA por negocio el 2026-11-22 (punto 6): «abrir y cerrar solo ciertos usuarios (Juan, Carmen y Miguel Ángel)». Los usuarios con permiso son esos tres; en la spec, sus cuentas de Entra (sin escribirlas en el repositorio si se consideran dato personal: por decidir dónde se configuran). 2026-11-28: SPEC en specs/F-046-permiso-cerrar-periodo/ (spec_ready), con D1-D8 ABIERTAS para el humano (design §13; recomendada la (a) en todas): D1 rigor `critico` (disparador 3, autorización); lista en la variable `USUARIOS_CIERRE_PERIODO` de la api (cuentas de `X-Usuario`, fuera del repo, en claro en la Container App); un mismo permiso para cerrar y reabrir; 403 en la api y botones ocultos en el front según `puede_cerrar_periodo` del cuadrante; `cerrado_por`, `reabierto_en` y `reabierto_por` en `periodo`; lista vacía = nadie; en Azure, `az containerapp update --set-env-vars` MANUAL del humano. Tests anteriores que cambian: `CAMPOS_CUADRANTE` de `test_f034_rutas.py`.",
       "acceptance": [
         "Spec aprobada por el humano con la lista de usuarios y dónde se configura",
         "La api rechaza cerrar y reabrir a un usuario sin permiso (403 con mensaje claro) y lo permite a los autorizados",
@@ -775,7 +775,7 @@
         "Tests de la api con usuario autorizado y no autorizado; probado por el humano en local",
         "Veredicto APROBADO del reviewer contra CHECKPOINTS.md y bash harness/init.sh en verde"
       ],
-      "status": "todo",
+      "status": "spec_ready",
       "sdd": true,
       "rigor": "estandar",
       "priority": 5,

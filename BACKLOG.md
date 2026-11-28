@@ -3,7 +3,7 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **78 features**, 30 abiertas y 48 terminadas. Por columna: 0 en Review, 1 en Blocked, 0 en In progress, 0 en Spec aprobada, 6 en To do, 23 en Backlog y 48 en Done.
+Resumen: **78 features**, 30 abiertas y 48 terminadas. Por columna: 0 en Review, 1 en Blocked, 0 en In progress, 1 en Spec aprobada, 5 en To do, 23 en Backlog y 48 en Done.
 
 ## Review
 
@@ -21,13 +21,14 @@ _Ninguna feature en implementación._
 
 ## Spec aprobada
 
-_Ninguna feature con la spec lista._
+| # | Feature | Spec aprobada | Prioridad | Rigor | Rama |
+|---|---|---|---|---|---|
+| F-046 | Cerrar y reabrir el periodo solo para ciertos usuarios | pendiente de tu aprobación | 5 | estandar | `feature/F-046-permiso-cerrar-periodo` |
 
 ## To do
 
 | # | Feature | Prioridad | Rigor | Rama |
 |---|---|---|---|---|
-| F-046 | Cerrar y reabrir el periodo solo para ciertos usuarios | 5 | estandar | `feature/F-046-permiso-cerrar-periodo` |
 | F-079 | En Sigrid, las líneas del parte se ven agrupadas por persona y no por concepto | 6 | critico | `feature/F-079-orden-por-persona-en-sigrid` |
 | F-073 | Informe Excel de cada registro en Sigrid: lo escrito, lo omitido y por qué, guardado en Descargas y en la nube | 8 | critico | `feature/F-073-informe-registro-excel` |
 | F-077 | Km en euros: la casilla del km se teclea en € (lo que queda de F-077 tras F-080) | 9 | critico | `feature/F-077-importes-en-euros-por-persona` |
@@ -125,9 +126,9 @@ Petición del humano del 2026-11-05: «añade feature de como tratar a alguien q
 
 ### F-046 · Cerrar y reabrir el periodo solo para ciertos usuarios
 
-estado **to do (comprometida)** · prioridad 5 · rigor `estandar` · SDD sí · rama `feature/F-046-permiso-cerrar-periodo`
+estado **spec lista** · prioridad 5 · rigor `estandar` · SDD sí · rama `feature/F-046-permiso-cerrar-periodo`
 
-Pedida por el humano el 2026-10-07: «que cerrar y abrir solo sea posible en ciertos usuarios». Hoy cualquier usuario puede pulsar «Cerrar periodo» (deja el mes en solo lectura) y «Reabrir» (aviso amarillo). El permiso lo hace cumplir la api (el usuario llega del front por la cabecera de Easy Auth); el front solo oculta o desactiva los botones a quien no lo tiene, sin decidir nada. DECISIONES PARA LA SPEC: qué usuarios (lista en configuración de la api, por variable de entorno, sin secretos; o tabla en la base `dedicacion`); si cerrar y reabrir llevan el mismo permiso; qué ve quien no lo tiene; si se registra quién cerró y reabrió; cómo se configura en Azure al desplegar (azure-apps en el mismo trabajo). CONFIRMADA por negocio el 2026-11-22 (punto 6): «abrir y cerrar solo ciertos usuarios (Juan, Carmen y Miguel Ángel)». Los usuarios con permiso son esos tres; en la spec, sus cuentas de Entra (sin escribirlas en el repositorio si se consideran dato personal: por decidir dónde se configuran).
+Pedida por el humano el 2026-10-07: «que cerrar y abrir solo sea posible en ciertos usuarios». Hoy cualquier usuario puede pulsar «Cerrar periodo» (deja el mes en solo lectura) y «Reabrir» (aviso amarillo). El permiso lo hace cumplir la api (el usuario llega del front por la cabecera de Easy Auth); el front solo oculta o desactiva los botones a quien no lo tiene, sin decidir nada. DECISIONES PARA LA SPEC: qué usuarios (lista en configuración de la api, por variable de entorno, sin secretos; o tabla en la base `dedicacion`); si cerrar y reabrir llevan el mismo permiso; qué ve quien no lo tiene; si se registra quién cerró y reabrió; cómo se configura en Azure al desplegar (azure-apps en el mismo trabajo). CONFIRMADA por negocio el 2026-11-22 (punto 6): «abrir y cerrar solo ciertos usuarios (Juan, Carmen y Miguel Ángel)». Los usuarios con permiso son esos tres; en la spec, sus cuentas de Entra (sin escribirlas en el repositorio si se consideran dato personal: por decidir dónde se configuran). 2026-11-28: SPEC en specs/F-046-permiso-cerrar-periodo/ (spec_ready), con D1-D8 ABIERTAS para el humano (design §13; recomendada la (a) en todas): D1 rigor `critico` (disparador 3, autorización); lista en la variable `USUARIOS_CIERRE_PERIODO` de la api (cuentas de `X-Usuario`, fuera del repo, en claro en la Container App); un mismo permiso para cerrar y reabrir; 403 en la api y botones ocultos en el front según `puede_cerrar_periodo` del cuadrante; `cerrado_por`, `reabierto_en` y `reabierto_por` en `periodo`; lista vacía = nadie; en Azure, `az containerapp update --set-env-vars` MANUAL del humano. Tests anteriores que cambian: `CAMPOS_CUADRANTE` de `test_f034_rutas.py`.
 
 ### F-079 · En Sigrid, las líneas del parte se ven agrupadas por persona y no por concepto
 
