@@ -775,12 +775,14 @@
         "Tests de la api con usuario autorizado y no autorizado; probado por el humano en local",
         "Veredicto APROBADO del reviewer contra CHECKPOINTS.md y bash harness/init.sh en verde"
       ],
-      "status": "human_review",
+      "status": "done",
       "sdd": true,
       "rigor": "critico",
       "priority": 5,
       "branch": "feature/F-046-permiso-cerrar-periodo",
-      "spec_aprobada": "2026-11-28"
+      "spec_aprobada": "2026-11-28",
+      "fecha_cierre": "2026-11-28",
+      "ok_humano": "2026-11-28"
     },
     {
       "id": "F-047",
