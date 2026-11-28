@@ -7,6 +7,8 @@ Trazabilidad con `specs/F-046-permiso-cerrar-periodo/requirements.md`:
   - R3 (parte `.env.example`): la variable sin cuentas reales.
   - R4-R10, R14: las rutas de cerrar y reabrir con `TestClient` sobre la
     app real y un contenedor falso (UoW en memoria); R10, con el de F-024.
+  - R11-R13, R15: quién y cuándo en `periodo` (repositorio con una sesión
+    doble y `esquema.alters_faltantes`, sin PostgreSQL) y que no se enseña.
 
 Todas las cuentas son de ejemplo (`@ejemplo`): ninguna real entra en el
 repositorio (R3). Sin red ni BBDD.
@@ -381,3 +383,145 @@ def test_f046_r14_un_403_queda_en_el_warning_de_siempre(monkeypatch, caplog):
               if x.levelname == "WARNING"]
     assert avisos == ["SinPermisoPeriodo: " + _mensaje_403(
         "carla@ejemplo")["error"]]
+
+
+# ========================== R11-R13, R15 ================================ #
+class _ResultadoUno:
+    def __init__(self, orm) -> None:
+        self._orm = orm
+
+    def one(self):
+        return self._orm
+
+
+class _SesionPeriodo:
+    """Sesión doble de `PgPeriodoRepository.cambiar_estado`: devuelve SIEMPRE
+    el mismo `PeriodoORM` (patrón de `test_f026_vigencia.py`)."""
+
+    def __init__(self, orm) -> None:
+        self.orm = orm
+
+    def scalars(self, _sentencia):
+        return _ResultadoUno(self.orm)
+
+
+def _repo_con(estado: str = "ABIERTO", **columnas):
+    from infrastructure.db.orm_models import PeriodoORM
+    from infrastructure.db.repositories import PgPeriodoRepository
+
+    orm = PeriodoORM(id=7, anio=ANIO, mes=MES, estado=estado, **columnas)
+    return PgPeriodoRepository(_SesionPeriodo(orm)), orm
+
+
+def _reciente(momento) -> bool:
+    from datetime import datetime, timedelta, timezone
+
+    ahora = datetime.now(timezone.utc)
+    return (momento is not None and momento.tzinfo is not None
+            and ahora - timedelta(seconds=60) <= momento <= ahora)
+
+
+# --------------------------------- R11 --------------------------------- #
+def test_f046_r11_cerrar_guarda_cuando_y_quien_tal_cual(monkeypatch):
+    repo, orm = _repo_con("ABIERTO")
+    periodo = repo.cambiar_estado(ANIO, MES, "CERRADO", "Ana.Perez@Ejemplo")
+    assert orm.estado == "CERRADO" and periodo.estado.value == "CERRADO"
+    assert _reciente(orm.cerrado_en)
+    # Tal cual llega: ni minúsculas ni nada.
+    assert orm.cerrado_por == "Ana.Perez@Ejemplo"
+    assert orm.reabierto_en is None and orm.reabierto_por is None
+
+
+def test_f046_r11_la_ruta_pasa_el_usuario_al_repositorio(monkeypatch):
+    cliente, uow = _cliente(monkeypatch, LISTA)
+    r = cliente.post(CERRAR, headers=_como("Beto@Ejemplo"))
+    assert r.status_code == 200, r.text
+    assert uow.periodos.cambios == [(ANIO, MES, "CERRADO", "Beto@Ejemplo")]
+
+
+# --------------------------------- R12 --------------------------------- #
+def test_f046_r12_reabrir_guarda_cuando_y_quien_y_borra_el_cierre():
+    from datetime import datetime, timezone
+
+    antes = datetime(2026, 11, 1, 9, 0, tzinfo=timezone.utc)
+    repo, orm = _repo_con("CERRADO", cerrado_en=antes,
+                          cerrado_por="ana.perez@ejemplo")
+    periodo = repo.cambiar_estado(ANIO, MES, "ABIERTO", "Beto@ejemplo")
+    assert orm.estado == "ABIERTO" and periodo.estado.value == "ABIERTO"
+    assert _reciente(orm.reabierto_en)
+    assert orm.reabierto_por == "Beto@ejemplo"
+    assert orm.cerrado_en is None and orm.cerrado_por is None
+
+
+def test_f046_r12_un_cierre_posterior_no_borra_la_reapertura():
+    from datetime import datetime, timezone
+
+    reapertura = datetime(2026, 11, 2, 10, 0, tzinfo=timezone.utc)
+    repo, orm = _repo_con("ABIERTO", reabierto_en=reapertura,
+                          reabierto_por="beto@ejemplo")
+    repo.cambiar_estado(ANIO, MES, "CERRADO", "ana.perez@ejemplo")
+    assert orm.reabierto_en == reapertura
+    assert orm.reabierto_por == "beto@ejemplo"
+    assert orm.cerrado_por == "ana.perez@ejemplo"
+    assert _reciente(orm.cerrado_en)
+
+
+def test_f046_r12_la_ruta_de_reabrir_pasa_el_usuario(monkeypatch):
+    cliente, uow = _cliente(monkeypatch, LISTA, estado="CERRADO")
+    r = cliente.post(REABRIR, headers=_como("ana.perez@ejemplo"))
+    assert r.status_code == 200, r.text
+    assert uow.periodos.cambios == [(ANIO, MES, "ABIERTO",
+                                     "ana.perez@ejemplo")]
+
+
+# --------------------------------- R13 --------------------------------- #
+#: Las tres columnas de F-046 y el tipo PostgreSQL que deben emitir.
+COLUMNAS_F046 = {"cerrado_por": "TEXT",
+                 "reabierto_en": "TIMESTAMP WITH TIME ZONE",
+                 "reabierto_por": "TEXT"}
+
+
+def test_f046_r13_columnas_nulables_en_el_orm():
+    from infrastructure.db.orm_models import PeriodoORM
+    from sqlalchemy.dialects import postgresql
+
+    tabla = PeriodoORM.__table__
+    for nombre, tipo in COLUMNAS_F046.items():
+        columna = tabla.columns[nombre]
+        assert columna.nullable is True, nombre
+        assert columna.server_default is None, nombre
+        assert columna.type.compile(dialect=postgresql.dialect()) == tipo
+
+
+def test_f046_r13_el_arranque_las_anade_a_una_base_ya_creada():
+    """Una base con `periodo` de antes de F-046: `esquema.py` deriva los tres
+    `ADD COLUMN` del ORM (sin DDL a mano) y nada más."""
+    from infrastructure.db import esquema
+    from infrastructure.db.orm_models import Base
+
+    existentes = {t.name: {c.name for c in t.columns}
+                  for t in Base.metadata.tables.values()}
+    existentes["periodo"] -= set(COLUMNAS_F046)
+    assert esquema.alters_faltantes(Base.metadata, existentes) == [
+        f"ALTER TABLE periodo ADD COLUMN IF NOT EXISTS {n} {t}"
+        for n, t in COLUMNAS_F046.items()]
+
+
+# --------------------------------- R15 --------------------------------- #
+def test_f046_r15_quien_cerro_no_sale_en_ninguna_respuesta():
+    """`PeriodoOut` y `Periodo` siguen con sus tres campos (D6)."""
+    import dataclasses
+
+    from domain.models import Periodo
+    from interface_adapters.api.schemas import PeriodoOut
+
+    assert set(PeriodoOut.model_fields) == {"anio", "mes", "estado"}
+    assert [f.name for f in dataclasses.fields(Periodo)] == [
+        "anio", "mes", "estado"]
+
+
+def test_f046_r15_la_respuesta_de_cerrar_no_trae_quien(monkeypatch):
+    cliente, _ = _cliente(monkeypatch, LISTA)
+    cuerpo = cliente.post(CERRAR, headers=_como("beto@ejemplo")).json()
+    assert set(cuerpo) == {"anio", "mes", "estado"}
+    assert "beto" not in str(cuerpo)

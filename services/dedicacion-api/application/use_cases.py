@@ -792,7 +792,8 @@ class CambiarEstadoPeriodo:
                 "Cerrar y reabrir el periodo está reservado a los usuarios "
                 f"autorizados; «{usuario}» no lo está.")
         _periodo_o_error(uow, anio, mes)
-        periodo = uow.periodos.cambiar_estado(anio, mes, estado.value)
+        periodo = uow.periodos.cambiar_estado(anio, mes, estado.value,
+                                              usuario)
         uow.commit()
         accion = ("cerrado" if estado == EstadoPeriodo.CERRADO
                   else "reabierto")
