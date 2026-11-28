@@ -192,11 +192,9 @@ $ python -m pytest tests/test_f046_docs_infra.py -k r21 -q -p no:cacheprovider -
 
 ## Tests por requisito
 
-R1-R2 `test_f046_r1_*`, `r2_*` · R3 `r3_*` (api y raíz) · R4-R10 `r4_*` … `r10_*` ·
-R11-R13 `r11_*`, `r12_*`, `r13_*` (este, con `esquema.alters_faltantes`) · R14
-`r14_*` · R15 `r15_*` · R16 `r16_*` (8 casos × mes abierto y cerrado) ·
-R17-R20 `test_f046_permiso_cierre_front.py` · R21-R22 `test_f046_docs_infra.py` ·
-R23 revisión del reviewer (`azure-apps` `05fc07a`) · R24 MANUAL M1.
+R1-R16 → `test_f046_rN_*` del fichero de la api (R3 también en la raíz) ·
+R17-R20 → el del front · R21-R22 → `tests/test_f046_docs_infra.py` · R23 →
+reviewer (`azure-apps` `05fc07a`) · R24 → MANUAL M1.
 
 ## Salida de `init.sh`
 
@@ -205,14 +203,11 @@ PENDIENTE_INIT
 ## Pendiente
 
 - MANUAL T11 (M1, local) y T12 (M2, Azure: `az containerapp update` **antes**
-  de desplegar la api, y después api y luego front). Los comandos exactos, sin
-  valores reales, están en «⚠ Lo que espera al humano» de `progress/current.md`
-  y en `infra/README_dedicacion.md`, 3 ter. Ni el implementer ni el líder
-  ejecutan nada contra Azure.
-- Push del humano: la rama de la feature (tras el cierre) y `azure-apps`
-  `05fc07a`.
-- La campaña de mutación (exigida en `critico`), en la pasada de campaña,
-  tras el APPROVED del reviewer principal.
+  de desplegar la api; después, api y luego front). Los comandos exactos, sin
+  valores reales, están en «⚠» de `progress/current.md` y en
+  `infra/README_dedicacion.md`, 3 ter. Nadie del arnés ejecuta nada en Azure.
+- Push del humano: la rama (tras el cierre) y `azure-apps` `05fc07a`.
+- La mutación (exigida en `critico`), en la pasada de campaña.
 
 ## Evidencias
 

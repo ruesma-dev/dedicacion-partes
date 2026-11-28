@@ -26,6 +26,8 @@ from pathlib import Path
 
 import pytest
 
+from harness.tiempos import escalar_timeout
+
 RAIZ = Path(__file__).resolve().parents[1]
 INFRA = RAIZ / "infra"
 VARS = INFRA / "00_vars_dedicacion.ps1"
@@ -135,7 +137,8 @@ def bloque_ejecutado(tmp_path_factory) -> dict:
     salida = subprocess.run(
         [_powershell(), "-NoProfile", "-NonInteractive",
          "-ExecutionPolicy", "Bypass", "-File", str(script)],
-        capture_output=True, text=True, encoding="utf-8", timeout=120)
+        capture_output=True, text=True, encoding="utf-8",
+        timeout=escalar_timeout(120))
     assert salida.returncode == 0, salida.stderr
     return json.loads(salida.stdout.strip().splitlines()[-1])
 
