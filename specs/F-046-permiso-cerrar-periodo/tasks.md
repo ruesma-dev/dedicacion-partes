@@ -1,6 +1,6 @@
 # F-046 · Tareas
 
-Cambian la api y el front (design §1); el transfer y el proxy, nada. Tests sin red ni BBDD. Nadie escribe en Sigrid ni en Azure. Decisiones D1-D8 ABIERTAS (design §13): las tareas van con la (a) de todas; si el humano elige otra, se rehacen antes de T1. Tests anteriores que cambian: el de requirements §6, lista CERRADA; otro en rojo ⇒ **PARA** y `blocked`. Ninguna cuenta real en el repositorio ni en `progress/`.
+Cambian la api y el front (design §1); el transfer y el proxy, nada. Tests sin red ni BBDD. Nadie escribe en Sigrid ni en Azure. Decisiones D1-D8 decididas en la (a) por el humano el 2026-11-28 («ok», design §13). Tests anteriores que cambian: el de requirements §6, lista CERRADA; otro en rojo ⇒ **PARA** y `blocked`. Ninguna cuenta real en el repositorio ni en `progress/`.
 
 - [ ] T1: api, tests de R1 y R2 (RED) en `test_f046_permiso_cierre_api.py` y `domain/permisos.py` (`autorizados_de`, `puede_cerrar_periodo`, reutilizando `clave_usuario`)  |  Verificación: `pytest services/dedicacion-api/tests/test_f046_permiso_cierre_api.py -k "r1 or r2"`
 - [ ] T2: api, `usuarios_cierre_periodo` en `config/settings.py` y `USUARIOS_CIERRE_PERIODO=local` en `.env.example`, con test de la parte `.env.example` de R3  |  Verificación: `pytest services/dedicacion-api/tests/test_f046_permiso_cierre_api.py -k r3`

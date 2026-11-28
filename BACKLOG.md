@@ -3,7 +3,7 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **78 features**, 30 abiertas y 48 terminadas. Por columna: 0 en Review, 1 en Blocked, 0 en In progress, 1 en Spec aprobada, 5 en To do, 23 en Backlog y 48 en Done.
+Resumen: **78 features**, 30 abiertas y 48 terminadas. Por columna: 0 en Review, 1 en Blocked, 1 en In progress, 0 en Spec aprobada, 5 en To do, 23 en Backlog y 48 en Done.
 
 ## Review
 
@@ -17,13 +17,13 @@ _Nada esperando revisión._
 
 ## In progress
 
-_Ninguna feature en implementación._
+| # | Feature | La tiene | Prioridad | Rigor | Rama |
+|---|---|---|---|---|---|
+| F-046 | Cerrar y reabrir el periodo solo para ciertos usuarios | implementer | 5 | critico | `feature/F-046-permiso-cerrar-periodo` |
 
 ## Spec aprobada
 
-| # | Feature | Spec aprobada | Prioridad | Rigor | Rama |
-|---|---|---|---|---|---|
-| F-046 | Cerrar y reabrir el periodo solo para ciertos usuarios | pendiente de tu aprobación | 5 | estandar | `feature/F-046-permiso-cerrar-periodo` |
+_Ninguna feature con la spec lista._
 
 ## To do
 
@@ -126,7 +126,7 @@ Petición del humano del 2026-11-05: «añade feature de como tratar a alguien q
 
 ### F-046 · Cerrar y reabrir el periodo solo para ciertos usuarios
 
-estado **spec lista** · prioridad 5 · rigor `estandar` · SDD sí · rama `feature/F-046-permiso-cerrar-periodo`
+estado **en curso** · spec aprobada el 2026-11-28 · prioridad 5 · rigor `critico` · SDD sí · rama `feature/F-046-permiso-cerrar-periodo`
 
 Pedida por el humano el 2026-10-07: «que cerrar y abrir solo sea posible en ciertos usuarios». Hoy cualquier usuario puede pulsar «Cerrar periodo» (deja el mes en solo lectura) y «Reabrir» (aviso amarillo). El permiso lo hace cumplir la api (el usuario llega del front por la cabecera de Easy Auth); el front solo oculta o desactiva los botones a quien no lo tiene, sin decidir nada. DECISIONES PARA LA SPEC: qué usuarios (lista en configuración de la api, por variable de entorno, sin secretos; o tabla en la base `dedicacion`); si cerrar y reabrir llevan el mismo permiso; qué ve quien no lo tiene; si se registra quién cerró y reabrió; cómo se configura en Azure al desplegar (azure-apps en el mismo trabajo). CONFIRMADA por negocio el 2026-11-22 (punto 6): «abrir y cerrar solo ciertos usuarios (Juan, Carmen y Miguel Ángel)». Los usuarios con permiso son esos tres; en la spec, sus cuentas de Entra (sin escribirlas en el repositorio si se consideran dato personal: por decidir dónde se configuran). 2026-11-28: SPEC en specs/F-046-permiso-cerrar-periodo/ (spec_ready), con D1-D8 ABIERTAS para el humano (design §13; recomendada la (a) en todas): D1 rigor `critico` (disparador 3, autorización); lista en la variable `USUARIOS_CIERRE_PERIODO` de la api (cuentas de `X-Usuario`, fuera del repo, en claro en la Container App); un mismo permiso para cerrar y reabrir; 403 en la api y botones ocultos en el front según `puede_cerrar_periodo` del cuadrante; `cerrado_por`, `reabierto_en` y `reabierto_por` en `periodo`; lista vacía = nadie; en Azure, `az containerapp update --set-env-vars` MANUAL del humano. Tests anteriores que cambian: `CAMPOS_CUADRANTE` de `test_f034_rutas.py`.
 

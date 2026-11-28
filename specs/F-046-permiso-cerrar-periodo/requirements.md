@@ -7,9 +7,8 @@ pulsa «Cerrar periodo» y «Reabrir».
 
 Servicios: **api** (decide el permiso y guarda quién) y **front** (solo oculta
 los botones según lo que dice la api). El transfer no cambia. Detalle en
-`design.md`; las decisiones D1-D8 (design §13) están **abiertas** y estos
-requisitos se escriben con la recomendada (a) en todas: si el humano elige
-otra, la spec se rehace antes de implementar.
+`design.md`; las decisiones D1-D8 (design §13) están decididas en la (a)
+por el humano el 2026-11-28 («ok»); estos requisitos se escriben con ellas.
 
 ## 0. Glosario
 

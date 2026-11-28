@@ -1,13 +1,13 @@
 # F-046 · Diseño: cerrar y reabrir el periodo, solo para ciertos usuarios
 
-**Rigor propuesto: `critico`** (D1; el backlog dice `estandar`). Disparador 3
+**Rigor: `critico`** (D1 a, humano 2026-11-28; el backlog decía `estandar`). Disparador 3
 de «Niveles de rigor» (`CHECKPOINTS.md`): **autorización**. La feature decide
 quién puede cambiar el estado del periodo
 (`interface_adapters/api/routes.py::cerrar_periodo`/`reabrir_periodo`) y
 maneja cuentas de Entra (dato personal) en la configuración. Si el humano
 mantiene `estandar` (D1 b), la mutación queda informativa y M1/M2 siguen.
 
-Decisiones D1-D8 **abiertas** (§13); el diseño va con la (a) de cada una.
+Decisiones D1-D8 decididas en la (a) por el humano el 2026-11-28 («ok», §13).
 
 ## 1. Servicios y límite
 
@@ -210,11 +210,11 @@ servidor). Se actualiza `azure-apps/dedicacion.md` (copia de
 
 | Decisión | Opciones | Recomendado | Decidido |
 |---|---|---|---|
-| D1 Rigor | (a) `critico` (disparador 3, autorización: mutación exigida y M1/M2 con su resultado); (b) `estandar`, como está en el backlog | (a) | |
-| D2 Dónde se configuran los autorizados | (a) variable de entorno `USUARIOS_CIERRE_PERIODO` de la api (en claro en la Container App, fuera del repo); (b) tabla en la base `dedicacion` (alta por SQL: no hay pantalla, y es una escritura en la base de producción por cada cambio); (c) rol de aplicación de Entra asignado a los tres y leído de `X-MS-CLIENT-PRINCIPAL` por el proxy (sin lista nuestra; exige tocar el registro de Easy Auth y que el proxy reenvíe roles) | (a) | |
-| D3 Cómo se identifican | (a) la cuenta que ya llega en `X-Usuario` (UPN de `X-MS-CLIENT-PRINCIPAL-NAME`), comparada con `clave_usuario`; (b) el object id (`X-MS-CLIENT-PRINCIPAL-ID`), con una cabecera nueva del proxy | (a) | |
-| D4 ¿Cerrar y reabrir, mismo permiso? | (a) sí, una lista («abrir y cerrar solo ciertos usuarios»); (b) dos listas | (a) | |
-| D5 Qué ve quien no lo tiene | (a) los dos botones ocultos; el aviso «Periodo cerrado: solo lectura.» sigue; (b) visibles y desactivados con `title` «Reservado a los usuarios autorizados». La api, 403 con el mensaje de R6 en los dos casos | (a) | |
-| D6 Registrar quién cerró y reabrió | (a) `cerrado_por`, `reabierto_en`, `reabierto_por` en `periodo` + log INFO, sin enseñarlo; (b) (a) y además «Cerrado por X el …» en el aviso amarillo; (c) solo el log (Log Analytics, sin histórico en la base); (d) nada | (a) | |
-| D7 Lista vacía y local sin Easy Auth | (a) vacía = nadie (también `local`); en local se pone `local` en el `.env`; (b) vacía = todos, como hoy (un olvido al desplegar lo abriría a todos) | (a) | |
-| D8 Configuración en Azure | (a) `create_api_dedicacion.ps1` desde la copia local + paso MANUAL `az containerapp update --set-env-vars` para la app de hoy (§9), en el README; (b) solo el paso MANUAL | (a) | |
+| D1 Rigor | (a) `critico` (disparador 3, autorización: mutación exigida y M1/M2 con su resultado); (b) `estandar`, como está en el backlog | (a) || (a), humano 2026-11-28 («ok») |
+| D2 Dónde se configuran los autorizados | (a) variable de entorno `USUARIOS_CIERRE_PERIODO` de la api (en claro en la Container App, fuera del repo); (b) tabla en la base `dedicacion` (alta por SQL: no hay pantalla, y es una escritura en la base de producción por cada cambio); (c) rol de aplicación de Entra asignado a los tres y leído de `X-MS-CLIENT-PRINCIPAL` por el proxy (sin lista nuestra; exige tocar el registro de Easy Auth y que el proxy reenvíe roles) | (a) || (a), humano 2026-11-28 («ok») |
+| D3 Cómo se identifican | (a) la cuenta que ya llega en `X-Usuario` (UPN de `X-MS-CLIENT-PRINCIPAL-NAME`), comparada con `clave_usuario`; (b) el object id (`X-MS-CLIENT-PRINCIPAL-ID`), con una cabecera nueva del proxy | (a) || (a), humano 2026-11-28 («ok») |
+| D4 ¿Cerrar y reabrir, mismo permiso? | (a) sí, una lista («abrir y cerrar solo ciertos usuarios»); (b) dos listas | (a) || (a), humano 2026-11-28 («ok») |
+| D5 Qué ve quien no lo tiene | (a) los dos botones ocultos; el aviso «Periodo cerrado: solo lectura.» sigue; (b) visibles y desactivados con `title` «Reservado a los usuarios autorizados». La api, 403 con el mensaje de R6 en los dos casos | (a) || (a), humano 2026-11-28 («ok») |
+| D6 Registrar quién cerró y reabrió | (a) `cerrado_por`, `reabierto_en`, `reabierto_por` en `periodo` + log INFO, sin enseñarlo; (b) (a) y además «Cerrado por X el …» en el aviso amarillo; (c) solo el log (Log Analytics, sin histórico en la base); (d) nada | (a) || (a), humano 2026-11-28 («ok») |
+| D7 Lista vacía y local sin Easy Auth | (a) vacía = nadie (también `local`); en local se pone `local` en el `.env`; (b) vacía = todos, como hoy (un olvido al desplegar lo abriría a todos) | (a) || (a), humano 2026-11-28 («ok») |
+| D8 Configuración en Azure | (a) `create_api_dedicacion.ps1` desde la copia local + paso MANUAL `az containerapp update --set-env-vars` para la app de hoy (§9), en el README; (b) solo el paso MANUAL | (a) || (a), humano 2026-11-28 («ok») |
