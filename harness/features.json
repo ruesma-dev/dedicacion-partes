@@ -93,7 +93,7 @@
       "status": "pending",
       "sdd": true,
       "rigor": "estandar",
-      "priority": 28,
+      "priority": 29,
       "branch": "feature/F-005-nomenclatura-dedicacion"
     },
     {
@@ -108,7 +108,7 @@
       "status": "pending",
       "sdd": false,
       "rigor": "estandar",
-      "priority": 29,
+      "priority": 30,
       "branch": "feature/F-006-sanear-suite-transfer"
     },
     {
@@ -157,7 +157,7 @@
       "status": "pending",
       "sdd": false,
       "rigor": "estandar",
-      "priority": 30,
+      "priority": 31,
       "branch": "feature/F-011-codigo-hora-mes-unico"
     },
     {
@@ -172,7 +172,7 @@
       "status": "pending",
       "sdd": false,
       "rigor": "estandar",
-      "priority": 31,
+      "priority": 32,
       "branch": "feature/F-012-epsilon-compartida-entre-servicios"
     },
     {
@@ -209,7 +209,7 @@
       "status": "pending",
       "sdd": false,
       "rigor": "documental",
-      "priority": 32,
+      "priority": 33,
       "branch": "feature/F-014-cabos-sigrid-administracion"
     },
     {
@@ -243,7 +243,7 @@
       "status": "pending",
       "sdd": false,
       "rigor": "estandar",
-      "priority": 33,
+      "priority": 34,
       "branch": "feature/F-016-sigrid-key-solo-lectura"
     },
     {
@@ -262,7 +262,7 @@
       "status": "pending",
       "sdd": false,
       "rigor": "documental",
-      "priority": 25,
+      "priority": 26,
       "branch": "feature/F-017-prueba-administracion"
     },
     {
@@ -283,7 +283,7 @@
       "status": "pending",
       "sdd": true,
       "rigor": "critico",
-      "priority": 26,
+      "priority": 27,
       "branch": "feature/F-018-paso-a-escritura-real"
     },
     {
@@ -301,7 +301,7 @@
       "status": "pending",
       "sdd": true,
       "rigor": "estandar",
-      "priority": 27,
+      "priority": 28,
       "branch": "feature/F-019-excel-formato-carmen"
     },
     {
@@ -320,7 +320,7 @@
       "status": "pending",
       "sdd": true,
       "rigor": "estandar",
-      "priority": 18,
+      "priority": 19,
       "branch": "feature/F-021-filtro-obra-chip-unico"
     },
     {
@@ -448,7 +448,7 @@
       "status": "pending",
       "sdd": false,
       "rigor": "estandar",
-      "priority": 21,
+      "priority": 22,
       "branch": "feature/F-028-borrar-todo-filtrado"
     },
     {
@@ -501,7 +501,7 @@
       "status": "pending",
       "sdd": true,
       "rigor": "critico",
-      "priority": 23,
+      "priority": 24,
       "branch": "feature/F-031-mcp-ia"
     },
     {
@@ -538,7 +538,7 @@
       "status": "pending",
       "sdd": true,
       "rigor": "critico",
-      "priority": 24,
+      "priority": 25,
       "branch": "feature/F-033-deshacer-linea-real"
     },
     {
@@ -596,7 +596,7 @@
       "status": "pending",
       "sdd": true,
       "rigor": "critico",
-      "priority": 22,
+      "priority": 23,
       "branch": "feature/F-036-baja-efectiva-recurso"
     },
     {
@@ -634,7 +634,7 @@
       "status": "pending",
       "sdd": true,
       "rigor": "estandar",
-      "priority": 20,
+      "priority": 21,
       "branch": "feature/F-038-pestana-analitica"
     },
     {
@@ -816,7 +816,7 @@
       "status": "pending",
       "sdd": true,
       "rigor": "estandar",
-      "priority": 19,
+      "priority": 20,
       "branch": "feature/F-048-aviso-obra-fallida"
     },
     {
@@ -1122,7 +1122,7 @@
       "status": "pending",
       "sdd": false,
       "rigor": "estandar",
-      "priority": 17,
+      "priority": 18,
       "branch": "feature/F-066-baja-sin-carga-una-funcion"
     },
     {
@@ -1251,7 +1251,7 @@
       "status": "todo",
       "sdd": false,
       "rigor": "estandar",
-      "priority": 34,
+      "priority": 35,
       "branch": "feature/F-075-excel-cabecera-logo"
     },
     {
@@ -1343,6 +1343,22 @@
       "spec_aprobada": "2026-11-26",
       "fecha_cierre": "2026-11-26",
       "ok_humano": "2026-11-26"
+    },
+    {
+      "id": "F-082",
+      "title": "Delegados: su reparto va a gastos generales y no a las obras (proyecto)",
+      "description": "Pedida por el humano el 2026-11-30 («hay una feature para que los porcentajes de los delegados no vayan a proyecto sino a generales?» … «añade la feature»). Hoy el reparto de un delegado se registra como el de cualquier trabajador: cada % a su obra (proyecto) en el parte de esa obra (F-037). Lo pedido: que el de los delegados vaya a GENERALES en vez de a proyecto. Muy relacionada con F-053 (correo de Juan Romero del 2026-10-08: «este coste se está asumiendo en CP», parte único informativo, cada línea apuntando a su obra e imputada al CP): al hacer la spec, decidir con el humano si F-082 sustituye a F-053, la completa o son la misma (y cerrar una de las dos). POR ACLARAR antes de la spec: qué es «generales» en Sigrid (una obra de gastos generales, una cuenta o rama analítica, el CP de F-053), quiénes son los delegados y cómo se identifican (marca en el recurso o lista en configuración; hipótesis sin confirmar de F-053: Eduardo Bernal y Mario Vicente), y si las líneas siguen diciendo a qué obra corresponde el reparto. PRIMERO EXPLORAR (solo lectura en Sigrid). Escribe en Sigrid (solo el transfer): rigor crítico, modo pruebas y autorización expresa; coordinar con `partes` si toca sus partes.",
+      "acceptance": [
+        "Aclarado con el humano qué es «generales» en Sigrid, quiénes son los delegados y su relación con F-053",
+        "Spec SDD aprobada por el humano",
+        "Al registrar a un delegado, su reparto va a generales y no a las obras, idempotente y nunca en un parte cerrado; verificado en modo pruebas",
+        "Veredicto APROBADO del reviewer contra CHECKPOINTS.md y bash harness/init.sh en verde"
+      ],
+      "status": "pending",
+      "sdd": true,
+      "rigor": "critico",
+      "priority": 17,
+      "branch": "feature/F-082-delegados-a-generales"
     }
   ]
 }
