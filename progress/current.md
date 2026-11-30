@@ -1,6 +1,19 @@
 <!-- progress/current.md -->
 # Trabajo en curso
 
+**F-079 SPEC LISTA (`spec_ready`) el 2026-11-30, pendiente de la aprobación del humano.** La feature agrupa por persona en Sigrid y no por concepto. Rama `feature/F-079-orden-por-persona-en-sigrid`, worktree `../porcentajes-f079`. Spec en `specs/F-079-orden-por-persona-en-sigrid/`; exploración, solo lectura, en `progress/explore_F-079.md`.
+- **Hallazgos:** Sigrid enseña el parte por `hmores.pos`. Hoy el transfer inserta al final: titulares, incidencias y, en otra fase, vinculados. Administración ya reordenó a mano 312 de 898 líneas nuestras de octubre (10 de 37 partes), con las personas por orden alfabético.
+- **Propuesta:** solo el transfer cambia, y el contrato no. Lo que inserta va en bloques por persona, detrás de su línea si ya está en el parte y cabe; si no, al final. Ninguna línea existente cambia de `pos`.
+- **Decisiones ABIERTAS para el humano: D1-D8** (design §9; recomendada la (a) en todas):
+  - D1 y D2: lo ya escrito y lo ajeno no se tocan;
+  - D3: idempotencia como hoy;
+  - D4: rigor `critico`;
+  - D5: orden alfabético entre personas;
+  - D6: titular, luego sus vinculados, luego sus incidencias;
+  - D7: el bloque que no cabe va entero al final;
+  - D8: lo nuevo, junto a su ancla.
+- **MANUAL T8-T10:** las hace el humano en modo pruebas (obra `0404`, 05/2032). T10 confirma a ojo en Sigrid que la pantalla sigue la `pos`.
+
 **F-046 DESPLEGADA el 2026-11-30** (cerrada el 2026-11-28; api `r20261130-0948` y front `r20261130-0949`, `Healthy` y 100 % del tráfico; variable `USUARIOS_CIERRE_PERIODO` puesta por el humano antes de la api, 4 cuentas; las tres columnas de `periodo` añadidas al arrancar, visto en el log). Cerrar y reabrir el periodo solo para esas cuentas. `azure-apps` `76c5629` (desplegada) pendiente de push del humano. **Queda del humano:** M2 (un autorizado ve «Cerrar periodo» y otro usuario no, Ctrl+F5) y M1 local (opcional tras desplegar).
 
 **F-078 DESPLEGADA el 2026-11-30** (cerrada el 2026-11-27; mismo despliegue que F-046: api `r20261130-0948` y front `r20261130-0949`). El botón «Registrar en Sigrid» registra el paquete (2+ seleccionados visibles o, con 0-1, todos los visibles). **Queda del humano:** MANUAL T9 (en «⚠»). `azure-apps` `76c5629` pendiente de push.
