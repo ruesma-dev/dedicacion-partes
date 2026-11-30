@@ -3,7 +3,7 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **79 features**, 30 abiertas y 49 terminadas. Por columna: 0 en Review, 1 en Blocked, 0 en In progress, 0 en Spec aprobada, 5 en To do, 24 en Backlog y 49 en Done.
+Resumen: **79 features**, 30 abiertas y 49 terminadas. Por columna: 0 en Review, 1 en Blocked, 0 en In progress, 0 en Spec aprobada, 6 en To do, 23 en Backlog y 49 en Done.
 
 ## Review
 
@@ -31,6 +31,7 @@ _Ninguna feature con la spec lista._
 | F-073 | Informe Excel de cada registro en Sigrid: lo escrito, lo omitido y por qué, guardado en Descargas y en la nube | 8 | critico | `feature/F-073-informe-registro-excel` |
 | F-077 | Km en euros: la casilla del km se teclea en € (lo que queda de F-077 tras F-080) | 9 | critico | `feature/F-077-importes-en-euros-por-persona` |
 | F-070 | La cabecera del cuadrante se queda fija arriba al hacer scroll | 10 | estandar | `feature/F-070-cabecera-fija` |
+| F-053 | Delegados: su reparto se registra en un parte único, cada línea a su obra e imputada al CP | 16 | critico | `feature/F-053-delegados-parte-unico` |
 | F-075 | Excel de exportación con la cabecera corporativa y el logo de Ruesma | 35 | estandar | `feature/F-075-excel-cabecera-logo` |
 
 ## Backlog
@@ -42,7 +43,6 @@ _Ninguna feature con la spec lista._
 | F-059 | El % de cada obra por días trabajados, con el calendario del convenio | 13 | critico | `feature/F-059-porcentaje-por-dias` |
 | F-060 | Leer la bandeja de `partes` (incidencias de mensuales que llegan de los partes diarios) | 14 | critico | `feature/F-060-bandeja-partes` |
 | F-052 | Mensajería: una línea mensual de «consumos de mensajería» por obra en curso | 15 | critico | `feature/F-052-mensajeria-por-obra` |
-| F-053 | Delegados: su reparto se registra en un parte único, cada línea a su obra e imputada al CP | 16 | critico | `feature/F-053-delegados-parte-unico` |
 | F-082 | Delegados: su reparto va a gastos generales y no a las obras (proyecto) | 17 | critico | `feature/F-082-delegados-a-generales` |
 | F-066 | Una sola función para la regla «baja sin carga» del front | 18 | estandar | `feature/F-066-baja-sin-carga-una-funcion` |
 | F-021 | Filtro por obra: velar las etiquetas de las demás obras del recurso | 19 | estandar | `feature/F-021-filtro-obra-chip-unico` |
@@ -180,9 +180,9 @@ Pedida por el humano el 2026-10-08 («lee el último correo de Juan sobre los re
 
 ### F-053 · Delegados: su reparto se registra en un parte único, cada línea a su obra e imputada al CP
 
-estado **pendiente** · prioridad 16 · rigor `critico` · SDD sí · rama `feature/F-053-delegados-parte-unico`
+estado **to do (comprometida)** · prioridad 16 · rigor `critico` · SDD sí · rama `feature/F-053-delegados-parte-unico`
 
-Pedida por el humano el 2026-10-08 (mismo encargo que F-052). Hilo «RE: Porcentajes Septiembre 2026» de Juan Romero (Dir. Admón y Control de Costes), 2026-10-08 (original no versionado; leído por el líder a petición del humano). Juan: «Delegados: son dos y tienen un tratamiento especial, a ver cómo lo enfocas» y «El parte es único y existe. Este parte es solo informativo del reparto, ya que este coste se está asumiendo en CP (luego te lo explico). La cuestión es que las líneas van registradas sobre ese parte y cada línea tiene que apuntar a la obra e imputarse al CP». Hoy el transfer escribe cada obra en el parte de ESA obra (F-037); para los delegados las líneas irían a UN parte ya existente, apuntando cada una a su obra y con la imputación al CP (proporcionales, árbol analítico de F-037). Hipótesis del líder, A CONFIRMAR: en el mismo hilo Miguel Ángel Gómez avisa de que «los de Eduardo Bernal y Mario Vicente no hay que meterlos. Lo hace Mario Redondo»: podrían ser los dos delegados. PRIMERO EXPLORAR (solo lectura en Sigrid): cuál es ese parte único, cómo son hoy sus líneas (obra, partida, cuenta CP, hora, cantidad) y cómo se identifica a un delegado (marca en el recurso, lista en configuración). Escribe en Sigrid (solo el transfer): rigor crítico, modo pruebas y autorización expresa; coordinar con `partes` (mismo parte). Juan lo explicará: la spec no se cierra sin él.
+Pedida por el humano el 2026-10-08 (mismo encargo que F-052). Hilo «RE: Porcentajes Septiembre 2026» de Juan Romero (Dir. Admón y Control de Costes), 2026-10-08 (original no versionado; leído por el líder a petición del humano). Juan: «Delegados: son dos y tienen un tratamiento especial, a ver cómo lo enfocas» y «El parte es único y existe. Este parte es solo informativo del reparto, ya que este coste se está asumiendo en CP (luego te lo explico). La cuestión es que las líneas van registradas sobre ese parte y cada línea tiene que apuntar a la obra e imputarse al CP». Hoy el transfer escribe cada obra en el parte de ESA obra (F-037); para los delegados las líneas irían a UN parte ya existente, apuntando cada una a su obra y con la imputación al CP (proporcionales, árbol analítico de F-037). Hipótesis del líder, A CONFIRMAR: en el mismo hilo Miguel Ángel Gómez avisa de que «los de Eduardo Bernal y Mario Vicente no hay que meterlos. Lo hace Mario Redondo»: podrían ser los dos delegados. PRIMERO EXPLORAR (solo lectura en Sigrid): cuál es ese parte único, cómo son hoy sus líneas (obra, partida, cuenta CP, hora, cantidad) y cómo se identifica a un delegado (marca en el recurso, lista en configuración). Escribe en Sigrid (solo el transfer): rigor crítico, modo pruebas y autorización expresa; coordinar con `partes` (mismo parte). Juan lo explicará: la spec no se cierra sin él. 2026-11-30: comprometida por el humano («la f53 ponla en todo»); relacionada con F-082 (delegados a gastos generales): decidir en la spec si son la misma.
 
 ### F-082 · Delegados: su reparto va a gastos generales y no a las obras (proyecto)
 
