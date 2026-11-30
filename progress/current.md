@@ -13,6 +13,12 @@
   - D7: el bloque que no cabe va entero al final;
   - D8: lo nuevo, junto a su ancla.
 - **MANUAL T8-T10:** las hace el humano en modo pruebas (obra `0404`, 05/2032). T10 confirma a ojo en Sigrid que la pantalla sigue la `pos`.
+- **`init.sh` en el worktree (2026-11-30): ROJO por un test del arnés ajeno a la spec.** Falla `tests/test_f059_ejecucion.py::test_f059_r9_timeout_mata_el_arbol_y_no_es_rojo`: `nieto.pid` no aparece en el plazo de 3 s.
+  - Raíz: 1 failed, 1416 passed, 18 skipped, en 30 min.
+  - Falla también ejecutado solo en `porcentajes-f079`, y **pasa en la copia principal** (`dev`).
+  - El commit de la spec solo toca `.md` y `features.json`.
+  - Parece el arranque lento del `.venv` unido del worktree. El spec-author paró `init.sh` antes de los tests de los servicios.
+  - Lo tiene que mirar el líder antes de lanzar al implementer.
 
 **F-046 DESPLEGADA el 2026-11-30** (cerrada el 2026-11-28; api `r20261130-0948` y front `r20261130-0949`, `Healthy` y 100 % del tráfico; variable `USUARIOS_CIERRE_PERIODO` puesta por el humano antes de la api, 4 cuentas; las tres columnas de `periodo` añadidas al arrancar, visto en el log). Cerrar y reabrir el periodo solo para esas cuentas. `azure-apps` `76c5629` (desplegada) pendiente de push del humano. **Queda del humano:** M2 (un autorizado ve «Cerrar periodo» y otro usuario no, Ctrl+F5) y M1 local (opcional tras desplegar).
 
