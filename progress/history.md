@@ -3329,3 +3329,7 @@ Rama `feature/F-046-permiso-cerrar-periodo` · `sdd: true` · rigor `critico` (s
 - **Verificado.** `init.sh` en verde; raíz 2344 + 47 skipped, api 1947, front 790; cobertura 33/33. Review principal APPROVED (`201ef89`), sin forma de saltarse el permiso. Mutación 7/7 y 19/19 a mano (texto en `progress/mutantes_a_mano_F-046.md`). Review de evidencias APPROVED (`2cc0c64`).
 - **Ecosistema.** `azure-apps/dedicacion.md` `05fc07a` (pendiente de push del humano; «sin desplegar» se quita al desplegar).
 - **Pendiente.** MANUAL M1 y M2; al desplegar, la variable antes que la api.
+
+## 2026-11-30 · Despliegue de F-078 y F-046
+
+Lanzado por el humano desde `dev`: antes, `az containerapp update` con `USUARIOS_CIERRE_PERIODO` (4 cuentas, fuera del repo); después api `r20261130-0948` (`ca-dedicacion-api--r20261130094758`) y front `r20261130-0949` (`ca-dedicacion-front--r20261130094946`), las dos `Healthy` y con el 100 % del tráfico, comprobado por el líder. El log de arranque de la api enseña los tres `ALTER TABLE periodo ADD COLUMN IF NOT EXISTS` y el arranque completo. `infra/imagenes.json` con los dos tags entró en `9990501`. `azure-apps` `76c5629`. Pendiente del humano: M2 de F-046 y T9 de F-078.
