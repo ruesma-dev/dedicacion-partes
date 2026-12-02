@@ -1,27 +1,24 @@
 # F-079 · Informe del implementer (`critico`) · 2026-12-02
 
-**Estado: `blocked`**, pendiente de UNA decisión del humano («Bloqueo»). T1-T5 y T7 hechas (un commit cada una); T6, a falta de ese test.
+**Estado: terminada, para `in_review`.** T1-T7 y T13 hechas, con un commit cada
+una; `init.sh` en verde. Quedan T11 (pasada de campaña) y las MANUAL T8-T10.
 
-## Bloqueo (lo que hay que decidir)
+## Decisiones del humano (2026-12-02, «ok» a las dos consultas)
 
-1. **Un test FUERA de la lista cerrada de design §7 cambia.**
-   `tests/test_f030_pipeline_incidencias.py::test_f030_r2_ejecutar_las_lineas_se_escriben_igual`
-   (l. 344) exige que, con incidencias, las líneas de % salgan **con la misma
-   `pos`** que sin ellas (`con.inserts()[:2] == sin.inserts()`). Con R2 (D6 a),
-   el titular de la persona 400 va detrás del bloque de la persona 200, que ahora
-   lleva sus incidencias: `pos` 320 en vez de 192. Es justo lo que pide F-079,
-   pero tasks.md dice «si cambia otro, PARA y se pregunta». No lo he tocado:
-   está en rojo.
-   - **Propuesta:** comparar sin `pos` (el helper `_sin_pos` ya está en ese
-     fichero) y comprobar aparte que cada titular sale en el bloque de su
-     persona. Lo que ese test vigila de F-030 (que las incidencias no cambien
-     las líneas) se mantiene en todo lo demás.
-2. **Para confirmar (ya hecho):** quitar `max_pos` (design §5) obligó a cambiar
-   dos líneas de `tests/test_f055_medicion.py`, que tampoco está en la lista: el
-   nombre del método en `LECTURAS_PIPELINE` y una fila del parametrize de R1
-   (`("max_pos", (1,))` → `("posiciones_de_partes", ([1],))`). Ninguna aserción
-   cambia, y lo he tratado con la cláusula de los dobles de §7. Si el humano no
-   lo acepta, se revierte y `max_pos` se queda en el cliente sin usarse.
+1. **`test_f030_pipeline_incidencias.py::test_f030_r2_ejecutar_las_lineas_se_escriben_igual`**,
+   que está fuera de la lista cerrada de design §7, se ha adaptado (T6, `1e2e2f1`).
+   Con R2 (D6 a), el titular de la persona 400 va detrás del bloque de la 200, que
+   lleva sus incidencias: `pos` 320 en vez de 192.
+   - Las líneas de % se comparan ahora sin `pos`, con el helper nuevo
+     `_quitar_pos`. El `_sin_pos` que ya había quita `obra`, no `pos`, así que no
+     lo he tocado: lo usan otros tests.
+   - Una aserción nueva ordena los inserts por `pos` y exige
+     `200:{1, inc 7 ini, inc 7 fin}` y después `400:{2, inc 8 ini, inc 8 fin}`.
+   - Las demás aserciones del test siguen igual.
+2. **`test_f055_medicion.py`: aceptado.** Son dos líneas: el nombre del método en
+   `LECTURAS_PIPELINE` y una fila del parametrize de R1
+   (`("max_pos", (1,))` → `("posiciones_de_partes", ([1],))`). No cambia ninguna
+   aserción.
 
 ## Hecho
 
@@ -61,9 +58,10 @@ tocan y el contrato no cambia.
     - `r8_la_editada…` toma la última `pos` del doble y la fija en 128;
     - `r8_si_todas_editan…` cuenta las llamadas a `posiciones_de_partes`.
   - `test_f062_pipeline_rachas.py` (lista cerrada): solo el comentario de la
-    l. 899. `test_f030…` l. 312 (lista cerrada): sin cambios, pasa.
+    l. 899. `test_f030…` l. 312 (lista cerrada) no cambia; `test_f030_r2` sí,
+    ver «Decisiones del humano», punto 1.
   - `test_f002_fuente_unica.py`: `ANCLAS` gana `"regla-orden"`.
-  - `test_f055_medicion.py`: **fuera de la lista**; ver «Bloqueo», punto 2.
+  - `test_f055_medicion.py`: fuera de la lista; aceptado (punto 2).
 
 ## Decisiones de diseño e interpretaciones (para el reviewer)
 
@@ -169,38 +167,40 @@ FAILED tests/test_f079_docs.py::test_f079_r18_ancla_vigilada_por_f002 - Asser...
 4 failed in 0.22s
 ```
 
-## Salida de `bash harness/init.sh` (2026-12-02, HEAD `7228aaa`)
+## Salida de `bash harness/init.sh` (2026-12-02, HEAD `1e2e2f1`), sin ningún `[KO]`
 
 ```
-2344 passed, 47 skipped in 940.47s (0:15:40)          (suite raíz: verde)
-FAILED tests/test_f030_pipeline_incidencias.py::test_f030_r2_ejecutar_las_lineas_se_escriben_igual
-1 failed, 413 passed, 1 warning in 9.67s
-[KO] servicio transfer (services/dedicacion-transfer): pytest en rojo
-[KO] PUERTA COBERTURA: 65.5% de 145 líneas cambiadas cubiertas (95/145, umbral 90% …)
-[OK] PUERTA TAMAÑO: F-079 dentro de los topes (requirements 142/150, design 250/250)
+2344 passed, 47 skipped in 1944.96s (0:32:24)          (suite raíz)
+[OK] servicio api / front: pytest en verde (caché)
+2115 passed, 2 warnings in 59.28s
+[OK] servicio transfer (services/dedicacion-transfer): pytest en verde
+[OK] PUERTA COBERTURA: 100.0% de 145 líneas cambiadas cubiertas (145/145, umbral 90% (del nivel critico), nivel critico; diff desde eba4e9190b, merge-base con dev)
+[OK] PUERTA TAMAÑO: F-079 dentro de los topes (requirements 142/150, design 250/250, impl 220/220)
 [OK] PUERTA CARRIL: N/A (F-079 es de nivel critico: no declara límites)
 [OK] CAPA E2E: N/A (ningún servicio declara el bloque e2e)
 ```
 
-**Rojo por el bloqueo, punto 1.** La suite del transfer para en el primer fallo
-(al 17 %), así que el 65,5 % de la PUERTA COBERTURA no sirve. `test_f059_r9` no falló.
+Avisos que no bloquean:
+- F-079 no tiene `spec_aprobada` en `features.json`; el dato lo anota el líder
+  (2026-12-02).
+- F-071 sigue en `blocked`, lo que no viene de esta feature.
+- `ruff` saca 447 avisos, todos deuda previa.
 
 ## Evidencias
 
 | Evidencia | Valor real |
 |---|---|
 | Tests F-079 | 92 passed (52 + 9 + 27 + 4), `pytest tests/test_f079_*.py` |
-| Suite del transfer, sin el test bloqueado | **2113 passed**, 1 deselected, 36,96 s (bajo `coverage run`); con ese test, 1 failed |
-| Suite raíz (`init.sh`) | 2344 passed, 47 skipped, 940 s |
-| Cobertura de las líneas cambiadas | Medida a mano (`coverage run` de la suite del transfer sin el test bloqueado; `coverage report -m`): `posiciones.py` 100 %, `registro_vinculados.py` 100 %, `registro_models.py` 100 %. Las únicas líneas sin cubrir de `registro_pipeline.py` (146-148, 826, 1553) y del cliente (255, 259, 672, 734, 907) caen fuera de los hunks de F-079; la única que caía dentro (la guarda `recurso_ide is None`) tiene test desde `18ebb6e`. Falta la cifra de la puerta, que depende del bloqueo |
-| Mutación | **No lanzada**: va en la pasada de campaña, tras el APPROVED (implementer.md). T11 sin hacer |
+| Suite del transfer (`init.sh`) | **2115 passed**, 59,28 s |
+| Suite raíz (`init.sh`) | 2344 passed, 47 skipped, 1944,96 s |
+| Cobertura de las líneas cambiadas | **100 % (145/145)**, línea `PUERTA COBERTURA` |
+| Mutación | **No lanzada**: va en la pasada de campaña que lanza el líder tras el APPROVED; T11 sin hacer |
 | Capa e2e | N/A (`CAPA E2E: N/A`) |
 
 ## Pendiente
 
-- **Decisión del humano** sobre el «Bloqueo»; después, cambiar `test_f030_r2` y
-  cerrar T6, `bash harness/init.sh` en verde (T13, con la cifra real de la PUERTA
-  COBERTURA) y, en la pasada de campaña, `python -m harness.mutacion --feature F-079` (T11).
+- **T11 (pasada de campaña, tras el APPROVED):** `python -m harness.mutacion --feature F-079`
+  y el análisis de supervivientes en este informe.
 - **MANUAL (humano, modo pruebas, nunca un agente) T8-T10**: los comandos exactos
   están en `tasks.md`. Resumen:
   - **T8:** `curl -s http://localhost:8006/health` debe dar
