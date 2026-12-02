@@ -300,6 +300,11 @@ def _ej(cli, lineas=(), incidencias=None, *, pisar=None, **ajustes):
                          **kw)
 
 
+def _quitar_pos(inserts):
+    """Los inserts sin `pos` (F-079 elige la `pos` por persona)."""
+    return [{k: v for k, v in i.items() if k != "pos"} for i in inserts]
+
+
 def _sin_pos(inserts):
     return [{k: v for k, v in i.items() if k != "obra"} for i in inserts]
 
@@ -346,10 +351,19 @@ def test_f030_r2_ejecutar_las_lineas_se_escriben_igual():
     sin, con = ClienteEscribe(), ClienteEscribe()
     r_sin = _ej(sin, lineas)
     r_con = _ej(con, lineas, [_inc(), _inc(id=8, recurso_ide=400)])
-    assert con.inserts()[:2] == sin.inserts()
+    # F-079 (R2, D6 a; «ok» del humano el 2026-12-02): las líneas de % se
+    # escriben igual salvo la `pos`, que ahora las agrupa por persona.
+    assert _quitar_pos(con.inserts()[:2]) == _quitar_pos(sin.inserts())
     assert [i["synckey"] for i in con.inserts()[2:]] == [
         "porcentajes:inc:7:ini", "porcentajes:inc:7:fin",
         "porcentajes:inc:8:ini", "porcentajes:inc:8:fin"]
+    # Y cada titular va en el bloque de su persona, con sus incidencias detrás.
+    assert [(i["reside"], i["synckey"])
+            for i in sorted(con.inserts(), key=lambda i: i["pos"])] == [
+        (200, "porcentajes:1"), (200, "porcentajes:inc:7:ini"),
+        (200, "porcentajes:inc:7:fin"),
+        (400, "porcentajes:2"), (400, "porcentajes:inc:8:ini"),
+        (400, "porcentajes:inc:8:fin")]
     assert r_con.escritas == r_sin.escritas and r_sin.incidencias == []
     assert (r_con.omitidas, r_con.ya_registradas) == (
         r_sin.omitidas, r_sin.ya_registradas)
