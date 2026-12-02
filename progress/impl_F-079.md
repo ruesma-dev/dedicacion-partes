@@ -1,50 +1,34 @@
 # F-079 · Informe del implementer (`critico`) · 2026-12-02
 
-**Estado: `in_review`, review principal APROBADA; O1, O2 y O5 recogidas** (ver
-abajo). T1-T7 y T13 hechas; quedan T11 (pasada de campaña) y las MANUAL T8-T10.
+**Estado: `in_review`. Review principal APROBADA; O1, O2 y O5 recogidas; pasada de
+campaña (T11) hecha, sin supervivientes por aceptar.** Quedan las MANUAL T8-T10.
 
 ## Decisiones del humano (2026-12-02, «ok» a las dos consultas)
 
-1. **`test_f030_pipeline_incidencias.py::test_f030_r2_ejecutar_las_lineas_se_escriben_igual`**,
-   fuera de la lista cerrada de design §7, adaptado (T6, `1e2e2f1`): con R2 (D6 a)
-   el titular 400 va tras el bloque de la 200 (`pos` 320, no 192). Compara sin
-   `pos` con el helper nuevo `_quitar_pos` (el `_sin_pos` existente quita `obra` y
-   lo usan otros tests) y una aserción nueva exige, por `pos`, `200:{1, inc 7 ini,
-   fin}` y luego `400:{2, inc 8 ini, fin}`. Las demás aserciones, igual.
+1. **`test_f030_…::test_f030_r2_ejecutar_las_lineas_se_escriben_igual`** (fuera de
+   la lista de §7), adaptado (T6, `1e2e2f1`): compara sin `pos` (helper nuevo
+   `_quitar_pos`; `_sin_pos` quita `obra` y lo usan otros) y exige, por `pos`,
+   `200:{1, inc 7}` y luego `400:{2, inc 8}`. El resto, igual.
 2. **`test_f055_medicion.py`: aceptado** (nombre del método en `LECTURAS_PIPELINE`
    y la fila `("max_pos", (1,))` → `("posiciones_de_partes", ([1],))`; ninguna
    aserción cambia).
 
 ## Observaciones de la review recogidas (O1, O2, O5; O3 y O4 las recogió el líder)
 
-- **O1 (`3d07a31`):** R15 y R16 en la fase V. `test_f079_r6_el_vinculado_al_cero…`
-  afirma `lecturas_pos == [[777]]`, y el nuevo
-  `test_f079_r16_lectura_que_falla_en_la_fase_v_no_escribe_vinculados` hace fallar
-  la 2.ª lectura: el error sube y solo queda la llamada de la T (`["porcentajes:1"]`).
-  Sabotajes, restaurados con `git checkout`:
-  - quitar `if not destinos: return {}` (C3):
-    `E  assert [[777], []] == [[777]]` / `FAILED …test_f079_r6_el_vinculado_al_cero_no_reserva`;
-  - RM7, la lectura de la V tras su `escribir`: 11 fallan, entre ellos
-    `test_f079_r16_…_fase_v` y los `r7`.
+- **O1 (`3d07a31`):** R15/R16 en la fase V. `test_f079_r6_el_vinculado_al_cero…`
+  afirma `lecturas_pos == [[777]]`, y en `test_f079_r16_…_fase_v` falla la 2.ª
+  lectura: sube y solo queda la llamada de la T. Sabotajes (restaurados): sin
+  `if not destinos` (C3) → `E  assert [[777], []] == [[777]]` en `r6_el_vinculado_al_cero`;
+  RM7 (lectura V tras `escribir`) → 11 fallan, entre ellos `r16_…_fase_v`.
 - **O2 (`f7a2261`):** `test_f079_r2_el_titular_va_antes_aunque_su_registro_id_sea_mayor`
-  (`registro_id` 99999999) y `test_f079_r2_las_incidencias_antes_que_el_cierre_de_la_persona`
-  (incidencia del 3-4/11 y cierre F-062 del 31/10, misma persona y parte). Mutantes
-  `+1` aplicados uno a uno contra la suite del transfer:
-  - **E1 muere**: `At index 0 diff: 'porcentajes:inc:7:ini' != 'porcentajes:99999999'`.
-  - **E2 muere**: `At index 1 diff: (200, 'porcentajes:inc:5:fin') != (200, 'porcentajes:inc:8:ini')`.
-  - **La misma fecha no se puede dar:** las incidencias son del mes registrado y el
-    cierre, del último día del anterior. Una incidencia del 31/10 en un registro de
-    noviembre no se inserta (probado a mano).
-  - **Equivalentes, sobreviven (2118 passed), con su razón:**
-    - **E3** (`(2, …)`→3): los cierres siguen siendo el último grupo.
-    - **E5** (`clave_persona(None, 0)`→1): solo entra sin `orden_persona`, y en
-      el pipeline cubre a todos los titulares.
-    - **E6** (`recurso_ide or 0`→1, l. 1505): la acción sin recurso se omite y no
-      tiene vinculados que ordenar.
-- **O5 (`d3ed37e`):** los 6 de `test_f079_pipeline.py` corregidos (C408 a
-  literales, imports arriba sin `noqa`). ruff: `dev` 439 y HEAD 441. Los +2 son los
-  UP045 de `registro_models.py` l. 286-287 (`Optional[...]`), que se dejan como
-  el resto del fichero.
+  (99999999) mata E1 (`'porcentajes:inc:7:ini' != 'porcentajes:99999999'`), y
+  `test_f079_r2_las_incidencias_antes_que_el_cierre_de_la_persona` (incidencia del
+  3-4/11 y cierre F-062 del 31/10, mismo parte) mata E2. No puede haber misma fecha:
+  la incidencia es del mes registrado y el cierre, del último día del anterior
+  (probado a mano). E3, E5 y E6: equivalentes, ver «Pasada de campaña».
+- **O5 (`d3ed37e`):** los 6 de `test_f079_pipeline.py` corregidos (C408, imports
+  arriba sin `noqa`). ruff da 439 en `dev` y 441 en HEAD: los +2 son los UP045 de
+  `registro_models.py` l. 286-287, que se dejan como el resto del fichero.
 
 ## Hecho
 
@@ -64,22 +48,17 @@ lugar de `max_pos`. Ninguna `UPDATE` lleva `pos`; api, front y contrato, igual.
   pasa `orden_persona` y `titular_ide`.
 - `application/pipelines/registro_vinculados.py`: `__init__` (dos argumentos
   opcionales); `_insertar` usa `_posiciones` (una lectura, `ancla_titular`).
-- `docs/ARCHITECTURE.md`: regla 26 `#regla-orden`, la descripción de `ejecutar` y
-  la fila del transfer en «Acceso a datos». `docs/INTEGRACION.md`: §1 (fila
-  `sigrid-api`, «Desde F-079», y F-079 en «Desde») y §7 («Que Administración
-  reordene a mano»).
-- Tests nuevos: `test_f079_posiciones.py` (52), `test_f079_sql.py` (9),
+- `docs/ARCHITECTURE.md`: regla 26 `#regla-orden`, `ejecutar` y «Acceso a datos».
+  `docs/INTEGRACION.md`: §1 (fila `sigrid-api`) y §7 («Que Administración reordene»).
+- Tests nuevos: `test_f079_posiciones.py` (53), `test_f079_sql.py` (9),
   `test_f079_pipeline.py` (30) y `test_f079_docs.py` (4).
 - Tests anteriores tocados, cada uno con su motivo:
-  - `conftest.py` (`ClienteFalso`), `test_pipeline_offline.py` y el doble `_Cli`
-    de `test_f044_mutacion.py` (lista cerrada): `posiciones_de_partes` con una
-    línea ajena en 64 (la `max_pos` de antes) y fuera `max_pos`. Ninguna
-    aserción ni `pos` cambia.
+  - `conftest.py`, `test_pipeline_offline.py` y `_Cli` de `test_f044_mutacion.py`:
+    `posiciones_de_partes` con una línea ajena en 64 (la `max_pos` de antes).
   - `test_f051_pipeline_cero.py` (lista cerrada): `r8_la_editada…` fija la `pos`
     en 128 y `r8_si_todas_editan…` cuenta las llamadas a `posiciones_de_partes`.
-  - `test_f062_pipeline_rachas.py` (lista cerrada): solo el comentario de la
-    l. 899. `test_f030…` l. 312 (lista cerrada) no cambia; `test_f030_r2` sí,
-    ver «Decisiones del humano», punto 1.
+  - `test_f062_pipeline_rachas.py`: solo el comentario de la l. 899. `test_f030_r2`:
+    «Decisiones del humano», punto 1.
   - `test_f002_fuente_unica.py`: `ANCLAS` gana `"regla-orden"`.
   - `test_f055_medicion.py`: fuera de la lista; aceptado (punto 2).
 
@@ -96,9 +75,8 @@ lugar de `max_pos`. Ninguna `UPDATE` lleva `pos`; api, front y contrato, igual.
   insertadas, tras la relectura) más los de las acciones `ya_registrado`.
 - **Fase V con titular desconocido** (`EscrituraVinculados` sola): `clave_persona(None, 0)`.
 - **R16:** la lectura T va tras el alta de partes (paso 9), como `max_pos`: si falla, el parte nuevo se queda.
-- **`posiciones.py` no importa la infraestructura:** el prefijo `porcentajes:`
-  va como literal, con un test que lo ata a `PREFIJO_SYNCKEY`. El orden de las
-  sentencias no cambia; solo la `pos`.
+- **`posiciones.py` no importa la infraestructura** (prefijo literal, atado por test
+  a `PREFIJO_SYNCKEY`). El orden de las sentencias no cambia; solo la `pos`.
 - **Ecosistema:** `azure-apps/dedicacion.md` se refresca **al desplegar** (T12,
   el líder; design §8). No he tocado `azure-apps`.
 
@@ -183,34 +161,56 @@ FAILED tests/test_f079_docs.py::test_f079_r18_ancla_vigilada_por_f002 - Asser...
 4 failed in 0.22s
 ```
 
-## Salida de `bash harness/init.sh` (2026-12-02, HEAD `f7a2261`), sin ningún `[KO]`
+## Pasada de campaña (T11, 2026-12-02, sobre el código aprobado)
+
+**Herramienta** (`python -m harness.mutacion --feature F-079`; detalle y análisis
+en `progress/mutacion_F-079.md`):
+- **1.ª campaña** (HEAD `f750ea0`): 91 mutantes generados y 49 evaluados, uno por
+  línea y sin muestreo (49 ≤ tope 100 del nivel). Resultado: 40 muertos, 9
+  supervivientes y 0 timeouts. Tardó 811,7 s con 4 workers, 16,6 s por mutante
+  evaluado (50,8 s con la suite entera en cada worker).
+- **`frozen=True` de `Bloque` y `PosicionLinea`, muertos con un test**
+  (`test_f079_r8_bloque_y_posicion_son_inmutables`, `500c5aa`: `DID NOT RAISE
+  FrozenInstanceError`). **`--incremental`** (HEAD `33936ec`): 14 reevaluados y 35
+  reutilizados, 354,0 s. **Total: 42 de 49 muertos, 7 supervivientes.**
+- **Los 7, equivalentes razonados** uno a uno y reproducidos EN SERIE (código 0):
+  `hmoide_destino` truthy (el 0 no llega; línea de `dev`, solo movida), E3 (los
+  cierres siguen últimos), E6 (recurso None omitido, y sus vinculados), `ya_registrado
+  or hmores_ide` (solo se asignan juntos, l. 861-862), E5 (mismo valor por defecto
+  para todos), `not siguiente` (≥ 1) y `not nuevas` (nunca `[]`). **Ninguno queda
+  sin aceptar.** Producción, sin tocar.
+
+**A mano** (`progress/mutantes_a_mano_F-079.md`: script, salida y `git status`
+limpio): las rupturas A1-A10, B1-B6, C1-C4, RM6a/b (guardas), RM7 (lectura de la V
+tras su `escribir`) y E1-E6. **25 de 28 muertos**; sobreviven E3, E5 y E6.
+
+## Salida de `bash harness/init.sh` (2026-12-02, HEAD `8ddef0d`), sin ningún `[KO]`
 
 ```
-2344 passed, 47 skipped in 1196.04s (0:19:56)          (suite raíz)
-2118 passed, 2 warnings in 72.56s (0:01:12)            (transfer)
+2344 passed, 47 skipped in 2032.02s (0:33:52)          (suite raíz)
+2119 passed, 2 warnings in 87.30s (0:01:27)            (transfer)
 [OK] PUERTA COBERTURA: 100.0% de 145 líneas cambiadas cubiertas (145/145, umbral 90% (del nivel critico), nivel critico; diff desde eba4e9190b, merge-base con dev)
 [OK] PUERTA TAMAÑO: F-079 dentro de los topes (requirements 142/150, design 250/250, impl 220/220, review 140/140)
-[OK] PUERTA CARRIL: N/A (F-079 es de nivel critico: no declara límites)
-[OK] CAPA E2E: N/A (ningún servicio declara el bloque e2e)
+[OK] PUERTA CARRIL: N/A · [OK] CAPA E2E: N/A
 ```
 
-Avisos que no bloquean: F-071 en `blocked` (ajena) y ruff con 441, que son 439 de deuda previa más los 2 UP045 de O5.
+Avisos que no bloquean: F-071 en `blocked` (ajena) y ruff con 441, que son 439 de
+deuda previa más los 2 UP045 de O5.
 
 ## Evidencias
 
 | Evidencia | Valor real |
 |---|---|
-| Tests F-079 | 95 passed (52 + 9 + 30 + 4), `pytest tests/test_f079_*.py` |
-| Suite del transfer (`init.sh`) | **2118 passed**, 72,56 s |
-| Suite raíz (`init.sh`) | 2344 passed, 47 skipped, 1196,04 s |
+| Tests F-079 | 96 passed (53 + 9 + 30 + 4), `pytest tests/test_f079_*.py` |
+| Suite del transfer (`init.sh`) | **2119 passed**, 87,30 s |
+| Suite raíz (`init.sh`) | 2344 passed, 47 skipped, 2032,02 s |
 | Cobertura de las líneas cambiadas | **100 % (145/145)**, línea `PUERTA COBERTURA` |
-| Mutación | **No lanzada**: va en la pasada de campaña que lanza el líder tras el APPROVED; T11 sin hacer |
+| Mutación (herramienta) | 91 generados, 49 evaluados: **42 muertos y 7 supervivientes, todos equivalentes razonados**; 0 timeouts; 811,7 s + 354,0 s incremental |
+| Mutación (a mano) | 28 mutantes: 25 muertos y 3 equivalentes (E3, E5, E6) |
 | Capa e2e | N/A (`CAPA E2E: N/A`) |
 
 ## Pendiente
 
-- **T11 (pasada de campaña, tras el APPROVED):** `python -m harness.mutacion --feature F-079`
-  y el análisis de supervivientes en este informe.
 - **MANUAL T8-T10 (humano, modo pruebas, nunca un agente):** comandos exactos en
   `tasks.md` y en «⚠ Lo que espera al humano» de `current.md`.
 - **T12 (líder, al desplegar):** `git -C C:/Users/pgris/PycharmProjects/azure-apps pull --rebase`
