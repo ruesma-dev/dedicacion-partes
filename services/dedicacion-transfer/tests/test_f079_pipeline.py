@@ -251,6 +251,8 @@ def test_f079_r6_el_vinculado_al_cero_no_reserva():
     # Sin reserva cabe (2 // 2 = 1); con la del vinculado, no (2 // 3 = 0).
     assert cli.pos_de() == {"porcentajes:1": 101}
     assert [e["ide"] for e in cli.ediciones()] == [5201]
+    # R15 en la fase V: el vinculado no se inserta, así que no hay lectura.
+    assert cli.lecturas_pos == [[777]]
 
 
 def test_f079_r9_cada_parte_con_sus_anclas_y_su_final():
@@ -310,6 +312,24 @@ def test_f079_r16_lectura_que_falla_no_escribe_nada_de_la_fase():
     with pytest.raises(RuntimeError, match="truncada"):
         _ej(cli, [linea(registro_id=1, recurso_ide=200, **ENC)])
     assert cli.llamadas == []
+
+
+def test_f079_r16_lectura_que_falla_en_la_fase_v_no_escribe_vinculados():
+    """La lectura de la fase V falla: el error sube, y solo queda la
+    llamada de la fase T, sin ningún vinculado."""
+    class FallaV(ClientePos):
+        def posiciones_de_partes(self, hmoides):
+            if self.lecturas_pos:
+                raise RuntimeError("sigrid-api devolvio una respuesta truncada")
+            return super().posiciones_de_partes(hmoides)
+
+    cli = FallaV()
+    with pytest.raises(RuntimeError, match="truncada"):
+        _ej(cli, [linea(registro_id=1, recurso_ide=200, nombre=ZAPATA,
+                        vinculados=_v(10), **ENC)])
+    assert cli.lecturas_pos == [[777]]
+    assert [[s["parameters"]["synckey"] for s in ll if s["sql"] == "insert"]
+            for ll in cli.llamadas] == [["porcentajes:1"]]
 
 
 # ============================ Fase V (T4) ================================ #
