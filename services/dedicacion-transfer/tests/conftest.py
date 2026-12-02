@@ -40,7 +40,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from domain.models.registro_models import (
     HoraRecurso, LineaEntrada, LineaSigrid, ObraEntrada, ParteDestino,
-    ParteSigrid, PartidaValida,
+    ParteSigrid, PartidaValida, PosicionLinea,
 )
 
 #: Código de la obra de pruebas y de la obra de postventa usados por el
@@ -530,6 +530,12 @@ class ClienteFalso(EdicionesFalsas):
 
     def max_pos(self, hmoide):
         return 64
+
+    def posiciones_de_partes(self, hmoides):
+        """F-079 (lista cerrada): cada parte con UNA línea ajena en 64, la
+        `max_pos` de antes: lo nuevo va al final, como antes."""
+        return {h: [PosicionLinea(h, 0, 64, 0, None, None)]
+                for h in sorted({int(h) for h in hmoides if h})}
 
     def lineas_del_parte(self, hmoide, resides):
         return [l for l in self.lineas_parte if l.reside in set(resides)]

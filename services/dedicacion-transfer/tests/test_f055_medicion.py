@@ -47,7 +47,7 @@ LECTURAS_PIPELINE = (
     "horas_de_recursos", "cuentas_de_centro", "partidas_de_lineas",
     "historial_partidas", "partes_del_periodo", "siguiente_cod_pt",
     "validar_partidas",
-    "max_pos", "lineas_del_parte", "lineas_por_synckey",
+    "posiciones_de_partes", "lineas_del_parte", "lineas_por_synckey",
 )
 
 

@@ -93,6 +93,12 @@ from application.services.partida_definida import (
     MOTIVO_PV_SIN_DEFINIDA, motivo_sin_propuesta,
 )
 from application.services.partida_resolver import construir_catalogo
+from application.services.posiciones import (
+    Bloque,
+    ancla_persona,
+    clave_persona,
+    colocar,
+)
 from application.services.propuesta_partida import (
     MOTIVO_PARTIDA_NO_HOJA, Propuesta, catalogo, mayor_inicial,
     proponer_partida, ventana,
@@ -1362,20 +1368,45 @@ class RegistroPipeline:
             res.a_cero.append(_traza("pone a 0", registro_id, ls, {
                 **_fila(ls), "can": 0.0, "tot": 0.0}))
 
-        pos_por_parte: dict[int, int] = {}
+        # F-079 (ARCHITECTURE.md#regla-orden): el parte de cada inserción
+        # (titulares, incidencias y cierres) y su `pos`, en bloques por
+        # persona; UNA lectura de posiciones, solo si se inserta algo.
+        titulares = []
         for a in orden:
             if a.registro_id in edita:
                 continue
             d = obra_de(a)
-            p = por_parte[(int(d.ide), a.ano, a.mes)]
+            titulares.append((a, d, por_parte[(int(d.ide), a.ano, a.mes)]))
+        # F-062 (R5): el `CIZ` que va al parte del inicio, en ese parte y
+        # con su obra y centro (la partida y la cuenta ya son las suyas).
+        incidencias = []
+        for a in sorted(inc_escribir, key=lambda x: (x.ano, x.mes, x.id)):
+            if a.hmoide_destino is not None:
+                d, hmoide = (_obra_de_linea(a.obride, a.cenide),
+                             int(a.hmoide_destino))
+            else:
+                d = destino_normal
+                p = por_parte[(int(d.ide), a.ano, a.mes)]
+                hmoide = int(p.ide)
+                a.parte_cod = p.cod
+            incidencias.append((a, d, hmoide))
+        pos = self._posiciones_fase_t(pf, [
+            *((int(p.ide), int(a.recurso_ide), (0, a.registro_id),
+               synckey_de(a.registro_id)) for a, _, p in titulares),
+            *((hmoide, int(a.recurso_ide),
+               (1, a.fecha_int, a.rol != "ini", a.id),
+               synckey_incidencia(a.id, a.rol))
+              for a, _, hmoide in incidencias),
+            *((int(c.hmoide), int(c.recurso_ide), (2, c.fecha_int, c.synckey),
+               c.synckey) for c in cierres)])
+
+        for a, d, p in titulares:
             hmoide = int(p.ide)
-            if hmoide not in pos_por_parte:
-                pos_por_parte[hmoide] = self._cli.max_pos(hmoide)
-            pos_por_parte[hmoide] += int(self._st.paso_pos)
             statements.append(self._cli.stmt_insert_linea(
                 hmoide=hmoide, obra=d, reside=int(a.recurso_ide),
-                pos=pos_por_parte[hmoide], fecha_int=a.fecha_int,
-                horide=int(a.hora_ide), can=float(a.can), pre=float(a.pre),
+                pos=pos[(hmoide, synckey_de(a.registro_id))],
+                fecha_int=a.fecha_int, horide=int(a.hora_ide),
+                can=float(a.can), pre=float(a.pre),
                 ano=a.ano, mes=a.mes, synckey=synckey_de(a.registro_id),
                 tex=tex_linea(a.registro_id), paride=int(a.paride or 0),
                 caaide=int(a.caa_ide or 0)))
@@ -1403,24 +1434,12 @@ class RegistroPipeline:
 
         # F-030 (R24): las dos líneas de cada incidencia, `can = 0` (así
         # `tot = 0`) y su propia `synckey`.
-        # F-062 (R5): el `CIZ` que va al parte del inicio, en ese parte y
-        # con su obra y centro (la partida y la cuenta ya son las suyas).
-        for a in sorted(inc_escribir, key=lambda x: (x.ano, x.mes, x.id)):
-            if a.hmoide_destino is not None:
-                d, hmoide = (_obra_de_linea(a.obride, a.cenide),
-                             int(a.hmoide_destino))
-            else:
-                d = destino_normal
-                p = por_parte[(int(d.ide), a.ano, a.mes)]
-                hmoide = int(p.ide)
-                a.parte_cod = p.cod
-            if hmoide not in pos_por_parte:
-                pos_por_parte[hmoide] = self._cli.max_pos(hmoide)
-            pos_por_parte[hmoide] += int(self._st.paso_pos)
+        for a, d, hmoide in incidencias:
             statements.append(self._cli.stmt_insert_linea(
                 hmoide=hmoide, obra=d, reside=int(a.recurso_ide),
-                pos=pos_por_parte[hmoide], fecha_int=a.fecha_int,
-                horide=int(a.hora_ide), can=0.0, pre=float(a.pre),
+                pos=pos[(hmoide, synckey_incidencia(a.id, a.rol))],
+                fecha_int=a.fecha_int, horide=int(a.hora_ide), can=0.0,
+                pre=float(a.pre),
                 ano=a.ano, mes=a.mes, synckey=synckey_incidencia(a.id, a.rol),
                 tex=tex, paride=int(a.paride or 0),
                 caaide=int(a.caa_ide or 0)))
@@ -1430,15 +1449,12 @@ class RegistroPipeline:
         # partida y la cuenta del inicio y la hora `CIZ` del recurso.
         for c in cierres:
             hmoide = int(c.hmoide)
-            if hmoide not in pos_por_parte:
-                pos_por_parte[hmoide] = self._cli.max_pos(hmoide)
-            pos_por_parte[hmoide] += int(self._st.paso_pos)
             logger.info("[registro] cierre de racha recurso=%s inicio=%s "
                         "fec=%s parte=%s", c.recurso_ide, c.inicio_ide,
                         c.fecha_int, c.parte_cod)
             statements.append(self._cli.stmt_insert_linea(
                 hmoide=hmoide, obra=_obra_de_linea(c.obride, c.cenide),
-                reside=int(c.recurso_ide), pos=pos_por_parte[hmoide],
+                reside=int(c.recurso_ide), pos=pos[(hmoide, c.synckey)],
                 fecha_int=c.fecha_int, horide=int(c.hora_ide), can=0.0,
                 pre=float(c.pre), ano=c.fecha_int // 10000,
                 mes=c.fecha_int // 100 % 100, synckey=c.synckey, tex=tex,
@@ -1570,6 +1586,55 @@ class RegistroPipeline:
                 c.motivo = MOTIVO_CIERRE_PENDIENTE.format(
                     motivo=c.motivo, clave=c.clave)
         return [c for c in pf.cierres_racha if c.accion == "escribir"]
+
+    # ------------------------------------------------------------- #
+    def _posiciones_fase_t(self, pf: Preflight, elementos: list[tuple]
+                           ) -> dict[tuple[int, str], int]:
+        """F-079 (R1-R6, R9, R14, R15; design §2): la `pos` de cada
+        inserción de la fase T, `{(hmoide, synckey): pos}`. `elementos`:
+        `(hmoide, recurso, suborden, synckey)` de los titulares, las
+        incidencias y los cierres que se insertan. Por parte, un bloque por
+        persona (sus líneas por `suborden`: titulares por `registro_id`,
+        incidencias por fecha y cierres), con su ancla y la reserva de los
+        vinculados que irán detrás de cada titular; los que van al final,
+        por su nombre (el de una línea suya de la petición). UNA lectura de
+        posiciones de todos los partes; sin inserciones, ninguna."""
+        if not elementos:
+            return {}
+        nombres: dict[int, str] = {}
+        registros: dict[int, set[int]] = {}
+        for a in pf.acciones:
+            if a.recurso_ide is None:
+                continue
+            registros.setdefault(int(a.recurso_ide), set()).add(a.registro_id)
+            if (a.nombre or "").strip():
+                nombres.setdefault(int(a.recurso_ide), a.nombre)
+        # R6: los vinculados que se insertarán detrás de cada titular.
+        reserva: dict[str, int] = {}
+        for v in pf.vinculados:
+            if v.accion == "escribir" and not v.linea_cero:
+                k = synckey_de(v.registro_id)
+                reserva[k] = reserva.get(k, 0) + 1
+        por_parte: dict[int, dict[int, list[tuple]]] = {}
+        for hmoide, recurso, suborden, sk in elementos:
+            por_parte.setdefault(hmoide, {}).setdefault(recurso, []).append(
+                (suborden, sk))
+        leidas = self._cli.posiciones_de_partes(sorted(por_parte))
+        pos: dict[tuple[int, str], int] = {}
+        for hmoide, personas in por_parte.items():
+            lineas = leidas.get(hmoide, [])
+            bloques = [
+                Bloque(orden=clave_persona(nombres.get(recurso), recurso),
+                       ancla=ancla_persona(
+                           lineas, recurso_ide=recurso,
+                           registros=registros.get(recurso, set())),
+                       claves=tuple(sk for _, sk in sorted(suyas)),
+                       reserva={sk: reserva[sk] for _, sk in suyas
+                                if sk in reserva})
+                for recurso, suyas in personas.items()]
+            pos.update({(hmoide, sk): p for sk, p in colocar(
+                lineas, bloques, int(self._st.paso_pos)).items()})
+        return pos
 
     # ------------------------------------------------------------- #
     def _planear_ediciones(self, pf: Preflight, a_escribir: list,
