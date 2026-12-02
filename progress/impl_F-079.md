@@ -205,7 +205,7 @@ deuda previa más los 2 UP045 de O5.
 | Suite del transfer (`init.sh`) | **2119 passed**, 87,30 s |
 | Suite raíz (`init.sh`) | 2344 passed, 47 skipped, 2032,02 s |
 | Cobertura de las líneas cambiadas | **100 % (145/145)**, línea `PUERTA COBERTURA` |
-| Mutación (herramienta) | 91 generados, 49 evaluados: **42 muertos y 7 supervivientes, todos equivalentes razonados**; 0 timeouts; 811,7 s + 354,0 s incremental |
+| Mutación (herramienta) | 91 generados, 49 evaluados: **42 muertos y 7 supervivientes, todos equivalentes razonados**; 0 timeouts; 4 workers; 811,7 s + 354,0 s incremental |
 | Mutación (a mano) | 28 mutantes: 25 muertos y 3 equivalentes (E3, E5, E6) |
 | Capa e2e | N/A (`CAPA E2E: N/A`) |
 
