@@ -90,6 +90,15 @@ class ClientePos(ClienteEscribe):
             return [self.partes_por_mes[mes]]
         return super().partes_del_periodo(obra_ide, ano, mes)
 
+    def lineas_por_synckey(self, claves):
+        """Como Sigrid: también la línea del parte que se editó y quedó con
+        nuestra `synckey` (en el doble base solo están las insertadas)."""
+        out = super().lineas_por_synckey(claves)
+        for ls in self.lineas_parte:
+            if ls.synckey in set(claves) and ls.synckey not in out:
+                out[ls.synckey] = ls
+        return out
+
     def posiciones_de_partes(self, hmoides):
         partes = sorted({int(h) for h in hmoides if h})
         self.lecturas_pos.append(partes)
@@ -385,3 +394,175 @@ def test_f079_r3_vinculados_al_final_por_la_persona_de_su_titular():
                     vinculados=_v(10), **JEF)])
     assert cli.pos_de() == {"porcentajes:vin:2:10": 128,
                             "porcentajes:vin:1:10": 192}
+
+
+# ===================== Lo que no se toca (T5) ============================ #
+import re  # noqa: E402
+
+from application.services.reglas_porcentajes import CAMPOS_CLAVE  # noqa: E402
+from infrastructure.sigrid.sigrid_write_client import (  # noqa: E402
+    SigridWriteClient,
+)
+
+
+def _caso_completo() -> tuple[ClientePos, list, list]:
+    """Una petición que edita (la línea al 0 % del 200, F-051) e inserta
+    titulares, vinculados e incidencias."""
+    posiciones = {777: [AJENA_64,
+                        _p(100, ide=410600, reside=200, hora="MENC"),
+                        _p(500, ide=6002)]}
+    cli = ClientePos(posiciones=posiciones, lineas_parte=[
+        linea_previa(ide=410600, can=0.0, tot=0.0, paride=80001)])
+    lineas = [linea(registro_id=1, recurso_ide=200, nombre=ZAPATA,
+                    vinculados=_v(10), **ENC),
+              linea(registro_id=5, recurso_ide=200, nombre=ZAPATA,
+                    porcentaje=0.3, **JEF),
+              linea(registro_id=2, recurso_ide=400, nombre=ALVAREZ,
+                    vinculados=_v(11), **JEF)]
+    return cli, lineas, [_inc(id=7, recurso_ide=200, paride=80001)]
+
+
+def test_f079_r10_r11_lo_existente_conserva_ide_y_pos():
+    cli, lineas, incidencias = _caso_completo()
+    antes = {p.ide: p.pos for p in cli.pos[777]}
+    res = _ej(cli, lineas, incidencias)
+    # R11: la línea al 0 % se edita en su sitio: mismo `ide`, sin `pos`.
+    assert [(e["registro_id"], e["editada"], e.get("hmores_ide"))
+            for e in res.escritas][:1] == [(1, True, 410600)]
+    assert [e["ide"] for e in cli.ediciones()] == [410600]
+    # R10: ninguna sentencia que no sea un INSERT lleva `pos`.
+    for s in (s for x in cli.llamadas for s in x):
+        assert ("pos" in s["parameters"]) == (s["sql"] == "insert"), s
+    despues = {p.ide: p.pos for p in cli.pos[777]}
+    assert {i: despues[i] for i in antes} == antes
+    # Lo nuevo de esa persona va tras su ancla (R4, R7), no al final.
+    assert cli.pos_de() == {
+        "porcentajes:5": 164, "porcentajes:inc:7:ini": 228,
+        "porcentajes:inc:7:fin": 292, "porcentajes:vin:1:10": 132,
+        "porcentajes:2": 564, "porcentajes:vin:2:11": 628}
+
+
+def test_f079_r10_ningun_update_del_cliente_lleva_pos():
+    cli = SigridWriteClient(base_url="http://sigrid.invalid",
+                            function_key="sin-clave", database="ruesma")
+    guarda = dict(ide=1, reside=200, can_leido=0.0, synckey_leida=None)
+    sentencias = [
+        cli.stmt_editar_linea(**guarda, horide=5, can=0.4, pre=1.0,
+                              paride=1, caaide=1, fecha_int=20260731,
+                              synckey="porcentajes:1", tex="x"),
+        cli.stmt_editar_linea(**guarda, horide=5, can=0.4, pre=1.0,
+                              paride=1, caaide=1, fecha_int=20260731,
+                              synckey="porcentajes:1", tex=None, hora="OTEL"),
+        cli.stmt_poner_a_cero(**guarda),
+        cli.stmt_editar_fecha_incidencia(
+            ide=1, reside=200, hora_codigo="CIV", synckey_leida=None,
+            fecha_int=20260705, fec_leida=20260704),
+        cli.stmt_editar_tex(**guarda, tex="x", obride=3)]
+    for s in sentencias:
+        sql = " ".join(s["sql"].split()).lower()
+        assert sql.startswith("update hmores set "), sql
+        assert not re.search(r"\bpos\b", sql), sql
+
+
+def test_f079_r12_misma_synckey_y_campos_clave_sin_pos():
+    assert CAMPOS_CLAVE == ("recurso", "periodo", "hora", "paride")
+    cli, lineas, incidencias = _caso_completo()
+    _ej(cli, lineas, incidencias)
+    assert sorted(cli.pos_de()) == sorted([
+        "porcentajes:5", "porcentajes:2", "porcentajes:inc:7:ini",
+        "porcentajes:inc:7:fin", "porcentajes:vin:1:10",
+        "porcentajes:vin:2:11"])
+    assert cli.ediciones()[0]["synckey"] == "porcentajes:1"
+
+
+def test_f079_r12_registrar_otra_vez_no_inserta_ni_mueve_nada():
+    """Titulares (uno editado) y vinculados. Las incidencias se reconocen
+    por la traza que guarda la api (F-030), que este doble no simula."""
+    cli, lineas, _ = _caso_completo()
+    _ej(cli, lineas)
+    posiciones = {p.ide: p.pos for p in cli.pos[777]}
+    lecturas, llamadas = len(cli.lecturas_pos), len(cli.llamadas)
+    res = _ej(cli, lineas)
+    assert sorted(res.ya_registradas) == [1, 2, 5]
+    assert cli.lecturas_pos[lecturas:] == []
+    assert [s for x in cli.llamadas[llamadas:] for s in x] == []
+    assert {p.ide: p.pos for p in cli.pos[777]} == posiciones
+
+
+def test_f079_r13_ningun_delete():
+    cli, lineas, incidencias = _caso_completo()
+    res = _ej(cli, lineas, incidencias)
+    assert cli.borrados() == [] and res.borradas == 0
+    assert not any("DELETE" in str(s["sql"]).upper()
+                   for x in cli.llamadas for s in x)
+    assert cli.ediciones() != [] and cli.inserts() != []
+
+
+# ======================= R17 · el mismo contrato ======================== #
+CLAVES_EJECUTAR = {
+    "ok", "obra_destino", "forzada_pruebas", "partes", "escritas",
+    "omitidas", "ya_registradas", "pisadas", "borradas", "editadas",
+    "a_cero", "ya_registradas_ide", "pendientes_confirmacion", "error",
+    "tex_actualizadas", "incidencias", "vinculados"}
+CLAVES_PREFLIGHT = {
+    "ok", "obra_destino", "obra_postventa", "capitulo_postventa",
+    "partidas_obra", "partidas_postventa", "forzada_pruebas", "partes",
+    "acciones", "conflictos", "resumen", "incidencias", "vinculados"}
+CLAVES_ESCRITA = {"registro_id", "hmoide", "parte_cod", "obra_cod",
+                  "destino", "hora_codigo", "partida_cod", "caa_cod", "can",
+                  "pre", "tot", "editada", "hmores_ide"}
+
+
+def _claves(x) -> set[str]:
+    """Todas las claves de un JSON, a cualquier profundidad."""
+    if isinstance(x, dict):
+        return set(x) | {k for v in x.values() for k in _claves(v)}
+    if isinstance(x, list):
+        return {k for v in x for k in _claves(v)}
+    return set()
+
+
+def test_f079_r17_mismas_respuestas_y_ninguna_pos(monkeypatch):
+    from types import SimpleNamespace
+
+    from fastapi.testclient import TestClient
+    from interface_adapters.api import app as modulo_app
+
+    from tests.test_f050_endpoint_propuesta import AJUSTES
+
+    cli = ClientePos()
+    monkeypatch.setattr(modulo_app, "SigridWriteClient", lambda **kw: cli)
+    c = TestClient(modulo_app.build_app(
+        SimpleNamespace(**AJUSTES, sigrid_lecturas_paralelas=4,
+                        incidencias_meses_atras=12)))
+    cuerpo = {"obra": {"codigo": OBRA_ORIGEN}, "lineas": [
+        {"registro_id": 1, "ano": 2026, "mes": 7, "porcentaje": 0.4,
+         "recurso_ide": 200, "nombre": ZAPATA, "empresa": 1, **ENC,
+         "vinculados": [{"recurso_ide": 10, "tipo": "TF", "cod": "TF-10",
+                         "paride": 81001, "partida_cod": "CICO13"}]},
+        {"registro_id": 2, "ano": 2026, "mes": 7, "porcentaje": 0.4,
+         "recurso_ide": 400, "nombre": ALVAREZ, "empresa": 1, **JEF}],
+        "incidencias": [{"id": 7, "recurso_ide": 200, "empresa": 1,
+                         "codigo": "CIV", "ano": 2026, "mes": 7,
+                         "desde": 5, "hasta": 9, "paride": 80001}]}
+    pre = c.post("/api/registro/preflight", json=cuerpo).json()
+    assert set(pre) == CLAVES_PREFLIGHT
+    eje = c.post("/api/registro/ejecutar", json=cuerpo).json()
+    assert set(eje) == CLAVES_EJECUTAR
+    assert [set(e) for e in eje["escritas"]] == [CLAVES_ESCRITA] * 2
+    for respuesta in (pre, eje):
+        assert not {k for k in _claves(respuesta)
+                    if k == "pos" or k.startswith("posicion")}
+    # Y sí se agrupó: el titular, su vinculado y sus incidencias, juntos.
+    assert cli.por_pos() == [
+        "porcentajes:2", "porcentajes:1", "porcentajes:vin:1:10",
+        "porcentajes:inc:7:ini", "porcentajes:inc:7:fin"]
+
+
+def test_f079_r17_sin_variable_nueva_paso_pos_sigue():
+    from config.settings import Settings
+
+    assert [k for k in Settings.model_fields
+            if "pos" in k.split("_")] == ["paso_pos"]
+    assert Settings.model_fields["paso_pos"].alias == "PASO_POS"
+    assert Settings.model_fields["paso_pos"].default == 64
