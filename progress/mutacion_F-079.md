@@ -1,7 +1,7 @@
 <!-- progress/mutacion_F-079.md -->
 # F-079 · Campaña de mutación
 
-Generado por `python -m harness.mutacion --feature F-079 --workers 4` el 2026-12-02 21:22.
+Generado por `python -m harness.mutacion --feature F-079 --workers 4` el 2026-12-02 21:41.
 
 ## Alcance
 
@@ -21,25 +21,26 @@ Origen del diff: **rama** (`eba4e9190bd90fbcdae897eaebc69462c2f9b228` .. `featur
 | Métrica | Valor |
 |---|---|
 | Mutantes generados | 91 |
-| Mutantes evaluados | 49 |
-| Muertos | 40 |
-| Supervivientes | 9 (todos medidos: sin mapa no se poda) |
+| Mutantes evaluados | 14 (+ 35 veredictos reutilizados) |
+| Muertos | 42 |
+| Supervivientes | 7 (todos medidos: sin mapa no se poda) |
 | Timeouts | 0 |
 | Indeterminados | 0 |
 | Timeouts repasados en serie | 0: ningún mutante agotó el reloj |
 | Sin veredicto (base rota) | 0 |
-| Tiempo total | 811.7 s |
-| SHA de HEAD medido | `f750ea00b8be98b39c21785f55995196b2b70df7` |
-| Línea base (s) — `C:/Users/pgris/AppData/Local/Temp/mutacion_F-079___d4e9rw/wk_0/services/dedicacion-transfer` | 65.9 |
-| Línea base (s) — `C:/Users/pgris/AppData/Local/Temp/mutacion_F-079___d4e9rw/wk_1/services/dedicacion-transfer` | 66.0 |
-| Línea base (s) — `C:/Users/pgris/AppData/Local/Temp/mutacion_F-079___d4e9rw/wk_2/services/dedicacion-transfer` | 65.8 |
-| Línea base (s) — `C:/Users/pgris/AppData/Local/Temp/mutacion_F-079___d4e9rw/wk_3/services/dedicacion-transfer` | 97.9 |
-| Media por mutante evaluado (s) | 16.6 |
-| Timeout efectivo por mutante (s) | 196 — derivado de la línea base × 2.0 |
+| Tiempo total | 354.0 s |
+| SHA de HEAD medido | `33936eccd6615b656ed9f625323a1a8048e4c097` |
+| Línea base (s) — `C:/Users/pgris/AppData/Local/Temp/mutacion_F-079_qpnfu2kj/wk_0/services/dedicacion-transfer` | 64.0 |
+| Línea base (s) — `C:/Users/pgris/AppData/Local/Temp/mutacion_F-079_qpnfu2kj/wk_1/services/dedicacion-transfer` | 63.8 |
+| Línea base (s) — `C:/Users/pgris/AppData/Local/Temp/mutacion_F-079_qpnfu2kj/wk_2/services/dedicacion-transfer` | 64.0 |
+| Línea base (s) — `C:/Users/pgris/AppData/Local/Temp/mutacion_F-079_qpnfu2kj/wk_3/services/dedicacion-transfer` | 63.9 |
+| Media por mutante evaluado (s) | 25.3 |
+| Timeout efectivo por mutante (s) | 129 — derivado de la línea base × 2.0 |
 | Suelo configurado (s) | 120 |
 | Workers | 4 |
 | Un mutante por línea | sí — 91 generados → 49 candidatos, uno por línea |
 | Muestreo | no: campaña completa (49 candidatos ≤ tope 100 del nivel `critico`) |
+| Modo | incremental desde `f750ea00b8be98b39c21785f55995196b2b70df7` — 35 reutilizados, 9 reevaluados, 5 de control |
 | Selección de tests | desactivada (por defecto): todo con la suite entera, como la 1.9.0 |
 | SHA del mapa | n/d |
 | Medición del mapa (s) | n/d |
@@ -49,7 +50,7 @@ Origen del diff: **rama** (`eba4e9190bd90fbcdae897eaebc69462c2f9b228` .. `featur
 | Subconjuntos descartados | n/d |
 | Podados (sin ejecutar) | n/d |
 | Tiempo ahorrado por la poda (s) — derivado: podados × línea base | n/d |
-| Media por mutante juzgado con la suite entera (s) | 50.8 (49 mutantes) |
+| Media por mutante juzgado con la suite entera (s) | 58.7 (14 mutantes) |
 
 ## Cómo se juzgó
 
@@ -115,18 +116,7 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 > Por qué ningún test lo caza: PENDIENTE.
 > Decisión: ¿test nuevo o mutante equivalente justificado?
 
-### 6. `services/dedicacion-transfer/application/services/posiciones.py:35` [booleano]
-
-- Original: `@dataclass(frozen=True)`
-- Mutado:   `@dataclass(frozen=False)`
-- Juicio: MEDIDO
-
-#### Análisis (PENDIENTE del implementer)
-
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
-
-### 7. `services/dedicacion-transfer/application/services/posiciones.py:108` [veracidad]
+### 6. `services/dedicacion-transfer/application/services/posiciones.py:108` [veracidad]
 
 - Original: `if siguiente is None:`
 - Mutado:   `if not siguiente:`
@@ -137,21 +127,10 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 > Por qué ningún test lo caza: PENDIENTE.
 > Decisión: ¿test nuevo o mutante equivalente justificado?
 
-### 8. `services/dedicacion-transfer/application/services/posiciones.py:134` [veracidad]
+### 7. `services/dedicacion-transfer/application/services/posiciones.py:134` [veracidad]
 
 - Original: `if nuevas is None:`
 - Mutado:   `if not nuevas:`
-- Juicio: MEDIDO
-
-#### Análisis (PENDIENTE del implementer)
-
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
-
-### 9. `services/dedicacion-transfer/domain/models/registro_models.py:276` [booleano]
-
-- Original: `@dataclass(frozen=True)`
-- Mutado:   `@dataclass(frozen=False)`
 - Juicio: MEDIDO
 
 #### Análisis (PENDIENTE del implementer)
@@ -168,8 +147,6 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 | `services/dedicacion-transfer/application/pipelines/registro_pipeline.py:1505` | entero | superviviente | 0 |
 | `services/dedicacion-transfer/application/pipelines/registro_pipeline.py:1508` | logico | superviviente | 0 |
 | `services/dedicacion-transfer/application/pipelines/registro_vinculados.py:696` | entero | superviviente | 0 |
-| `services/dedicacion-transfer/application/services/posiciones.py:35` | booleano | superviviente | 0 |
 | `services/dedicacion-transfer/application/services/posiciones.py:108` | veracidad | superviviente | 0 |
 | `services/dedicacion-transfer/application/services/posiciones.py:134` | veracidad | superviviente | 0 |
-| `services/dedicacion-transfer/domain/models/registro_models.py:276` | booleano | superviviente | 0 |
 

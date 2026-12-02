@@ -3,7 +3,7 @@
  "criterio": "codigo_1",
  "fiable": true,
  "feature": "F-079",
- "sha": "f750ea00b8be98b39c21785f55995196b2b70df7",
+ "sha": "33936eccd6615b656ed9f625323a1a8048e4c097",
  "nivel": "critico",
  "regla": {
   "por_linea": true,
@@ -167,7 +167,7 @@
    "operador": "booleano",
    "original": "@dataclass(frozen=True)",
    "mutado": "@dataclass(frozen=False)",
-   "veredicto": "superviviente"
+   "veredicto": "muerto"
   },
   {
    "fichero": "services/dedicacion-transfer/application/services/posiciones.py",
@@ -419,7 +419,7 @@
    "operador": "booleano",
    "original": "@dataclass(frozen=True)",
    "mutado": "@dataclass(frozen=False)",
-   "veredicto": "superviviente"
+   "veredicto": "muerto"
   },
   {
    "fichero": "services/dedicacion-transfer/infrastructure/sigrid/sigrid_write_client.py",
