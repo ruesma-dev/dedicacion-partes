@@ -43,7 +43,9 @@ ANCLAS = ("regla-p1", "regla-p2", "regla-p3", "regla-p4", "regla-p5",
           # F-044: los recursos vinculados van con el % de su trabajador.
           "regla-vinculado",
           # F-054: traer de Sigrid al sincronizar y la obra sin nada = 0 %.
-          "regla-traer-sigrid", "regla-obra-cero")
+          "regla-traer-sigrid", "regla-obra-cero",
+          # F-079: lo que se inserta, agrupado por persona.
+          "regla-orden")
 
 #: Ficheros de producción donde vive el código de la obra de postventa como
 #: literal. Fuera de aquí se cita el ajuste, no el valor (R5).

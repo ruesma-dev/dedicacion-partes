@@ -151,7 +151,10 @@ Réplica del patrón validado en `partes-transfer`. Contrato de dos fases:
 - `POST /api/registro/ejecutar` — pasos 9-10: crear los partes que falten
   (`con` + `hmo` con alta protegida, releyendo el periodo), editar en su
   sitio las líneas al 0 % y las pisadas confirmadas e insertar el resto, por
-  lotes; nunca borra una línea ([`#regla-cero`](#regla-cero)).
+  lotes; nunca borra una línea ([`#regla-cero`](#regla-cero)). Lo que
+  inserta va agrupado por persona, junto a lo que esa persona ya tiene en
+  el parte o al final, sin mover nada de lo que ya está
+  ([`#regla-orden`](#regla-orden), F-079).
 - `POST /api/partidas/propuesta` — solo lectura: catálogo de la obra con el
   mayor de cada partida y la partida propuesta de cada línea, con la misma
   función que el preflight ([`#regla-partida`](#regla-partida), F-050).
@@ -1404,12 +1407,58 @@ Réplica del patrón validado en `partes-transfer`. Contrato de dos fases:
     petición de negocio del 2026-11-22 («abrir y cerrar solo ciertos
     usuarios») · F-046, `specs/F-046-permiso-cerrar-periodo/requirements.md`.*
 
+26. <a id="regla-orden"></a>**En Sigrid, lo que el transfer inserta en un
+    parte queda agrupado por persona.** Sigrid enseña las líneas de un parte
+    por `hmores.pos`. El transfer elige la `pos` de **lo que inserta**, nunca
+    la de lo que ya está: ninguna sentencia `UPDATE` lleva `pos`, de una
+    línea nuestra o ajena (Administración, `partes`), y lo ya escrito antes
+    de F-079 se queda como está.
+
+    - **Bloques por persona** (el recurso del trabajador): sus líneas de %
+      por `registro_id`, detrás de cada una sus vinculados (por
+      `recurso_ide`) y al final sus incidencias (`CI*`/`CIZ`, por fecha,
+      el inicio antes que el fin) y sus cierres de racha. Entre dos líneas
+      nuevas de una persona no cae ninguna nueva de otra.
+    - **Junto a su ancla si cabe**: el ancla de una persona en un parte es
+      su línea de mayor `pos` (`M*` o con `synckey` nuestra, o un vinculado
+      nuestro de sus registros; las diarias `H*` y `CI*` de Administración
+      no cuentan). Si hay sitio entero hasta la línea siguiente, el bloque
+      va en ese hueco, repartido a partes iguales y dejando sitio detrás de
+      cada titular para sus vinculados; con un solo elemento y poco sitio,
+      en el punto medio, como hace Sigrid. Un vinculado va detrás de su
+      titular: su línea (editada, ya registrada o recién insertada) o
+      nuestros vinculados de ese registro.
+    - **Si no, entero al final**: sin ancla, con el ancla la última del
+      parte o sin sitio, el bloque no se parte y va tras la mayor `pos`, de
+      `PASO_POS` (64) en `PASO_POS`. Los bloques del final van por el
+      nombre de la persona (mayúsculas, sin tildes); los sin nombre,
+      detrás, por `recurso_ide`. Con una persona sola, las `pos` de antes.
+    - **Cada parte, aparte**: la obra, la postventa o el parte de M−1 de un
+      cierre, cada uno con sus anclas y su final. Una lectura agrupada de
+      las posiciones de los partes donde se inserta por fase (titulares,
+      incidencias y cierres; vinculados) y ninguna si la fase no inserta;
+      `truncated` es error y esa fase no escribe.
+    - **Lo que no cambia**: la `synckey` y la identidad de cada línea
+      ([`#regla-conflicto`](#regla-conflicto): la `pos` no cuenta), la
+      edición en su sitio ([`#regla-cero`](#regla-cero)), ningún `DELETE`
+      y el contrato api ↔ transfer. Registrar otra vez sin cambios no
+      inserta ni mueve nada. Que Administración reordene a mano un parte
+      no rompe nada.
+    - El código vive en `dedicacion-transfer/application/services/
+      posiciones.py` (`colocar`, puro) y lo usan `registro_pipeline.py`
+      (paso 10) y `registro_vinculados.py`.
+
+    *Decidido por Pablo Gris el 2026-12-02 (D1-D8 en la (a): «ok a todo»),
+    a petición de negocio del 2026-11-22 (punto 10: «para que se registre
+    agrupado por persona, y no por item como ahora») · F-079,
+    `specs/F-079-orden-por-persona-en-sigrid/requirements.md`.*
+
 ## Acceso a datos y sistemas externos
 
 | Sistema | Quién | Modo | Notas |
 |---|---|---|---|
 | `sigrid-api` (Function App) | api | **solo lectura** (`POST /api/sql/read`) | maestros de empleados y obras y catálogo de empresas (`auxemp`, F-032); consultas parametrizadas en `config/config.yaml` |
-| `sigrid-api` | transfer | **escritura** | único punto de escritura del sistema; base `ruesma` siempre (`ruesma_rep` es réplica de solo lectura). Inserta y edita líneas `M*` en su sitio, nunca las borra ([`#regla-cero`](#regla-cero)). Lee además partes del periodo con su estado, cuentas analíticas del centro y cuentas de partida ([`#regla-analitica`](#regla-analitica)) y el historial de partidas de los recursos ([`#regla-partida`](#regla-partida)) y de los vinculados en la obra ([`#regla-vinculado`](#regla-vinculado)). Lee las líneas mensuales del periodo para traerlas al cuadrante ([`#regla-traer-sigrid`](#regla-traer-sigrid)) y para las sobrantes del registro, que **pone a 0** en su sitio sin borrar ([`#regla-obra-cero`](#regla-obra-cero)); un `truncated` es error |
+| `sigrid-api` | transfer | **escritura** | único punto de escritura del sistema; base `ruesma` siempre (`ruesma_rep` es réplica de solo lectura). Inserta y edita líneas `M*` en su sitio, nunca las borra ([`#regla-cero`](#regla-cero)). Lee además partes del periodo con su estado, cuentas analíticas del centro y cuentas de partida ([`#regla-analitica`](#regla-analitica)) y el historial de partidas de los recursos ([`#regla-partida`](#regla-partida)) y de los vinculados en la obra ([`#regla-vinculado`](#regla-vinculado)). Lee las líneas mensuales del periodo para traerlas al cuadrante ([`#regla-traer-sigrid`](#regla-traer-sigrid)) y para las sobrantes del registro, que **pone a 0** en su sitio sin borrar ([`#regla-obra-cero`](#regla-obra-cero)). Lee las posiciones (`pos`) de los partes donde inserta para agruparlo por persona, sin cambiar la de ninguna línea ([`#regla-orden`](#regla-orden)); un `truncated` es error |
 | PostgreSQL `dedicacion` | api | lectura y escritura | en local, `localhost`. Desplegado, **base propia dentro del servidor compartido `psql-albaranes-rs9k2`** (decisión del humano, 2026-08-20), esquema `public`, rol de aplicación propio y `PG_SSLMODE=require` |
 | `dedicacion-transfer` | api | HTTP interno | `TRANSFER_BASE_URL`, timeout 180 s |
 
