@@ -20,6 +20,7 @@ Sin red ni BBDD; los `ide` son inventados.
 from __future__ import annotations
 
 import ast
+import dataclasses
 from pathlib import Path
 
 import pytest
@@ -73,6 +74,19 @@ def test_f079_prefijo_es_el_de_las_nuestras():
 
 
 # ======================== R3 · clave de la persona ======================= #
+
+def test_f079_r8_bloque_y_posicion_son_inmutables():
+    """Las líneas leídas se comparten entre los bloques de un parte y entre
+    las dos fases: ni ellas ni los bloques pueden cambiar por el camino
+    (campaña de mutación, supervivientes `frozen=True` → `False`)."""
+    linea = PosicionLinea(hmoide=777, ide=1, pos=64, reside=200,
+                          hora_codigo="MENC", synckey=None)
+    bloque = Bloque(orden=(0, "A", 200), ancla=64, claves=("porcentajes:1",))
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        linea.pos = 128
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        bloque.ancla = None
+
 
 def test_f079_r3_clave_con_nombre_mayusculas_sin_tildes_ni_espacios():
     assert clave_persona("  Núñez Ávila, José ", 7) == (
