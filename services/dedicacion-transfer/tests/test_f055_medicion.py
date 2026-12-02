@@ -131,7 +131,7 @@ def test_f055_r1_el_log_no_lleva_sql_ni_parametros(monkeypatch, caplog):
     ("partes_del_periodo", (1, 2026, 9)),
     ("partes_existentes", (1, [(2026, 9)])),
     ("siguiente_cod_pt", (2026, 1)),
-    ("max_pos", (1,)),
+    ("posiciones_de_partes", ([1],)),
     ("lineas_del_parte", (1, [1])),
     ("lineas_por_synckey", (["porcentajes:1"],)),
     ("inspeccionar_mensuales", (1,)),

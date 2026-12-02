@@ -6,9 +6,14 @@ Modelo del parte de trabajo (confirmado contra datos reales, 25/07/2026):
            del mes del parte.
   hmo    : MISMO ide que con; cenide (centro de la obra), obride, ano, mes,
            reside=0 (es parte de obra, no de recurso).
-  hmores : hmoide, reside, cenide, obride, paride, pos (de 64 en 64), fec,
-           horide, can, pre, tot, ano, mes, fac=0, ortide=0 (NOT NULL sin
-           default), caaide, tex, synckey (clave de idempotencia).
+  hmores : hmoide, reside, cenide, obride, paride, pos (orden en pantalla),
+           fec, horide, can, pre, tot, ano, mes, fac=0, ortide=0 (NOT NULL
+           sin default), caaide, tex, synckey (clave de idempotencia).
+
+F-079 (ARCHITECTURE.md#regla-orden): la `pos` de cada línea que se inserta
+la elige `application/services/posiciones.py`, agrupada por persona, a
+partir de `posiciones_de_partes` (una lectura por fase). Este cliente no
+cambia nunca la `pos` de una línea existente.
 
 Particular de PORCENTAJES: fec = último día del mes, horide = código M*
 del recurso, can = porcentaje sobre 1, pre = importe mensual (reshor),
@@ -61,6 +66,7 @@ from domain.models.registro_models import (
     HoraRecurso, LineaIncidenciaSigrid, LineaMensualSigrid, LineaSigrid,
     LineaVinculadoSigrid,
     ObraEntrada, ParteDestino, ParteSigrid, PartidaCuenta, PartidaValida,
+    PosicionLinea,
 )
 
 logger = logging.getLogger(__name__)
@@ -686,11 +692,34 @@ class SigridWriteClient:
             n = 1
         return f"PT{yy}/{n:05d}"
 
-    def max_pos(self, hmoide: int) -> int:
-        filas = self._lectura("max_pos",
-                              "SELECT ISNULL(MAX(pos),0) AS m FROM hmores "
-                              "WHERE hmoide = ?", [int(hmoide)])
-        return int((filas[0]["m"] if filas else 0) or 0)
+    def posiciones_de_partes(
+        self, hmoides: Iterable[int | None]
+    ) -> dict[int, list[PosicionLinea]]:
+        """F-079 (R14, design §6): las líneas de esos partes con lo que hace
+        falta para elegir la `pos` de lo que se inserta (`ide`, `pos`,
+        `reside`, la hora y la `synckey`). UNA lectura por trozo de
+        `LOTE_PARAMETROS` partes; cada parte pedido sale, vacío si no tiene
+        líneas. Sin partes, no se lee. Un `truncated` es error (`_read`)."""
+        partes = sorted({int(h) for h in hmoides if h})
+        out: dict[int, list[PosicionLinea]] = {h: [] for h in partes}
+        for trozo in _trozos(partes):
+            marcas = ",".join("?" for _ in trozo)
+            filas = self._lectura(
+                "posiciones_de_partes",
+                "SELECT hmores.hmoide AS hmoide, hmores.ide AS ide, "
+                "hmores.pos AS pos, hmores.reside AS reside, "
+                "auxhor.cod AS hora, hmores.synckey AS synckey "
+                "FROM hmores "
+                "LEFT JOIN auxhor ON auxhor.ide = hmores.horide "
+                f"WHERE hmores.hmoide IN ({marcas})", trozo)
+            for f in filas:
+                h = int(f["hmoide"])
+                out[h].append(PosicionLinea(
+                    hmoide=h, ide=int(f["ide"]), pos=int(f["pos"] or 0),
+                    reside=int(f["reside"] or 0),
+                    hora_codigo=(f["hora"] or "").strip() or None,
+                    synckey=(f["synckey"] or "").strip() or None))
+        return out
 
     def lineas_del_parte(
         self, hmoide: int, resides: Iterable[int]
