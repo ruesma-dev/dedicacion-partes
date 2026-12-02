@@ -93,7 +93,7 @@
       "status": "pending",
       "sdd": true,
       "rigor": "estandar",
-      "priority": 29,
+      "priority": 28,
       "branch": "feature/F-005-nomenclatura-dedicacion"
     },
     {
@@ -108,7 +108,7 @@
       "status": "pending",
       "sdd": false,
       "rigor": "estandar",
-      "priority": 30,
+      "priority": 29,
       "branch": "feature/F-006-sanear-suite-transfer"
     },
     {
@@ -157,7 +157,7 @@
       "status": "pending",
       "sdd": false,
       "rigor": "estandar",
-      "priority": 31,
+      "priority": 30,
       "branch": "feature/F-011-codigo-hora-mes-unico"
     },
     {
@@ -172,7 +172,7 @@
       "status": "pending",
       "sdd": false,
       "rigor": "estandar",
-      "priority": 32,
+      "priority": 31,
       "branch": "feature/F-012-epsilon-compartida-entre-servicios"
     },
     {
@@ -209,7 +209,7 @@
       "status": "pending",
       "sdd": false,
       "rigor": "documental",
-      "priority": 33,
+      "priority": 32,
       "branch": "feature/F-014-cabos-sigrid-administracion"
     },
     {
@@ -243,7 +243,7 @@
       "status": "pending",
       "sdd": false,
       "rigor": "estandar",
-      "priority": 34,
+      "priority": 33,
       "branch": "feature/F-016-sigrid-key-solo-lectura"
     },
     {
@@ -262,7 +262,7 @@
       "status": "pending",
       "sdd": false,
       "rigor": "documental",
-      "priority": 26,
+      "priority": 25,
       "branch": "feature/F-017-prueba-administracion"
     },
     {
@@ -283,7 +283,7 @@
       "status": "pending",
       "sdd": true,
       "rigor": "critico",
-      "priority": 27,
+      "priority": 26,
       "branch": "feature/F-018-paso-a-escritura-real"
     },
     {
@@ -301,7 +301,7 @@
       "status": "pending",
       "sdd": true,
       "rigor": "estandar",
-      "priority": 28,
+      "priority": 27,
       "branch": "feature/F-019-excel-formato-carmen"
     },
     {
@@ -320,7 +320,7 @@
       "status": "pending",
       "sdd": true,
       "rigor": "estandar",
-      "priority": 19,
+      "priority": 18,
       "branch": "feature/F-021-filtro-obra-chip-unico"
     },
     {
@@ -448,7 +448,7 @@
       "status": "pending",
       "sdd": false,
       "rigor": "estandar",
-      "priority": 22,
+      "priority": 21,
       "branch": "feature/F-028-borrar-todo-filtrado"
     },
     {
@@ -501,7 +501,7 @@
       "status": "pending",
       "sdd": true,
       "rigor": "critico",
-      "priority": 24,
+      "priority": 23,
       "branch": "feature/F-031-mcp-ia"
     },
     {
@@ -538,7 +538,7 @@
       "status": "pending",
       "sdd": true,
       "rigor": "critico",
-      "priority": 25,
+      "priority": 24,
       "branch": "feature/F-033-deshacer-linea-real"
     },
     {
@@ -596,7 +596,7 @@
       "status": "pending",
       "sdd": true,
       "rigor": "critico",
-      "priority": 23,
+      "priority": 22,
       "branch": "feature/F-036-baja-efectiva-recurso"
     },
     {
@@ -634,7 +634,7 @@
       "status": "pending",
       "sdd": true,
       "rigor": "estandar",
-      "priority": 21,
+      "priority": 20,
       "branch": "feature/F-038-pestana-analitica"
     },
     {
@@ -816,7 +816,7 @@
       "status": "pending",
       "sdd": true,
       "rigor": "estandar",
-      "priority": 20,
+      "priority": 19,
       "branch": "feature/F-048-aviso-obra-fallida"
     },
     {
@@ -896,12 +896,12 @@
     },
     {
       "id": "F-053",
-      "title": "Delegados: su reparto se registra en un parte único, cada línea a su obra e imputada al CP",
-      "description": "Pedida por el humano el 2026-10-08 (mismo encargo que F-052). Hilo «RE: Porcentajes Septiembre 2026» de Juan Romero (Dir. Admón y Control de Costes), 2026-10-08 (original no versionado; leído por el líder a petición del humano). Juan: «Delegados: son dos y tienen un tratamiento especial, a ver cómo lo enfocas» y «El parte es único y existe. Este parte es solo informativo del reparto, ya que este coste se está asumiendo en CP (luego te lo explico). La cuestión es que las líneas van registradas sobre ese parte y cada línea tiene que apuntar a la obra e imputarse al CP». Hoy el transfer escribe cada obra en el parte de ESA obra (F-037); para los delegados las líneas irían a UN parte ya existente, apuntando cada una a su obra y con la imputación al CP (proporcionales, árbol analítico de F-037). Hipótesis del líder, A CONFIRMAR: en el mismo hilo Miguel Ángel Gómez avisa de que «los de Eduardo Bernal y Mario Vicente no hay que meterlos. Lo hace Mario Redondo»: podrían ser los dos delegados. PRIMERO EXPLORAR (solo lectura en Sigrid): cuál es ese parte único, cómo son hoy sus líneas (obra, partida, cuenta CP, hora, cantidad) y cómo se identifica a un delegado (marca en el recurso, lista en configuración). Escribe en Sigrid (solo el transfer): rigor crítico, modo pruebas y autorización expresa; coordinar con `partes` (mismo parte). Juan lo explicará: la spec no se cierra sin él. 2026-11-30: comprometida por el humano («la f53 ponla en todo»); relacionada con F-082 (delegados a gastos generales): decidir en la spec si son la misma.",
+      "title": "Delegados: su reparto va al parte de GASTOS GENERALES del año, cada línea a su obra e imputada a la partida CP.7",
+      "description": "Pedida por el humano el 2026-10-08 (mismo encargo que F-052). Hilo «RE: Porcentajes Septiembre 2026» de Juan Romero (Dir. Admón y Control de Costes), 2026-10-08 (original no versionado; leído por el líder a petición del humano). Juan: «Delegados: son dos y tienen un tratamiento especial, a ver cómo lo enfocas» y «El parte es único y existe. Este parte es solo informativo del reparto, ya que este coste se está asumiendo en CP (luego te lo explico). La cuestión es que las líneas van registradas sobre ese parte y cada línea tiene que apuntar a la obra e imputarse al CP». Hoy el transfer escribe cada obra en el parte de ESA obra (F-037); para los delegados las líneas irían a UN parte ya existente, apuntando cada una a su obra y con la imputación al CP (proporcionales, árbol analítico de F-037). Hipótesis del líder, A CONFIRMAR: en el mismo hilo Miguel Ángel Gómez avisa de que «los de Eduardo Bernal y Mario Vicente no hay que meterlos. Lo hace Mario Redondo»: podrían ser los dos delegados. PRIMERO EXPLORAR (solo lectura en Sigrid): cuál es ese parte único, cómo son hoy sus líneas (obra, partida, cuenta CP, hora, cantidad) y cómo se identifica a un delegado (marca en el recurso, lista en configuración). Escribe en Sigrid (solo el transfer): rigor crítico, modo pruebas y autorización expresa; coordinar con `partes` (mismo parte). Juan lo explicará: la spec no se cierra sin él. 2026-11-30: comprometida por el humano («la f53 ponla en todo»); relacionada con F-082 (delegados a gastos generales): decidir en la spec si son la misma. 2026-12-02: CONCRETADO por Administración (correo de la Jefa de Administración de Obra al humano, 2026-12-01, «Parte porcentajes Delegados …», con copia a Juan Romero; leído por el líder a petición del humano, original no versionado). Confirma que son los dos delegados del asunto (la hipótesis de arriba) y que el «CP» es la PARTIDA CP.7. Lo que dice y enseñan sus capturas de Sigrid: (1) el reparto de los delegados va a UN parte por año llamado «Parte GASTOS GENERALES (COSTE DELEGACION)», con fecha 31/12 del año (en 2026 ya existe: PT26/00109, empresa 1, En registro, cabecera con obra y centro de coste GG «GASTOS GENERALES»); (2) dentro del parte, cada línea lleva la obra (y el centro) a la que va su % y se imputa a la partida CP.7 o CP.07 de ESA obra (según cómo se llame en cada una); (3) en el parte de 2026 hay ya líneas de enero a octubre metidas a mano: fecha el último día del mes, titular con hora MDEL («DELEGADO ZONA») y sus vinculados (teléfono OTEL, gasóil OGAS, cajas CO, km KM), unidades = el % como fracción (0,20 = 20 %), centro = la obra, cuenta analítica obra.CIMO01/CICO13/… y descripción con el nombre del mes. Hoy el transfer escribe el reparto del delegado como el de cualquiera, a proyecto (en el parte de cada obra). Absorbe la F-082 que se dio de alta el 2026-11-30 («a generales y no a proyecto»): era la misma petición y se quitó del backlog antes de subirla. POR ACLARAR en la spec: cómo se identifica al delegado (hora MDEL del recurso, lista en configuración); qué pasa con lo metido a mano (idempotencia contra líneas sin synckey); quién crea el parte del año siguiente; qué hacer si la obra no tiene CP.7 ni CP.07; y si las unidades van como fracción (0,20) o como % (20). Sin datos personales ni precios en el repo.",
       "acceptance": [
-        "Exploración escrita: el parte único, sus líneas reales y cómo se identifica a un delegado",
-        "Spec aprobada por el humano tras la explicación de Juan (qué es el CP aquí, partida y cuenta de cada línea)",
-        "Al registrar a un delegado, sus líneas van al parte único, cada una apuntando a su obra e imputada al CP, idempotentes y nunca en un parte cerrado",
+        "Exploración escrita (solo lectura): el parte de GASTOS GENERALES de 2026, sus líneas reales y cómo se identifica a un delegado",
+        "Spec aprobada por el humano (partida CP.7/CP.07 de cada obra, fecha del parte y de las líneas, lo ya metido a mano)",
+        "Al registrar a un delegado, sus líneas van al parte de GASTOS GENERALES del año, cada una con su obra e imputada a su CP.7/CP.07, idempotentes y nunca en un parte cerrado",
         "Verificado en modo pruebas con Administración",
         "Veredicto APROBADO del reviewer contra CHECKPOINTS.md y bash harness/init.sh en verde"
       ],
@@ -909,7 +909,7 @@
       "sdd": true,
       "rigor": "critico",
       "priority": 16,
-      "branch": "feature/F-053-delegados-parte-unico"
+      "branch": "feature/F-053-delegados-gastos-generales"
     },
     {
       "id": "F-054",
@@ -1122,7 +1122,7 @@
       "status": "pending",
       "sdd": false,
       "rigor": "estandar",
-      "priority": 18,
+      "priority": 17,
       "branch": "feature/F-066-baja-sin-carga-una-funcion"
     },
     {
@@ -1251,7 +1251,7 @@
       "status": "todo",
       "sdd": false,
       "rigor": "estandar",
-      "priority": 35,
+      "priority": 34,
       "branch": "feature/F-075-excel-cabecera-logo"
     },
     {
@@ -1343,22 +1343,6 @@
       "spec_aprobada": "2026-11-26",
       "fecha_cierre": "2026-11-26",
       "ok_humano": "2026-11-26"
-    },
-    {
-      "id": "F-082",
-      "title": "Delegados: su reparto va a gastos generales y no a las obras (proyecto)",
-      "description": "Pedida por el humano el 2026-11-30 («hay una feature para que los porcentajes de los delegados no vayan a proyecto sino a generales?» … «añade la feature»). Hoy el reparto de un delegado se registra como el de cualquier trabajador: cada % a su obra (proyecto) en el parte de esa obra (F-037). Lo pedido: que el de los delegados vaya a GENERALES en vez de a proyecto. Muy relacionada con F-053 (correo de Juan Romero del 2026-10-08: «este coste se está asumiendo en CP», parte único informativo, cada línea apuntando a su obra e imputada al CP): al hacer la spec, decidir con el humano si F-082 sustituye a F-053, la completa o son la misma (y cerrar una de las dos). POR ACLARAR antes de la spec: qué es «generales» en Sigrid (una obra de gastos generales, una cuenta o rama analítica, el CP de F-053), quiénes son los delegados y cómo se identifican (marca en el recurso o lista en configuración; hipótesis sin confirmar de F-053: Eduardo Bernal y Mario Vicente), y si las líneas siguen diciendo a qué obra corresponde el reparto. PRIMERO EXPLORAR (solo lectura en Sigrid). Escribe en Sigrid (solo el transfer): rigor crítico, modo pruebas y autorización expresa; coordinar con `partes` si toca sus partes.",
-      "acceptance": [
-        "Aclarado con el humano qué es «generales» en Sigrid, quiénes son los delegados y su relación con F-053",
-        "Spec SDD aprobada por el humano",
-        "Al registrar a un delegado, su reparto va a generales y no a las obras, idempotente y nunca en un parte cerrado; verificado en modo pruebas",
-        "Veredicto APROBADO del reviewer contra CHECKPOINTS.md y bash harness/init.sh en verde"
-      ],
-      "status": "pending",
-      "sdd": true,
-      "rigor": "critico",
-      "priority": 17,
-      "branch": "feature/F-082-delegados-a-generales"
     }
   ]
 }
