@@ -24,6 +24,7 @@ import pytest
 from application.pipelines.registro_pipeline import RegistroPipeline
 from application.services.reglas_porcentajes import CAMPOS_CLAVE
 from domain.models.registro_models import (
+    ContextoRachas,
     HoraRecurso,
     ObraEntrada,
     ParteSigrid,
@@ -31,7 +32,13 @@ from domain.models.registro_models import (
 )
 from infrastructure.sigrid.sigrid_write_client import SigridWriteClient
 
-from tests.conftest import OBRA_ORIGEN, SettingsFalso, linea, linea_previa
+from tests.conftest import (
+    OBRA_ORIGEN,
+    SettingsFalso,
+    linea,
+    linea_definida,
+    linea_previa,
+)
 from tests.test_f030_pipeline_incidencias import ClienteEscribe, _inc
 from tests.test_f044_pipeline_vinculados import (
     CUENTAS_VIN,
@@ -40,6 +47,9 @@ from tests.test_f044_pipeline_vinculados import (
     _ls_vin,
     _v,
 )
+from tests.test_f062_pipeline_rachas import ClienteRachas, _ejr
+from tests.test_f062_pipeline_rachas import _inc as _inc_racha
+from tests.test_f062_pipeline_rachas import _l as _l_racha
 
 OBRA = ObraEntrada(codigo=OBRA_ORIGEN)
 #: Nombres (desordenados a propósito: el orden lo pone el nombre).
@@ -179,6 +189,37 @@ def test_f079_r2_incidencias_por_fecha_y_el_inicio_antes_que_el_fin():
     assert cli.por_pos() == [
         "porcentajes:1", "porcentajes:inc:9:ini", "porcentajes:inc:9:fin",
         "porcentajes:inc:3:ini", "porcentajes:inc:3:fin"]
+
+
+def test_f079_r2_el_titular_va_antes_aunque_su_registro_id_sea_mayor():
+    """El titular va antes que sus incidencias por su grupo dentro del
+    bloque, no porque su `registro_id` sea menor que la fecha de ellas
+    (O2 de la review, E1)."""
+    cli = ClientePos()
+    _ej(cli, [linea(registro_id=99999999, recurso_ide=200, nombre=ZAPATA,
+                    **ENC)],
+        [_inc(id=7, recurso_ide=200, desde=5, hasta=9, paride=80001)])
+    assert cli.por_pos() == ["porcentajes:99999999", "porcentajes:inc:7:ini",
+                             "porcentajes:inc:7:fin"]
+
+
+def test_f079_r2_las_incidencias_antes_que_el_cierre_de_la_persona():
+    """Una incidencia de noviembre y el cierre del 31 de octubre (F-062),
+    de la misma persona y en el mismo parte: incidencias y luego cierres
+    (design §2.4), aunque el cierre tenga una fecha anterior (O2 de la
+    review, E2). La misma fecha no se da: las incidencias son del mes que
+    se registra y el cierre, del último día del anterior."""
+    octubre = [_l_racha(51, 20261027, sk="porcentajes:inc:5:ini",
+                        hmoide=777, parte="PT26/00251", obride=555001,
+                        cenide=555101, paride=0, caaide=0, parte_emp=1)]
+    cli = ClienteRachas(octubre)
+    _ejr(cli, [_inc_racha(i=8, desde=3, hasta=4, mes=11)],
+         lineas=[linea_definida(registro_id=1, mes=11)],
+         contexto=ContextoRachas(cierres_recursos=[200]))
+    assert [(i["reside"], i["synckey"]) for i in
+            sorted(cli.inserts(), key=lambda i: i["pos"])] == [
+        (200, "porcentajes:1"), (200, "porcentajes:inc:8:ini"),
+        (200, "porcentajes:inc:8:fin"), (200, "porcentajes:inc:5:fin")]
 
 
 def test_f079_r3_las_incidencias_sin_linea_toman_su_sitio_por_recurso():
