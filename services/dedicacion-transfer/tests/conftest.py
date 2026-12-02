@@ -528,9 +528,6 @@ class ClienteFalso(EdicionesFalsas):
     def siguiente_cod_pt(self, ano, empresa=None):
         return "PT26/09999"
 
-    def max_pos(self, hmoide):
-        return 64
-
     def posiciones_de_partes(self, hmoides):
         """F-079 (lista cerrada): cada parte con UNA línea ajena en 64, la
         `max_pos` de antes: lo nuevo va al final, como antes."""
