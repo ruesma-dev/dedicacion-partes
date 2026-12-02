@@ -254,3 +254,47 @@ E6 recurso_ide or 0 -> 1 (orden_persona): SOBREVIVE
 TOTAL: 25 de 28 muertos
 git status: limpio
 ```
+
+## Reproducción EN SERIE de los supervivientes de la herramienta
+
+Los cuatro supervivientes de `progress/mutacion_F-079.md` que no estaban arriba, con el mismo mecanismo (se importa el script de arriba como módulo y se sustituye `MUTANTES`). Uso: `python serie_F079.py <raíz del worktree> <ruta de mutantes_a_mano_F079.py>`.
+
+```python
+"""Reproducción EN SERIE de los supervivientes de la herramienta que no
+estaban en la campaña a mano (mismo mecanismo: aplicar, suite entera del
+transfer con -x, `git checkout --`)."""
+import importlib.util
+import sys
+
+spec = importlib.util.spec_from_file_location(
+    "m", sys.argv[2])
+m = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(m)
+P, S = m.P, m.S
+m.MUTANTES = [
+    ("S1 registro_pipeline.py:1384 hmoide_destino is not None -> veracidad", [(P,
+        "            if a.hmoide_destino is not None:\n                d, hmoide",
+        "            if a.hmoide_destino:\n                d, hmoide")]),
+    ("S4 registro_pipeline.py:1508 and -> or", [(P,
+        'if a.accion == "ya_registrado" and a.hmores_ide},',
+        'if a.accion == "ya_registrado" or a.hmores_ide},')]),
+    ("S6 posiciones.py:108 siguiente is None -> not siguiente", [(S,
+        "if siguiente is None:", "if not siguiente:")]),
+    ("S7 posiciones.py:134 nuevas is None -> not nuevas", [(S,
+        "if nuevas is None:", "if not nuevas:")]),
+]
+m.main()
+```
+
+```
+S1 registro_pipeline.py:1384 hmoide_destino is not None -> veracidad: SOBREVIVE
+    2119 passed, 2 warnings in 32.25s
+S4 registro_pipeline.py:1508 and -> or: SOBREVIVE
+    2119 passed, 2 warnings in 28.98s
+S6 posiciones.py:108 siguiente is None -> not siguiente: SOBREVIVE
+    2119 passed, 2 warnings in 37.22s
+S7 posiciones.py:134 nuevas is None -> not nuevas: SOBREVIVE
+    2119 passed, 2 warnings in 34.58s
+TOTAL: 0 de 4 muertos
+git status: limpio
+```

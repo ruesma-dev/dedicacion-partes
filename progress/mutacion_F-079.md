@@ -67,10 +67,12 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `if a.hmoide_destino:`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer, 2026-12-02)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> Reproducido EN SERIE el 2026-12-02 (mutante aplicado en el árbol, suite entera del transfer con `pytest -q -x`, restaurado con `git checkout --`): código 0, 2119 passed. Script y salida en `progress/mutantes_a_mano_F-079.md`.
+>
+> Por qué ningún test lo caza: solo cambia si `hmoide_destino` vale 0. Lo asigna únicamente `rachas.py` l. 432 (`a.hmoide_destino = inicio.hmoide`), el parte de una línea `CI*` leída de Sigrid: `hmores.hmoide` es identidad de Sigrid, siempre > 0, o None si no hay que moverla. Un 0 no puede llegar. Además la línea ya estaba en `dev` (l. 1409): F-079 solo la movió para saber el destino antes de elegir la `pos`.
+> Decisión: **mutante equivalente**; sin test (no hay entrada de producción que lo distinga).
 
 ### 2. `services/dedicacion-transfer/application/pipelines/registro_pipeline.py:1400` [entero]
 
@@ -78,10 +80,12 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `*((int(c.hmoide), int(c.recurso_ide), (3, c.fecha_int, c.synckey),`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer, 2026-12-02)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> Reproducido EN SERIE el 2026-12-02 (mutante aplicado en el árbol, suite entera del transfer con `pytest -q -x`, restaurado con `git checkout --`): código 0, 2119 passed. Script y salida en `progress/mutantes_a_mano_F-079.md`.
+>
+> Por qué ningún test lo caza: la etiqueta del grupo de los cierres solo los ordena respecto a los titulares (0) y a las incidencias (1) de la misma persona. Con 3 siguen siendo el último grupo, y entre ellos se comparan por `(fec, synckey)` igual que antes.
+> Decisión: **mutante equivalente** (E3 de la review, que ya lo daba por equivalente).
 
 ### 3. `services/dedicacion-transfer/application/pipelines/registro_pipeline.py:1505` [entero]
 
@@ -89,10 +93,12 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `a.nombre, int(a.recurso_ide or 1)) for a in pf.acciones},`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer, 2026-12-02)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> Reproducido EN SERIE el 2026-12-02 (mutante aplicado en el árbol, suite entera del transfer con `pytest -q -x`, restaurado con `git checkout --`): código 0, 2119 passed. Script y salida en `progress/mutantes_a_mano_F-079.md`.
+>
+> Por qué ningún test lo caza: `or 0` solo actúa si `recurso_ide` es None. Esa línea se omite («sin recurso», `test_f079_r3_la_linea_sin_recurso_no_es_una_persona`), y con el titular omitido sus vinculados también (`reglas_vinculados.py` l. 491). Como ningún vinculado suyo se inserta, `_posiciones` nunca consulta su clave en `orden_persona`.
+> Decisión: **mutante equivalente** (E6 de la review).
 
 ### 4. `services/dedicacion-transfer/application/pipelines/registro_pipeline.py:1508` [logico]
 
@@ -100,10 +106,12 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `if a.accion == "ya_registrado" or a.hmores_ide},`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer, 2026-12-02)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> Reproducido EN SERIE el 2026-12-02 (mutante aplicado en el árbol, suite entera del transfer con `pytest -q -x`, restaurado con `git checkout --`): código 0, 2119 passed. Script y salida en `progress/mutantes_a_mano_F-079.md`.
+>
+> Por qué ningún test lo caza: en `pf.acciones`, `hmores_ide` solo se asigna en `registro_pipeline.py` l. 861-862, junto con `accion = "ya_registrado"` y con `hit.ide` (identidad de Sigrid, > 0); los constructores de `AccionLinea` no lo pasan. Así, `accion == "ya_registrado"` ⇔ `hmores_ide` verdadero, y con `and` o con `or` se elige el mismo conjunto.
+> Decisión: **mutante equivalente**. Las dos mitades sí las vigilan tests: A7 de la campaña a mano (`if False`) muere en `test_f079_r7_vinculado_de_titular_ya_registrado_por_su_ide`.
 
 ### 5. `services/dedicacion-transfer/application/pipelines/registro_vinculados.py:696` [entero]
 
@@ -111,10 +119,12 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `r, clave_persona(None, 1)), r),`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer, 2026-12-02)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> Reproducido EN SERIE el 2026-12-02 (mutante aplicado en el árbol, suite entera del transfer con `pytest -q -x`, restaurado con `git checkout --`): código 0, 2119 passed. Script y salida en `progress/mutantes_a_mano_F-079.md`.
+>
+> Por qué ningún test lo caza: el valor por defecto solo se usa para un `registro_id` que no está en `orden_persona`. En el pipeline, `orden_persona` lleva todas las `pf.acciones`, y todo vinculado que se inserta es de un titular de `pf.acciones`. Fuera del pipeline (`EscrituraVinculados` sin `orden_persona`), todos los titulares toman la misma clave por defecto y el orden lo decide `r`: el valor de la constante no cambia el orden relativo.
+> Decisión: **mutante equivalente** (E5 de la review).
 
 ### 6. `services/dedicacion-transfer/application/services/posiciones.py:108` [veracidad]
 
@@ -122,10 +132,12 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `if not siguiente:`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer, 2026-12-02)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> Reproducido EN SERIE el 2026-12-02 (mutante aplicado en el árbol, suite entera del transfer con `pytest -q -x`, restaurado con `git checkout --`): código 0, 2119 passed. Script y salida en `progress/mutantes_a_mano_F-079.md`.
+>
+> Por qué ningún test lo caza: `siguiente` es el mínimo de las `pos` ocupadas mayores que `ancla`, y `ancla` ya es ≥ 0 en este punto (None y negativas salen antes, l. 105, con B6 y `test_f079_r8_ancla_negativa_va_al_final`). Por tanto `siguiente` es None o ≥ 1, nunca 0, y `is None` y `not` dan lo mismo.
+> Decisión: **mutante equivalente**.
 
 ### 7. `services/dedicacion-transfer/application/services/posiciones.py:134` [veracidad]
 
@@ -133,10 +145,12 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 - Mutado:   `if not nuevas:`
 - Juicio: MEDIDO
 
-#### Análisis (PENDIENTE del implementer)
+#### Análisis (implementer, 2026-12-02)
 
-> Por qué ningún test lo caza: PENDIENTE.
-> Decisión: ¿test nuevo o mutante equivalente justificado?
+> Reproducido EN SERIE el 2026-12-02 (mutante aplicado en el árbol, suite entera del transfer con `pytest -q -x`, restaurado con `git checkout --`): código 0, 2119 passed. Script y salida en `progress/mutantes_a_mano_F-079.md`.
+>
+> Por qué ningún test lo caza: `_en_hueco` devuelve None o una lista de `len(pesos)` = `len(b.claves)` elementos, y los bloques sin claves se saltan antes (l. 130; RM6b muere en `test_f079_r1_bloque_vacio_no_mueve_el_final`). Nunca devuelve `[]`.
+> Decisión: **mutante equivalente**.
 
 ## No muertos: código de salida
 
