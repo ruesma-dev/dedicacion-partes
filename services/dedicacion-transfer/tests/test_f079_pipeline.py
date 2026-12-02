@@ -17,16 +17,19 @@ lo que escribió la T. Sin red ni BBDD; los `ide` son inventados.
 """
 from __future__ import annotations
 
+import re
 from typing import Any
 
 import pytest
 from application.pipelines.registro_pipeline import RegistroPipeline
+from application.services.reglas_porcentajes import CAMPOS_CLAVE
 from domain.models.registro_models import (
     HoraRecurso,
     ObraEntrada,
     ParteSigrid,
     PosicionLinea,
 )
+from infrastructure.sigrid.sigrid_write_client import SigridWriteClient
 
 from tests.conftest import OBRA_ORIGEN, SettingsFalso, linea, linea_previa
 from tests.test_f030_pipeline_incidencias import ClienteEscribe, _inc
@@ -42,8 +45,8 @@ OBRA = ObraEntrada(codigo=OBRA_ORIGEN)
 #: Nombres (desordenados a propósito: el orden lo pone el nombre).
 ZAPATA, ALVAREZ, BUENO = "Zapata Ruiz, Ana", "Álvarez Gil, Eva", "bueno, Luis"
 #: Partidas elegidas, hojas del presupuesto de origen del doble.
-ENC = dict(paride=80001, partida_cod="CI.1.10")
-JEF = dict(paride=80002, partida_cod="CI.1.20")
+ENC = {"paride": 80001, "partida_cod": "CI.1.10"}
+JEF = {"paride": 80002, "partida_cod": "CI.1.20"}
 
 
 def _p(pos: int, *, reside: int = 900, hora: str | None = "HLPE",
@@ -397,12 +400,6 @@ def test_f079_r3_vinculados_al_final_por_la_persona_de_su_titular():
 
 
 # ===================== Lo que no se toca (T5) ============================ #
-import re  # noqa: E402
-
-from application.services.reglas_porcentajes import CAMPOS_CLAVE  # noqa: E402
-from infrastructure.sigrid.sigrid_write_client import (  # noqa: E402
-    SigridWriteClient,
-)
 
 
 def _caso_completo() -> tuple[ClientePos, list, list]:
@@ -445,7 +442,7 @@ def test_f079_r10_r11_lo_existente_conserva_ide_y_pos():
 def test_f079_r10_ningun_update_del_cliente_lleva_pos():
     cli = SigridWriteClient(base_url="http://sigrid.invalid",
                             function_key="sin-clave", database="ruesma")
-    guarda = dict(ide=1, reside=200, can_leido=0.0, synckey_leida=None)
+    guarda = {"ide": 1, "reside": 200, "can_leido": 0.0, "synckey_leida": None}
     sentencias = [
         cli.stmt_editar_linea(**guarda, horide=5, can=0.4, pre=1.0,
                               paride=1, caaide=1, fecha_int=20260731,
