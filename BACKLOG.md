@@ -3,7 +3,7 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **78 features**, 29 abiertas y 49 terminadas. Por columna: 0 en Review, 1 en Blocked, 0 en In progress, 1 en Spec aprobada, 5 en To do, 22 en Backlog y 49 en Done.
+Resumen: **78 features**, 29 abiertas y 49 terminadas. Por columna: 0 en Review, 1 en Blocked, 1 en In progress, 0 en Spec aprobada, 5 en To do, 22 en Backlog y 49 en Done.
 
 ## Review
 
@@ -17,13 +17,13 @@ _Nada esperando revisión._
 
 ## In progress
 
-_Ninguna feature en implementación._
+| # | Feature | La tiene | Prioridad | Rigor | Rama |
+|---|---|---|---|---|---|
+| F-079 | En Sigrid, las líneas del parte se ven agrupadas por persona y no por concepto | implementer | 6 | critico | `feature/F-079-orden-por-persona-en-sigrid` |
 
 ## Spec aprobada
 
-| # | Feature | Spec aprobada | Prioridad | Rigor | Rama |
-|---|---|---|---|---|---|
-| F-079 | En Sigrid, las líneas del parte se ven agrupadas por persona y no por concepto | pendiente de tu aprobación | 6 | critico | `feature/F-079-orden-por-persona-en-sigrid` |
+_Ninguna feature con la spec lista._
 
 ## To do
 
@@ -126,9 +126,9 @@ Petición del humano del 2026-11-05: «añade feature de como tratar a alguien q
 
 ### F-079 · En Sigrid, las líneas del parte se ven agrupadas por persona y no por concepto
 
-estado **spec lista** · prioridad 6 · rigor `critico` · SDD sí · rama `feature/F-079-orden-por-persona-en-sigrid`
+estado **en curso** · prioridad 6 · rigor `critico` · SDD sí · rama `feature/F-079-orden-por-persona-en-sigrid`
 
-Petición de negocio transmitida por el humano el 2026-11-22 (punto 10): «al registrar en Sigrid, el orden de visualización en Sigrid ver si es por entrada, para que se registre agrupado por persona, y no por item como ahora». Primero investigar (solo lectura): en qué orden enseña Sigrid las líneas de un parte (`hmores.pos`, `ide` u otro campo) y en qué orden las escribe hoy el transfer (titulares, vinculados, incidencias, en lotes). Después, si se puede, escribir de modo que cada trabajador quede junto con sus vinculados. Por decidir en la spec: qué pasa con las líneas ya escritas y con las de otros sistemas en el mismo parte (`partes`, Administración); nada de renumerar líneas ajenas sin decisión expresa. Solo transfer. 2026-11-30: exploración en progress/explore_F-079.md (Sigrid enseña por `hmores.pos`, añade a +64 e intercala por punto medio; hoy el transfer inserta al final: titulares, incidencias y, en otra fase, vinculados; Administración ya reordenó a mano 312 de 898 líneas nuestras de octubre, personas por orden alfabético). SPEC en specs/F-079-orden-por-persona-en-sigrid/ (spec_ready): solo el transfer elige la `pos` de lo que inserta, en bloques por persona (titular, sus vinculados, sus incidencias), detrás de la línea de esa persona si ya está en el parte y cabe, si no al final; ninguna línea existente cambia de `pos`; una lectura agrupada de posiciones por fase en vez de `max_pos`. D1-D8 ABIERTAS (design §9; recomendada la (a) en todas): lo ya escrito no se toca, lo ajeno nunca se mueve, idempotencia como hoy, rigor `critico`, orden alfabético entre personas, titular → vinculados → incidencias, bloque que no cabe entero al final, lo nuevo junto a su ancla. Verificación MANUAL en la 0404, 05/2032, modo pruebas.
+Petición de negocio transmitida por el humano el 2026-11-22 (punto 10): «al registrar en Sigrid, el orden de visualización en Sigrid ver si es por entrada, para que se registre agrupado por persona, y no por item como ahora». Primero investigar (solo lectura): en qué orden enseña Sigrid las líneas de un parte (`hmores.pos`, `ide` u otro campo) y en qué orden las escribe hoy el transfer (titulares, vinculados, incidencias, en lotes). Después, si se puede, escribir de modo que cada trabajador quede junto con sus vinculados. Por decidir en la spec: qué pasa con las líneas ya escritas y con las de otros sistemas en el mismo parte (`partes`, Administración); nada de renumerar líneas ajenas sin decisión expresa. Solo transfer. 2026-11-30: exploración en progress/explore_F-079.md (Sigrid enseña por `hmores.pos`, añade a +64 e intercala por punto medio; hoy el transfer inserta al final: titulares, incidencias y, en otra fase, vinculados; Administración ya reordenó a mano 312 de 898 líneas nuestras de octubre, personas por orden alfabético). SPEC en specs/F-079-orden-por-persona-en-sigrid/ (spec_ready): solo el transfer elige la `pos` de lo que inserta, en bloques por persona (titular, sus vinculados, sus incidencias), detrás de la línea de esa persona si ya está en el parte y cabe, si no al final; ninguna línea existente cambia de `pos`; una lectura agrupada de posiciones por fase en vez de `max_pos`. D1-D8 DECIDIDAS el 2026-12-02 por el humano, la (a) en todas («ok a todo»): lo ya escrito no se toca, lo ajeno nunca se mueve, idempotencia como hoy, rigor `critico`, orden alfabético entre personas, titular → vinculados → incidencias, bloque que no cabe entero al final, lo nuevo junto a su ancla. Verificación MANUAL en la 0404, 05/2032, modo pruebas.
 
 ### F-073 · Informe Excel de cada registro en Sigrid: lo escrito, lo omitido y por qué, guardado en Descargas y en la nube
 

@@ -7,8 +7,8 @@ Petición de negocio del 2026-11-22 (punto 10): «al registrar en Sigrid, el
 orden de visualización en Sigrid ver si es por entrada, para que se registre
 agrupado por persona, y no por item como ahora».
 
-**D1-D8 ABIERTAS** (design §9). Los R marcados «(Dn)» dependen de esa
-decisión y están escritos con la opción recomendada.
+**D1-D8 DECIDIDAS** el 2026-12-02 por el humano: la (a) en todas («ok a
+todo», design §9). Los R marcados «(Dn)» salen de esa decisión.
 
 ## 0. Lo que hay (exploración, `progress/explore_F-079.md`)
 

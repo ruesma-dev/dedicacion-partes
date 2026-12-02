@@ -1,24 +1,12 @@
 <!-- progress/current.md -->
 # Trabajo en curso
 
-**F-079 SPEC LISTA (`spec_ready`) el 2026-11-30, pendiente de la aprobación del humano.** La feature agrupa por persona en Sigrid y no por concepto. Rama `feature/F-079-orden-por-persona-en-sigrid`, worktree `../porcentajes-f079`. Spec en `specs/F-079-orden-por-persona-en-sigrid/`; exploración, solo lectura, en `progress/explore_F-079.md`.
+**F-079 EN IMPLEMENTACIÓN (`in_progress`) desde el 2026-12-02**: spec aprobada por el humano, D1-D8 la (a) en todas («ok a todo»). Implementer lanzado (rigor `critico`, esfuerzo high). La feature agrupa por persona en Sigrid y no por concepto. Rama `feature/F-079-orden-por-persona-en-sigrid`, worktree `../porcentajes-f079` (con `dev` unido el 2026-12-02, `85919dc`). Spec en `specs/F-079-orden-por-persona-en-sigrid/`; exploración, solo lectura, en `progress/explore_F-079.md`.
 - **Hallazgos:** Sigrid enseña el parte por `hmores.pos`. Hoy el transfer inserta al final: titulares, incidencias y, en otra fase, vinculados. Administración ya reordenó a mano 312 de 898 líneas nuestras de octubre (10 de 37 partes), con las personas por orden alfabético.
-- **Propuesta:** solo el transfer cambia, y el contrato no. Lo que inserta va en bloques por persona, detrás de su línea si ya está en el parte y cabe; si no, al final. Ninguna línea existente cambia de `pos`.
-- **Decisiones ABIERTAS para el humano: D1-D8** (design §9; recomendada la (a) en todas):
-  - D1 y D2: lo ya escrito y lo ajeno no se tocan;
-  - D3: idempotencia como hoy;
-  - D4: rigor `critico`;
-  - D5: orden alfabético entre personas;
-  - D6: titular, luego sus vinculados, luego sus incidencias;
-  - D7: el bloque que no cabe va entero al final;
-  - D8: lo nuevo, junto a su ancla.
+- **Lo aprobado:** solo el transfer cambia, y el contrato no. Lo que inserta va en bloques por persona (titular, sus vinculados, sus incidencias), detrás de su ancla si ya está en el parte y cabe; si no, entero al final, personas por orden alfabético. Ninguna línea existente, nuestra o ajena, cambia de `pos`; idempotencia como hoy.
+- **Decisiones D1-D8: DECIDIDAS el 2026-12-02**, la (a) en todas (design §9).
 - **MANUAL T8-T10:** las hace el humano en modo pruebas (obra `0404`, 05/2032). T10 confirma a ojo en Sigrid que la pantalla sigue la `pos`.
-- **`init.sh` en el worktree (2026-11-30): ROJO por un test del arnés ajeno a la spec.** Falla `tests/test_f059_ejecucion.py::test_f059_r9_timeout_mata_el_arbol_y_no_es_rojo`: `nieto.pid` no aparece en el plazo de 3 s.
-  - Raíz: 1 failed, 1416 passed, 18 skipped, en 30 min.
-  - Falla también ejecutado solo en `porcentajes-f079`, y **pasa en la copia principal** (`dev`).
-  - El commit de la spec solo toca `.md` y `features.json`.
-  - Parece el arranque lento del `.venv` unido del worktree. El spec-author paró `init.sh` antes de los tests de los servicios.
-  - Lo tiene que mirar el líder antes de lanzar al implementer.
+- **`init.sh` del worktree en rojo el 2026-11-30 por `test_f059_r9_timeout_mata_el_arbol_y_no_es_rojo`:** revisado por el líder, pasa ejecutado solo en el worktree y en `dev`; es un test sensible a la carga de la máquina (otras sesiones corren suites a la vez). Si vuelve a fallar en el `init.sh` del implementer, se repite ese test solo antes de dar nada por roto.
 
 **F-046 DESPLEGADA el 2026-11-30** (cerrada el 2026-11-28; api `r20261130-0948` y front `r20261130-0949`, `Healthy` y 100 % del tráfico; variable `USUARIOS_CIERRE_PERIODO` puesta por el humano antes de la api, 4 cuentas; las tres columnas de `periodo` añadidas al arrancar, visto en el log). Cerrar y reabrir el periodo solo para esas cuentas. `azure-apps` `76c5629` (desplegada) pendiente de push del humano. **Queda del humano:** M2 (un autorizado ve «Cerrar periodo» y otro usuario no, Ctrl+F5) y M1 local (opcional tras desplegar).
 

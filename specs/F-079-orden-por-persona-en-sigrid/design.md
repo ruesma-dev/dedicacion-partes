@@ -10,7 +10,7 @@ Administración y `partes`), y el transfer desplegado está en modo real desde
 el 2026-10-01.
 
 Requisitos en `requirements.md`; datos en `progress/explore_F-079.md`.
-D1-D8 **abiertas** (§9).
+D1-D8 **decididas** el 2026-12-02: la (a) en todas («ok a todo», §9).
 
 ## 1. Servicio, límite y contrato
 
@@ -215,14 +215,14 @@ cambia, y se listan en el informe.
 
 | Decisión | Opciones | Recomendado | Decidido |
 |---|---|---|---|
-| D1 Líneas ya escritas (octubre y anteriores, «por item») | (a) No se tocan: solo lo nuevo sale agrupado; Administración las mueve a mano si quiere (ya lo hizo en 10 de 37 partes de octubre). (b) Script de una vez, en seco por defecto y lanzado por el humano, que mueve SOLO nuestras líneas de partes En registro (`UPDATE pos` con guarda). (c) Cada `ejecutar` reordena nuestras líneas del parte | (a) | |
-| D2 Líneas de otros sistemas en el mismo parte (Administración, `partes`) | (a) Nunca se mueven: nuestros bloques van en los huecos o al final. (b) Renumerar el parte entero, ajenas incluidas: exige autorización expresa y avisar a `partes` | (a) | |
-| D3 Idempotencia y re-registro | (a) `synckey` e identidad como hoy; `pos` fuera de la identidad; las editadas y las ya registradas no se mueven; lo nuevo de una persona va con su ancla. (b) Además, mover al bloque de su persona las que se editan: rompe `#regla-cero` («conserva su `pos`») | (a) | |
-| D4 Rigor | (a) `critico`: disparador 2, escribe en producción en `hmores` compartido. (b) `estandar`: solo cambia el número de `pos` de lo que ya se inserta | (a) | |
-| D5 Orden entre personas que van al final | (a) Alfabético por nombre, como ordenó Administración a mano el parte 2870987. (b) Como hoy, por `registro_id`. (c) Por `recurso_ide` | (a) | |
-| D6 Orden dentro del bloque | (a) Titular → sus vinculados → incidencias y cierres. (b) Titular → incidencias → vinculados, como hizo Administración a mano con la única `CIE` vista (2870987) | (a) | |
-| D7 Bloque que no cabe en el hueco de su ancla | (a) Entero al final: el bloque no se parte. (b) Lo que quepa en el hueco y el resto al final | (a) | |
-| D8 Lo nuevo de una persona que ya está en el parte (titular registrado, editado o de otra llamada, p. ej. la postventa) | (a) Detrás de su ancla si cabe; si no, al final (R4, R5, R7). (b) Siempre al final, en bloques: más simple, pero el vinculado nuevo queda lejos de su titular | (a) | |
+| D1 Líneas ya escritas (octubre y anteriores, «por item») | (a) No se tocan: solo lo nuevo sale agrupado; Administración las mueve a mano si quiere (ya lo hizo en 10 de 37 partes de octubre). (b) Script de una vez, en seco por defecto y lanzado por el humano, que mueve SOLO nuestras líneas de partes En registro (`UPDATE pos` con guarda). (c) Cada `ejecutar` reordena nuestras líneas del parte | (a) | (a), humano 2026-12-02 («ok a todo») |
+| D2 Líneas de otros sistemas en el mismo parte (Administración, `partes`) | (a) Nunca se mueven: nuestros bloques van en los huecos o al final. (b) Renumerar el parte entero, ajenas incluidas: exige autorización expresa y avisar a `partes` | (a) | (a), humano 2026-12-02 («ok a todo») |
+| D3 Idempotencia y re-registro | (a) `synckey` e identidad como hoy; `pos` fuera de la identidad; las editadas y las ya registradas no se mueven; lo nuevo de una persona va con su ancla. (b) Además, mover al bloque de su persona las que se editan: rompe `#regla-cero` («conserva su `pos`») | (a) | (a), humano 2026-12-02 («ok a todo») |
+| D4 Rigor | (a) `critico`: disparador 2, escribe en producción en `hmores` compartido. (b) `estandar`: solo cambia el número de `pos` de lo que ya se inserta | (a) | (a), humano 2026-12-02 («ok a todo») |
+| D5 Orden entre personas que van al final | (a) Alfabético por nombre, como ordenó Administración a mano el parte 2870987. (b) Como hoy, por `registro_id`. (c) Por `recurso_ide` | (a) | (a), humano 2026-12-02 («ok a todo») |
+| D6 Orden dentro del bloque | (a) Titular → sus vinculados → incidencias y cierres. (b) Titular → incidencias → vinculados, como hizo Administración a mano con la única `CIE` vista (2870987) | (a) | (a), humano 2026-12-02 («ok a todo») |
+| D7 Bloque que no cabe en el hueco de su ancla | (a) Entero al final: el bloque no se parte. (b) Lo que quepa en el hueco y el resto al final | (a) | (a), humano 2026-12-02 («ok a todo») |
+| D8 Lo nuevo de una persona que ya está en el parte (titular registrado, editado o de otra llamada, p. ej. la postventa) | (a) Detrás de su ancla si cabe; si no, al final (R4, R5, R7). (b) Siempre al final, en bloques: más simple, pero el vinculado nuevo queda lejos de su titular | (a) | (a), humano 2026-12-02 («ok a todo») |
 
 ## 10. Riesgos y alternativas descartadas
 
