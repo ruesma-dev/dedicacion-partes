@@ -566,3 +566,15 @@ def test_f079_r17_sin_variable_nueva_paso_pos_sigue():
             if "pos" in k.split("_")] == ["paso_pos"]
     assert Settings.model_fields["paso_pos"].alias == "PASO_POS"
     assert Settings.model_fields["paso_pos"].default == 64
+
+
+def test_f079_r3_la_linea_sin_recurso_no_es_una_persona():
+    """La línea omitida «sin recurso» no da nombre ni registros a nadie
+    (ni rompe la fase T)."""
+    cli = ClientePos()
+    res = _ej(cli, [linea(registro_id=9, recurso_ide=None, nombre="Abad",
+                          **ENC),
+                    linea(registro_id=1, recurso_ide=200, nombre=ZAPATA,
+                          **ENC)])
+    assert [o["registro_id"] for o in res.omitidas] == [9]
+    assert cli.pos_de() == {"porcentajes:1": 128}
