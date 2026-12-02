@@ -1310,7 +1310,8 @@
       "sdd": true,
       "rigor": "critico",
       "priority": 6,
-      "branch": "feature/F-079-orden-por-persona-en-sigrid"
+      "branch": "feature/F-079-orden-por-persona-en-sigrid",
+      "spec_aprobada": "2026-12-02"
     },
     {
       "id": "F-080",
