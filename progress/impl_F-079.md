@@ -1,7 +1,6 @@
 # F-079 · Informe del implementer (`critico`) · 2026-12-02
 
-**Estado: `blocked`**, a la espera de UNA decisión del humano (sección
-«Bloqueo»). T1-T5 y T7 hechas, con un commit cada una; T6 a falta de ese test.
+**Estado: `blocked`**, pendiente de UNA decisión del humano («Bloqueo»). T1-T5 y T7 hechas (un commit cada una); T6, a falta de ese test.
 
 ## Bloqueo (lo que hay que decidir)
 
@@ -54,18 +53,15 @@ tocan y el contrato no cambia.
 - Tests nuevos: `test_f079_posiciones.py` (52), `test_f079_sql.py` (9),
   `test_f079_pipeline.py` (27) y `test_f079_docs.py` (4).
 - Tests anteriores tocados, cada uno con su motivo:
-  - `conftest.py` (`ClienteFalso`) y `test_pipeline_offline.py`:
-    `posiciones_de_partes` con una línea ajena en 64 (la `max_pos` de antes) y
-    fuera `max_pos`. Ninguna aserción cambia.
-  - `test_f044_mutacion.py` (lista cerrada): el doble `_Cli` hace lo mismo. Las
-    `pos` de `test_f044_r24_insertar…` no cambian.
+  - `conftest.py` (`ClienteFalso`), `test_pipeline_offline.py` y el doble `_Cli`
+    de `test_f044_mutacion.py` (lista cerrada): `posiciones_de_partes` con una
+    línea ajena en 64 (la `max_pos` de antes) y fuera `max_pos`. Ninguna
+    aserción ni `pos` cambia.
   - `test_f051_pipeline_cero.py` (lista cerrada):
     - `r8_la_editada…` toma la última `pos` del doble y la fija en 128;
     - `r8_si_todas_editan…` cuenta las llamadas a `posiciones_de_partes`.
   - `test_f062_pipeline_rachas.py` (lista cerrada): solo el comentario de la
-    l. 899, que nombraba `max_pos`. Sus `pos` no cambian.
-  - `test_f030_pipeline_incidencias.py` l. 312 (lista cerrada): sin cambios,
-    pasa.
+    l. 899. `test_f030…` l. 312 (lista cerrada): sin cambios, pasa.
   - `test_f002_fuente_unica.py`: `ANCLAS` gana `"regla-orden"`.
   - `test_f055_medicion.py`: **fuera de la lista**; ver «Bloqueo», punto 2.
 
@@ -75,27 +71,19 @@ tocan y el contrato no cambia.
   `(fec, rol != "ini", id)`, de modo que, el mismo día, el inicio va antes que el
   fin. Por orden alfabético, `fin` saldría antes que `ini` en una incidencia de
   un solo día. Lo cubre `test_f079_r2_incidencias_por_fecha…`.
-- **Cierres** dentro del bloque: por `(fec, synckey)`. Design no fija su orden
-  entre ellos.
-- **`colocar` ordena los bloques por `orden`** él mismo, en vez de fiarse del
-  orden en que llegan.
-- **Guardas de R8 que no pide la spec, ambas con test:**
-  - el final empieza en `max(0, mayor pos)`;
-  - un ancla negativa manda el bloque al final.
-- **`titular_ide` de la fase V:**
-  - los `hmores_ide` de `res.escritas`, que cubren las editadas y las recién
-    insertadas tras la relectura;
-  - más los de las acciones `ya_registrado`.
+- **Cierres** dentro del bloque: por `(fec, synckey)` (design no lo fija).
+  **`colocar` ordena los bloques por `orden`** él mismo.
+- **Guardas de R8 que no pide la spec, ambas con test:** el final empieza en
+  `max(0, mayor pos)`, y un ancla negativa manda el bloque al final.
+- **`titular_ide` de la fase V:** los `hmores_ide` de `res.escritas` (editadas e
+  insertadas, tras la relectura) más los de las acciones `ya_registrado`.
 - **Orden de la fase V** con un titular desconocido (por ejemplo,
   `EscrituraVinculados` usada sola): `clave_persona(None, 0)`.
-- **R16:** la lectura de la fase T va después del alta de partes (paso 9),
-  como antes con `max_pos`. Si falla, no se escribe ninguna línea, pero el parte
-  recién creado se queda. Es lo mismo que pasaba hasta ahora.
-- **`posiciones.py` no importa la infraestructura.** El prefijo `porcentajes:`
-  va como literal, y un test comprueba que coincide con `PREFIJO_SYNCKEY`.
-- **El orden de las sentencias no cambia:** primero ediciones y puestas a 0,
-  luego titulares, `fec` de incidencias, incidencias y cierres. Solo cambia la
-  `pos`.
+- **R16:** la lectura de la fase T va tras el alta de partes (paso 9), como
+  `max_pos`: si falla, no se escribe ninguna línea pero el parte nuevo se queda.
+- **`posiciones.py` no importa la infraestructura:** el prefijo `porcentajes:`
+  va como literal, con un test que lo ata a `PREFIJO_SYNCKEY`. El orden de las
+  sentencias no cambia; solo la `pos`.
 - **Documento del ecosistema:** la spec cruza la frontera (design §8), pero
   `azure-apps/dedicacion.md` se refresca **al desplegar** (T12, el líder). No he
   tocado `azure-apps`.
@@ -140,11 +128,9 @@ E       Failed: DID NOT RAISE RuntimeError          (r16)
 10 failed, 4 passed, 1 warning in 3.88s
 ```
 
-De los 4 que pasaban:
-
-- `r15` ×2 y «sin línea» ya se cumplían con el código de antes.
-- `r2_incidencias_por_fecha` también pasaba: con aquellos `id`, ordenar por `id`
-  coincidía con ordenar por fecha. Le cambié los `id` y pasó a fallar:
+De los 4 que pasaban, `r15` ×2 y «sin línea» ya se cumplían antes, y
+`r2_incidencias_por_fecha` no discriminaba (sus `id` iban en orden de fecha). Le
+cambié los `id` y pasó a fallar:
 
 ```
 E       At index 1 diff: 'porcentajes:inc:3:ini' != 'porcentajes:inc:9:ini'
@@ -172,9 +158,8 @@ E           assert not <re.Match object; span=(103, 106), match='pos'>
 FAILED tests/test_f079_pipeline.py::test_f079_r10_ningun_update_del_cliente_lleva_pos
 ```
 
-Hice lo mismo con la guarda `recurso_ide is None` de `_posiciones_fase_t`:
-`TypeError` en `test_f079_r3_la_linea_sin_recurso_no_es_una_persona`, restaurado
-después.
+Igual con la guarda `recurso_ide is None` de `_posiciones_fase_t`: `TypeError`
+en `test_f079_r3_la_linea_sin_recurso…`, restaurado.
 
 **T7**: `.venv/Scripts/python -m pytest tests/test_f079_docs.py -q`:
 
@@ -197,9 +182,8 @@ FAILED tests/test_f030_pipeline_incidencias.py::test_f030_r2_ejecutar_las_lineas
 [OK] CAPA E2E: N/A (ningún servicio declara el bloque e2e)
 ```
 
-**Rojo por el bloqueo, punto 1.** La suite del transfer para en el primer fallo,
-así que la PUERTA COBERTURA mide con la suite cortada al 17 % y su 65,5 % no
-sirve. `test_f059_r9` (sensible a la carga) no falló.
+**Rojo por el bloqueo, punto 1.** La suite del transfer para en el primer fallo
+(al 17 %), así que el 65,5 % de la PUERTA COBERTURA no sirve. `test_f059_r9` no falló.
 
 ## Evidencias
 
@@ -214,11 +198,9 @@ sirve. `test_f059_r9` (sensible a la carga) no falló.
 
 ## Pendiente
 
-- **Decisión del humano** sobre el «Bloqueo». Después hacen falta tres cosas:
-  - cambiar `test_f030_r2` y cerrar T6;
-  - `bash harness/init.sh` en verde (T13), para tener la cifra real de la
-    PUERTA COBERTURA;
-  - en la pasada de campaña, `python -m harness.mutacion --feature F-079` (T11).
+- **Decisión del humano** sobre el «Bloqueo»; después, cambiar `test_f030_r2` y
+  cerrar T6, `bash harness/init.sh` en verde (T13, con la cifra real de la PUERTA
+  COBERTURA) y, en la pasada de campaña, `python -m harness.mutacion --feature F-079` (T11).
 - **MANUAL (humano, modo pruebas, nunca un agente) T8-T10**: los comandos exactos
   están en `tasks.md`. Resumen:
   - **T8:** `curl -s http://localhost:8006/health` debe dar
@@ -226,18 +208,13 @@ sirve. `test_f059_r9` (sensible a la carga) no falló.
     `cd services/dedicacion-transfer && .venv/Scripts/python prueba_escritura_porcentajes.py estado --ano 2032 --mes 5`
     debe dar `existe=False`. Registrar 3 trabajadores con vinculados en 05/2032
     y repetir `estado`: cada titular con sus vinculados, por orden alfabético.
-  - **T9:** un vinculado nuevo del segundo trabajador. Su línea tiene que quedar
-    con una `pos` intermedia y todas las demás tienen que conservar su `ide` y su
-    `pos`.
-  - **T10:** abrir el parte en la pantalla de Sigrid y comprobar que se ve en el
-    mismo orden que da `pos`. Si no coincide, PARA.
-  - **No lanzar `limpiar --confirmar` sin el OK del humano.** Los resultados van
-    en `progress/manual_F-079.md`.
-- **T12 (líder, al desplegar):**
-  - `git -C C:/Users/pgris/PycharmProjects/azure-apps pull --rebase`;
-  - refrescar `dedicacion.md` desde `docs/INTEGRACION.md` (§1 y §7) en un commit
-    aparte;
-  - sin push.
-- **Fuera de alcance** (requirements §7): reordenar lo ya escrito (octubre), las
-  líneas ajenas, intercalar bloques nuevos entre los que ya hay por orden
-  alfabético, la api, el front y `partes`.
+  - **T9:** un vinculado nuevo del segundo trabajador: su línea con `pos`
+    intermedia; las demás conservan `ide` y `pos`.
+  - **T10:** el parte en la pantalla de Sigrid sale en el orden de `pos`; si no,
+    PARA. Nada de `limpiar --confirmar` sin OK del humano; resultados en
+    `progress/manual_F-079.md`.
+- **T12 (líder, al desplegar):** `git -C C:/Users/pgris/PycharmProjects/azure-apps pull --rebase`
+  y refrescar `dedicacion.md` desde `docs/INTEGRACION.md` (§1 y §7), en commit
+  aparte y sin push.
+- **Fuera de alcance** (requirements §7): reordenar lo ya escrito, las líneas
+  ajenas, intercalar bloques nuevos por orden alfabético, la api, el front y `partes`.
