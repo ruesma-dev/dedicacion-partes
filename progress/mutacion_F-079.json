@@ -1,0 +1,461 @@
+{
+ "version": 1,
+ "criterio": "codigo_1",
+ "fiable": true,
+ "feature": "F-079",
+ "sha": "f750ea00b8be98b39c21785f55995196b2b70df7",
+ "nivel": "critico",
+ "regla": {
+  "por_linea": true,
+  "fraccion": 0.6,
+  "suelo": 100,
+  "techo": 300,
+  "origen": "nivel"
+ },
+ "semilla": 20261030,
+ "generados": 91,
+ "candidatos": 49,
+ "evaluados": [
+  {
+   "fichero": "services/dedicacion-transfer/application/pipelines/registro_pipeline.py",
+   "linea": 1384,
+   "col": 15,
+   "operador": "veracidad",
+   "original": "if a.hmoide_destino is not None:",
+   "mutado": "if a.hmoide_destino:",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/pipelines/registro_pipeline.py",
+   "linea": 1394,
+   "col": 48,
+   "operador": "entero",
+   "original": "*((int(p.ide), int(a.recurso_ide), (0, a.registro_id),",
+   "mutado": "*((int(p.ide), int(a.recurso_ide), (1, a.registro_id),",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/pipelines/registro_pipeline.py",
+   "linea": 1397,
+   "col": 38,
+   "operador": "comparacion",
+   "original": "(1, a.fecha_int, a.rol != \"ini\", a.id),",
+   "mutado": "(1, a.fecha_int, a.rol == \"ini\", a.id),",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/pipelines/registro_pipeline.py",
+   "linea": 1400,
+   "col": 51,
+   "operador": "entero",
+   "original": "*((int(c.hmoide), int(c.recurso_ide), (2, c.fecha_int, c.synckey),",
+   "mutado": "*((int(c.hmoide), int(c.recurso_ide), (3, c.fecha_int, c.synckey),",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/pipelines/registro_pipeline.py",
+   "linea": 1505,
+   "col": 47,
+   "operador": "entero",
+   "original": "a.nombre, int(a.recurso_ide or 0)) for a in pf.acciones},",
+   "mutado": "a.nombre, int(a.recurso_ide or 1)) for a in pf.acciones},",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/pipelines/registro_pipeline.py",
+   "linea": 1508,
+   "col": 50,
+   "operador": "logico",
+   "original": "if a.accion == \"ya_registrado\" and a.hmores_ide},",
+   "mutado": "if a.accion == \"ya_registrado\" or a.hmores_ide},",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/pipelines/registro_pipeline.py",
+   "linea": 1611,
+   "col": 11,
+   "operador": "not",
+   "original": "if not elementos:",
+   "mutado": "if elementos:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/pipelines/registro_pipeline.py",
+   "linea": 1616,
+   "col": 29,
+   "operador": "comparacion",
+   "original": "if a.recurso_ide is None:",
+   "mutado": "if a.recurso_ide is not None:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/pipelines/registro_pipeline.py",
+   "linea": 1619,
+   "col": 25,
+   "operador": "logico",
+   "original": "if (a.nombre or \"\").strip():",
+   "mutado": "if (a.nombre and \"\").strip():",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/pipelines/registro_pipeline.py",
+   "linea": 1624,
+   "col": 42,
+   "operador": "not",
+   "original": "if v.accion == \"escribir\" and not v.linea_cero:",
+   "mutado": "if v.accion == \"escribir\" and v.linea_cero:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/pipelines/registro_pipeline.py",
+   "linea": 1626,
+   "col": 44,
+   "operador": "entero",
+   "original": "reserva[k] = reserva.get(k, 0) + 1",
+   "mutado": "reserva[k] = reserva.get(k, 1) + 1",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/pipelines/registro_pipeline.py",
+   "linea": 1642,
+   "col": 38,
+   "operador": "comparacion",
+   "original": "if sk in reserva})",
+   "mutado": "if sk not in reserva})",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/pipelines/registro_vinculados.py",
+   "linea": 558,
+   "col": 44,
+   "operador": "logico",
+   "original": "self._orden_persona = orden_persona or {}",
+   "mutado": "self._orden_persona = orden_persona and {}",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/pipelines/registro_vinculados.py",
+   "linea": 559,
+   "col": 40,
+   "operador": "logico",
+   "original": "self._titular_ide = titular_ide or {}",
+   "mutado": "self._titular_ide = titular_ide and {}",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/pipelines/registro_vinculados.py",
+   "linea": 684,
+   "col": 11,
+   "operador": "not",
+   "original": "if not destinos:",
+   "mutado": "if destinos:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/pipelines/registro_vinculados.py",
+   "linea": 696,
+   "col": 50,
+   "operador": "entero",
+   "original": "r, clave_persona(None, 0)), r),",
+   "mutado": "r, clave_persona(None, 1)), r),",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/posiciones.py",
+   "linea": 35,
+   "col": 18,
+   "operador": "booleano",
+   "original": "@dataclass(frozen=True)",
+   "mutado": "@dataclass(frozen=False)",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/posiciones.py",
+   "linea": 51,
+   "col": 49,
+   "operador": "logico",
+   "original": "texto = unicodedata.normalize(\"NFKD\", nombre or \"\")",
+   "mutado": "texto = unicodedata.normalize(\"NFKD\", nombre and \"\")",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/posiciones.py",
+   "linea": 52,
+   "col": 45,
+   "operador": "not",
+   "original": "sin_marcas = \"\".join(c for c in texto if not unicodedata.combining(c))",
+   "mutado": "sin_marcas = \"\".join(c for c in texto if unicodedata.combining(c))",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/posiciones.py",
+   "linea": 61,
+   "col": 7,
+   "operador": "negacion",
+   "original": "if normalizado:",
+   "mutado": "if not normalizado:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/posiciones.py",
+   "linea": 62,
+   "col": 16,
+   "operador": "entero",
+   "original": "return (0, normalizado, int(recurso_ide))",
+   "mutado": "return (1, normalizado, int(recurso_ide))",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/posiciones.py",
+   "linea": 63,
+   "col": 12,
+   "operador": "entero",
+   "original": "return (1, \"\", int(recurso_ide))",
+   "mutado": "return (2, \"\", int(recurso_ide))",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/posiciones.py",
+   "linea": 67,
+   "col": 11,
+   "operador": "minmax",
+   "original": "return max(posiciones, default=None)",
+   "mutado": "return min(posiciones, default=None)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/posiciones.py",
+   "linea": 79,
+   "col": 23,
+   "operador": "logico",
+   "original": "sk = l.synckey or \"\"",
+   "mutado": "sk = l.synckey and \"\"",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/posiciones.py",
+   "linea": 80,
+   "col": 35,
+   "operador": "logico",
+   "original": "if l.reside == recurso_ide and (",
+   "mutado": "if l.reside == recurso_ide or (",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/posiciones.py",
+   "linea": 81,
+   "col": 31,
+   "operador": "logico",
+   "original": "(l.hora_codigo or \"\").startswith(\"M\")",
+   "mutado": "(l.hora_codigo and \"\").startswith(\"M\")",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/posiciones.py",
+   "linea": 82,
+   "col": 16,
+   "operador": "logico",
+   "original": "or sk.startswith(PREFIJO_NUESTRA)):",
+   "mutado": "and sk.startswith(PREFIJO_NUESTRA)):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/posiciones.py",
+   "linea": 83,
+   "col": 19,
+   "operador": "booleano",
+   "original": "return True",
+   "mutado": "return False",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/posiciones.py",
+   "linea": 97,
+   "col": 56,
+   "operador": "comparacion",
+   "original": "if l.ide == titular_ide or l.synckey == propia",
+   "mutado": "if l.ide == titular_ide or l.synckey != propia",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/posiciones.py",
+   "linea": 98,
+   "col": 19,
+   "operador": "logico",
+   "original": "or (l.synckey or \"\").startswith(vinculados))",
+   "mutado": "and (l.synckey or \"\").startswith(vinculados))",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/posiciones.py",
+   "linea": 105,
+   "col": 13,
+   "operador": "comparacion",
+   "original": "if ancla is None or ancla < 0:",
+   "mutado": "if ancla is not None or ancla < 0:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/posiciones.py",
+   "linea": 107,
+   "col": 46,
+   "operador": "comparacion",
+   "original": "siguiente = min((p for p in ocupadas if p > ancla), default=None)",
+   "mutado": "siguiente = min((p for p in ocupadas if p >= ancla), default=None)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/posiciones.py",
+   "linea": 108,
+   "col": 7,
+   "operador": "veracidad",
+   "original": "if siguiente is None:",
+   "mutado": "if not siguiente:",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/posiciones.py",
+   "linea": 110,
+   "col": 34,
+   "operador": "aritmetico",
+   "original": "paso_h = min(paso, (siguiente - ancla) // (sum(pesos) + 1))",
+   "mutado": "paso_h = min(paso, (siguiente + ancla) // (sum(pesos) + 1))",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/posiciones.py",
+   "linea": 111,
+   "col": 7,
+   "operador": "negacion",
+   "original": "if paso_h < 1:",
+   "mutado": "if not (paso_h < 1):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/posiciones.py",
+   "linea": 113,
+   "col": 24,
+   "operador": "entero",
+   "original": "nuevas, antes = [], 0",
+   "mutado": "nuevas, antes = [], 1",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/posiciones.py",
+   "linea": 115,
+   "col": 28,
+   "operador": "aritmetico",
+   "original": "nuevas.append(ancla + paso_h * (1 + antes))",
+   "mutado": "nuevas.append(ancla - paso_h * (1 + antes))",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/posiciones.py",
+   "linea": 116,
+   "col": 14,
+   "operador": "aritmetico",
+   "original": "antes += peso",
+   "mutado": "antes -= peso",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/posiciones.py",
+   "linea": 127,
+   "col": 15,
+   "operador": "entero",
+   "original": "fin = max([0, *ocupadas])",
+   "mutado": "fin = max([1, *ocupadas])",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/posiciones.py",
+   "linea": 130,
+   "col": 11,
+   "operador": "not",
+   "original": "if not b.claves:",
+   "mutado": "if b.claves:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/posiciones.py",
+   "linea": 132,
+   "col": 42,
+   "operador": "entero",
+   "original": "pesos = [1 + int(b.reserva.get(k, 0)) for k in b.claves]",
+   "mutado": "pesos = [1 + int(b.reserva.get(k, 1)) for k in b.claves]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/posiciones.py",
+   "linea": 134,
+   "col": 11,
+   "operador": "veracidad",
+   "original": "if nuevas is None:",
+   "mutado": "if not nuevas:",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/posiciones.py",
+   "linea": 135,
+   "col": 33,
+   "operador": "aritmetico",
+   "original": "nuevas = [fin + paso * (i + 1) for i in range(len(b.claves))]",
+   "mutado": "nuevas = [fin + paso // (i + 1) for i in range(len(b.claves))]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/posiciones.py",
+   "linea": 136,
+   "col": 26,
+   "operador": "entero",
+   "original": "fin = nuevas[-1]",
+   "mutado": "fin = nuevas[-2]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/domain/models/registro_models.py",
+   "linea": 276,
+   "col": 18,
+   "operador": "booleano",
+   "original": "@dataclass(frozen=True)",
+   "mutado": "@dataclass(frozen=False)",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/infrastructure/sigrid/sigrid_write_client.py",
+   "linea": 718,
+   "col": 69,
+   "operador": "entero",
+   "original": "hmoide=h, ide=int(f[\"ide\"]), pos=int(f[\"pos\"] or 0),",
+   "mutado": "hmoide=h, ide=int(f[\"ide\"]), pos=int(f[\"pos\"] or 1),",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/infrastructure/sigrid/sigrid_write_client.py",
+   "linea": 719,
+   "col": 43,
+   "operador": "logico",
+   "original": "reside=int(f[\"reside\"] or 0),",
+   "mutado": "reside=int(f[\"reside\"] and 0),",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/infrastructure/sigrid/sigrid_write_client.py",
+   "linea": 720,
+   "col": 43,
+   "operador": "logico",
+   "original": "hora_codigo=(f[\"hora\"] or \"\").strip() or None,",
+   "mutado": "hora_codigo=(f[\"hora\"] and \"\").strip() or None,",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/infrastructure/sigrid/sigrid_write_client.py",
+   "linea": 721,
+   "col": 57,
+   "operador": "logico",
+   "original": "synckey=(f[\"synckey\"] or \"\").strip() or None))",
+   "mutado": "synckey=(f[\"synckey\"] or \"\").strip() and None))",
+   "veredicto": "muerto"
+  }
+ ]
+}
