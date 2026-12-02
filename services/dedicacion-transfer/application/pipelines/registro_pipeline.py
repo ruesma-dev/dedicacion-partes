@@ -1499,6 +1499,15 @@ class RegistroPipeline:
             traza=_traza,
             comentarios={(l.registro_id, int(v.recurso_ide)): v.comentario
                          for l in lineas for v in l.vinculados},
+            # F-079 (R3, R7): la persona de cada titular y su línea en
+            # Sigrid (la editada o la ya registrada), para el ancla.
+            orden_persona={a.registro_id: clave_persona(
+                a.nombre, int(a.recurso_ide or 0)) for a in pf.acciones},
+            titular_ide={
+                **{a.registro_id: int(a.hmores_ide) for a in pf.acciones
+                   if a.accion == "ya_registrado" and a.hmores_ide},
+                **{e["registro_id"]: int(e["hmores_ide"])
+                   for e in res.escritas if e.get("hmores_ide")}},
         ).ejecutar(res, pf.partes, pf.vinculados, pf.conflictos, pisar,
                    bloqueados)
         return self._actualizar_tex(res, pf)

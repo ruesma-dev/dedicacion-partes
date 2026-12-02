@@ -45,6 +45,7 @@ from domain.models.registro_models import (
     LineaSigrid,
     ObraEntrada,
     ParteDestino,
+    PosicionLinea,
     ResultadoRegistro,
 )
 
@@ -87,8 +88,10 @@ class _Cli:
     def stmt_insert_linea(self, **kw):
         return {"sql": "insert", "parameters": kw}
 
-    def max_pos(self, hmoide):
-        return 64
+    def posiciones_de_partes(self, hmoides):
+        # F-079 (lista cerrada): una línea ajena en 64, la `max_pos` de antes.
+        return {h: [PosicionLinea(h, 0, 64, 0, None, None)]
+                for h in sorted({int(h) for h in hmoides if h})}
 
     def lineas_para_editar(self, ides):
         self.para_editar.append(sorted(ides))
