@@ -1346,6 +1346,18 @@
       "spec_aprobada": "2026-11-26",
       "fecha_cierre": "2026-11-26",
       "ok_humano": "2026-11-26"
+    },
+    {
+      "id": "F-083",
+      "title": "Caja de obra sin partida cuando el presupuesto tiene dos «CAJAS DE OBRA» (dos árboles de CI): desempatar por el árbol del titular y de sus vinculados",
+      "description": "Petición del humano el 2026-12-03 («sí, da de alta la de la caja»), tras el diagnóstico del líder (solo lectura) del caso de un administrativo de obra en la 0692, noviembre 2026. El presupuesto de la 0692 tiene DOS árboles de costes indirectos: «CI» (códigos sin cero: CI.1.5, CI.4.15 CAJAS DE OBRA) y «CI.F2» (con cero: CI.01.05, CI.04.15 CAJAS DE OBRA). La caja de obra no tiene historial en esa obra (nueva desde F-080), así que `partida_del_vinculado` cae en `partida_por_cuenta_o_nombre` (`reglas_vinculados.py`): las dos «CAJAS DE OBRA» casan igual y las dos pasan `es_capitulo_ci4`, así que `desempate_ci4` devuelve None y el cuadrante enseña la caja SIN partida (regla «nunca la primera»). El teléfono y los viajes del mismo trabajador sí salen (CI.04.13, CI.04.20) porque vienen del historial, y son del árbol CI.F2, igual que el resto del personal de la obra en 2026. En las obras con un solo árbol CI.4 (0678, 0715) la caja sale bien (CI.4.15). Lo pedido: ante un empate entre candidatas de árboles distintos, preferir la del MISMO árbol raíz que la partida del titular en esa obra (elegida o propuesta) y, si no decide, que la de sus otros vinculados ya resueltos; si tampoco, sin partida como hoy (nunca «la primera»). Por decidir en la spec: cómo se define «mismo árbol» (raíz del capítulo, `ruta_capitulos` o prefijo con/sin cero), el orden de las fuentes (titular, vinculados, historial de la obra de otros trabajadores) y el método que se enseña en la pantalla. Servicio: transfer (propuesta de partida de vinculados; la api solo la guarda y la muestra). Rigor `critico` propuesto por el líder (decide la partida que se escribe en Sigrid). Fuera de esta feature (el humano pidió el 2026-12-03 solo «la de la caja»): que la propuesta «parte anterior» desconfíe de una partida que no case con la categoría del trabajador; en el caso estudiado la partida rara (GRUISTA) la puso alguien a mano en Sigrid tras el registro del transfer (log del transfer del 2026-11-10: escribió CI.01.05).",
+      "acceptance": [
+        "Spec SDD aprobada por el humano; `bash harness/init.sh` en verde; review APROBADA contra `CHECKPOINTS.md`."
+      ],
+      "status": "pending",
+      "sdd": true,
+      "rigor": "critico",
+      "priority": 5
     }
   ]
 }
