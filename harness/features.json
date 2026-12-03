@@ -1371,6 +1371,18 @@
       "sdd": true,
       "rigor": "critico",
       "priority": 6
+    },
+    {
+      "id": "F-085",
+      "title": "Meter más ágil las cantidades de caja, km y demás vinculados en el editor, sin tener que pulsar Esc antes",
+      "description": "Petición del humano el 2026-12-03: «añade una feature para ver cómo meter más ágil caja y km etc, sin tener que darle a Esc antes». Estado hoy (leído en `static/js/app.js` por el líder): al abrir el editor de una fila (Enter), el foco va al campo «Añadir obra o Postv-» (`abrirEditor`), que es el ÚLTIMO del editor; las casillas de cantidad de los vinculados (caja, km, caja por obra: `chipImporte`, F-069) se pintan ANTES de ese campo, tras las líneas de % y las incidencias (`pintarEditor`). Enter en un % devuelve el foco a «Añadir obra»; Enter en una cantidad confirma la operación (F-081) pero el foco no se mueve; Escape en «Añadir obra» con el desplegable cerrado cierra el editor, y con el teclado solo se llega a las cantidades con Mayús+Tab o con el ratón. Por estudiar en la spec, con el humano y quien captura: el recorrido exacto que hoy obliga a pulsar Esc y qué se quiere en su lugar. Opciones de partida (sin decidir): (a) un atajo que lleve a la primera cantidad vacía y Enter en una cantidad que salte a la siguiente y, tras la última, vuelva a «Añadir obra»; (b) que Tab desde «Añadir obra» vacío entre en las cantidades; (c) que el editor se abra con el foco en la primera cantidad vacía cuando la fila ya cuadra al 100 %; (d) teclear la cantidad directamente desde la fila de la tabla sin abrir el editor. Servicio: front solo (navegación de teclado y foco; sin lógica de negocio: la cantidad, sus topes y su guardado siguen como en F-069 y F-081). Rigor `estandar` propuesto por el líder (no cambia lo que se escribe en Sigrid); probablemente con capa e2e de teclado.",
+      "acceptance": [
+        "Spec SDD aprobada por el humano; `bash harness/init.sh` en verde; review APROBADA contra `CHECKPOINTS.md`."
+      ],
+      "status": "pending",
+      "sdd": true,
+      "rigor": "estandar",
+      "priority": 7
     }
   ]
 }

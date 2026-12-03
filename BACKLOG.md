@@ -3,7 +3,7 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **80 features**, 30 abiertas y 50 terminadas. Por columna: 0 en Review, 1 en Blocked, 0 en In progress, 0 en Spec aprobada, 5 en To do, 24 en Backlog y 50 en Done.
+Resumen: **81 features**, 31 abiertas y 50 terminadas. Por columna: 0 en Review, 1 en Blocked, 0 en In progress, 0 en Spec aprobada, 5 en To do, 25 en Backlog y 50 en Done.
 
 ## Review
 
@@ -39,6 +39,7 @@ _Ninguna feature con la spec lista._
 |---|---|---|---|---|
 | F-083 | Caja de obra sin partida cuando el presupuesto tiene dos «CAJAS DE OBRA» (dos árboles de CI): desempatar por el árbol del titular y de sus vinculados | 5 | critico |  |
 | F-084 | Casado de partida por nombre: comparar primero exacto y después fonético, solo contra la descripción corta; empates sin propuesta, «ING.» como ingeniero y regla de los gastos de viaje | 6 | critico |  |
+| F-085 | Meter más ágil las cantidades de caja, km y demás vinculados en el editor, sin tener que pulsar Esc antes | 7 | estandar |  |
 | F-058 | Un porcentaje que redondea a cantidad 0 no se registra en Sigrid | 11 | critico | `feature/F-058-porcentaje-cero-no-registra` |
 | F-072 | Filtrar el cuadrante por los trabajadores que imputaron en una obra el mes anterior | 12 | estandar | `feature/F-072-filtro-imputados-mes-anterior` |
 | F-059 | El % de cada obra por días trabajados, con el calendario del convenio | 13 | critico | `feature/F-059-porcentaje-por-dias` |
@@ -140,6 +141,12 @@ CASO 1 (obra 0729, noviembre 2026): a un trabajador con categoría «ING. INSTAL
 CASO 2 (gastos de viaje): los recursos VIAJE con la cuenta genérica CIIN10 caen por `ci_tipo` en CI.2.10 GASTOS ESTABLECIMIENTO (0702, 0716, 0726), la 0694 tiene dos hojas con esa cuenta y no propone nada, y un viaje cae en «CI.1.1 JEFE DE GRUPO (nombre)» por el mismo casado por nombre contra la descripción del recurso. Diagnóstico en el scratchpad de la sesión del 2026-12-03 (`explore_viajes_ci210.md`, fuera del repo). Criterio de negocio dado por Dirección de Administración y Control de Costes por correo el 2026-12-03: el viaje va a la partida de «viajes y desplazamientos» si la obra la tiene (la «GASTOS DESPLAZADOS» de la 0702 NO vale); si no, a la partida de mano de obra del propio trabajador y, en su defecto, a «vehículos». Una vez registrado un parte en la obra, el paso «parte anterior» ya propone la misma partida los meses siguientes.
 DECISIONES DEL HUMANO (2026-12-03): D1, el nombre se compara primero EXACTO (sin `phonetic_fold` ni distancia de edición) y solo si así no casa ninguna partida se repite con la tolerancia fonética; D2, en las dos pasadas el nombre se compara SOLO contra la descripción corta de la partida (`res`, donde Administración pone «ENCARGADO (APELLIDO)»), nunca contra `tex`. PROPUESTO POR EL LÍDER, a cerrar en la spec: «ING.» (y abreviaturas de categoría parecidas) reconocida como ingeniero; empate en el casado ⇒ sin propuesta (pasa al paso siguiente); si una sola palabra de la categoría (por prefijo de abreviatura) basta para dar el rol por casado; la regla de viajes de arriba (cuenta o descripción de viajes, mano de obra del titular, vehículos) y si el casado por nombre se deja de aplicar a los vinculados. Medir en la spec, con los datos de octubre y noviembre, cuántas propuestas cambian.
 Servicio: transfer (`partida_matcher.py`, `reglas_vinculados.py`, `propuesta_partida.py`); la api y el front solo guardan y enseñan la propuesta. `partida_matcher.py` y `text_match.py` son COPIAS de `partes-persistencia` (lista cerrada de CLAUDE.md): el cambio no puede tocar `text_match` de forma que altere otros usos, y al cerrar se avisa al humano de que la copia de `partes` tiene el mismo fallo. Rigor `critico` propuesto por el líder (decide la partida que se escribe en Sigrid).
+
+### F-085 · Meter más ágil las cantidades de caja, km y demás vinculados en el editor, sin tener que pulsar Esc antes
+
+estado **pendiente** · prioridad 7 · rigor `estandar` · SDD sí
+
+Petición del humano el 2026-12-03: «añade una feature para ver cómo meter más ágil caja y km etc, sin tener que darle a Esc antes». Estado hoy (leído en `static/js/app.js` por el líder): al abrir el editor de una fila (Enter), el foco va al campo «Añadir obra o Postv-» (`abrirEditor`), que es el ÚLTIMO del editor; las casillas de cantidad de los vinculados (caja, km, caja por obra: `chipImporte`, F-069) se pintan ANTES de ese campo, tras las líneas de % y las incidencias (`pintarEditor`). Enter en un % devuelve el foco a «Añadir obra»; Enter en una cantidad confirma la operación (F-081) pero el foco no se mueve; Escape en «Añadir obra» con el desplegable cerrado cierra el editor, y con el teclado solo se llega a las cantidades con Mayús+Tab o con el ratón. Por estudiar en la spec, con el humano y quien captura: el recorrido exacto que hoy obliga a pulsar Esc y qué se quiere en su lugar. Opciones de partida (sin decidir): (a) un atajo que lleve a la primera cantidad vacía y Enter en una cantidad que salte a la siguiente y, tras la última, vuelva a «Añadir obra»; (b) que Tab desde «Añadir obra» vacío entre en las cantidades; (c) que el editor se abra con el foco en la primera cantidad vacía cuando la fila ya cuadra al 100 %; (d) teclear la cantidad directamente desde la fila de la tabla sin abrir el editor. Servicio: front solo (navegación de teclado y foco; sin lógica de negocio: la cantidad, sus topes y su guardado siguen como en F-069 y F-081). Rigor `estandar` propuesto por el líder (no cambia lo que se escribe en Sigrid); probablemente con capa e2e de teclado.
 
 ### F-073 · Informe Excel de cada registro en Sigrid: lo escrito, lo omitido y por qué, guardado en Descargas y en la nube
 
