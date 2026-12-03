@@ -896,8 +896,9 @@ def test_f062_r12_ejecutar_el_cierre_con_la_partida_y_la_cuenta_del_inicio():
     [ins] = [i for i in cli.inserts()
              if i["synckey"] == "porcentajes:inc:5:fin"]
     assert (ins["paride"], ins["caaide"]) == (4242, 31)
-    # Detrás de lo que la petición escribe en ese parte: `max_pos` 64, la
-    # línea de % 128 y el cierre, un paso más (64).
+    # Detrás de lo que la petición escribe en ese parte: la última `pos`
+    # del doble, 64 (F-079: la de `posiciones_de_partes`), la línea de %
+    # 128 y el cierre, un paso más (64), en el bloque de su persona.
     [pct] = [i for i in cli.inserts() if i["synckey"].startswith("porcentajes:1")]
     assert (pct["hmoide"], pct["pos"], ins["pos"]) == (777, 128, 192)
 

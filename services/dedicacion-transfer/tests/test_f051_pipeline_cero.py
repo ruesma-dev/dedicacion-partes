@@ -342,19 +342,22 @@ def test_f051_r8_edita_la_linea_al_cero_sin_insertar_ni_borrar():
 
 def test_f051_r8_la_editada_no_consume_pos_la_insertada_si():
     cli = ClienteFalso(lineas_parte=[_cero(410600)])
-    pos0 = cli.max_pos(777)
+    # F-079 (lista cerrada): la última `pos` del doble es 64 (la de su
+    # `posiciones_de_partes`, la `max_pos` de antes).
+    [ultima] = [p.pos for p in cli.posiciones_de_partes([777])[777]]
     res = _pl(cli).ejecutar(obra=OBRA, lineas=[
         linea(registro_id=1), linea(registro_id=2, recurso_ide=400)])
-    assert [i["pos"] for i in cli.inserts()] == [pos0 + 64]
+    assert [i["pos"] for i in cli.inserts()] == [ultima + 64] == [128]
     assert [(e["registro_id"], e["editada"]) for e in res.escritas] == [
         (1, True), (2, False)]
 
 
 def test_f051_r8_si_todas_editan_no_se_crea_parte_ni_se_lee_pos():
     class Anota(ClienteFalso):
-        def max_pos(self, hmoide):
+        # F-079 (lista cerrada): la lectura de posiciones, no `max_pos`.
+        def posiciones_de_partes(self, hmoides):
             self.pos_leidas = getattr(self, "pos_leidas", 0) + 1
-            return super().max_pos(hmoide)
+            return super().posiciones_de_partes(hmoides)
 
     cli = Anota(lineas_parte=[_cero(410600)])
     _pl(cli).ejecutar(obra=OBRA, lineas=[linea()])

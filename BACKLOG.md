@@ -3,7 +3,7 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **78 features**, 29 abiertas y 49 terminadas. Por columna: 0 en Review, 1 en Blocked, 0 en In progress, 0 en Spec aprobada, 6 en To do, 22 en Backlog y 49 en Done.
+Resumen: **78 features**, 28 abiertas y 50 terminadas. Por columna: 0 en Review, 1 en Blocked, 0 en In progress, 0 en Spec aprobada, 5 en To do, 22 en Backlog y 50 en Done.
 
 ## Review
 
@@ -27,7 +27,6 @@ _Ninguna feature con la spec lista._
 
 | # | Feature | Prioridad | Rigor | Rama |
 |---|---|---|---|---|
-| F-079 | En Sigrid, las líneas del parte se ven agrupadas por persona y no por concepto | 6 | critico | `feature/F-079-orden-por-persona-en-sigrid` |
 | F-073 | Informe Excel de cada registro en Sigrid: lo escrito, lo omitido y por qué, guardado en Descargas y en la nube | 8 | critico | `feature/F-073-informe-registro-excel` |
 | F-077 | Km en euros: la casilla del km se teclea en € (lo que queda de F-077 tras F-080) | 9 | critico | `feature/F-077-importes-en-euros-por-persona` |
 | F-070 | La cabecera del cuadrante se queda fija arriba al hacer scroll | 10 | estandar | `feature/F-070-cabecera-fija` |
@@ -65,6 +64,7 @@ _Ninguna feature con la spec lista._
 
 | # | Feature | Cierre | OK humano | Prioridad | Rigor |
 |---|---|---|---|---|---|
+| F-079 | En Sigrid, las líneas del parte se ven agrupadas por persona y no por concepto | 2026-12-03 | 2026-12-03 | 6 | critico |
 | F-046 | Cerrar y reabrir el periodo solo para ciertos usuarios | 2026-11-28 | 2026-11-28 | 5 | critico |
 | F-078 | Registrar en Sigrid solo los trabajadores seleccionados o visibles (por paquetes) | 2026-11-27 | 2026-11-27 | 7 | critico |
 | F-080 | Caja de obra: una por trabajador y repartida con su %, como los km | 2026-11-26 | 2026-11-26 | 1 | critico |
@@ -122,12 +122,6 @@ _Ninguna feature con la spec lista._
 estado **bloqueada** · spec aprobada el 2026-11-27 · prioridad 4 · rigor `critico` · SDD sí · rama `feature/F-071-trabajador-mes-parcial`
 
 Petición del humano del 2026-11-05: «añade feature de como tratar a alguien que ha trabajado parcialmente el mes, ya sea por empezar con mes avanzado o causar baja en la empresa». Por decidir en la spec: cómo se detecta (fechas de alta y baja del recurso en Sigrid; hoy F-023 D1 solo usa la fecha de baja para excluirlo como inactivo, así que quien causa baja a mitad de mes puede no salir en el cuadrante del mes); si sigue saliendo en el cuadrante del mes de su alta o baja; si el 100 % se mantiene o se prorratea por días; qué importe mensual (`pre` de la hora M* y de sus vinculados) se registra en Sigrid; y cómo se le avisa al usuario. Probablemente toca api (sync y regla del 100 %), transfer (importe que se escribe) y front (aviso). AMPLIADA el mismo día con la solución que quiere el humano: «que se pueda poner baja del trabajador o alta en una fecha y que se calcule el % a escribir modificado por el % trabajado del mes». O sea, en el cuadrante se puede indicar una fecha de alta o de baja del trabajador en el mes, y lo que se escribe en Sigrid es el % de cada obra multiplicado por la fracción del mes trabajada. Por decidir en la spec: si la fecha se mete a mano, se propone desde Sigrid o ambas; si la fracción va por días naturales o laborables; si se ajusta el % (`can`) o el importe; y cómo cuadra con la regla del 100 % y con los vinculados. REDEFINIDA por el humano el 2026-11-10: «debe buscar el alta y baja del trabajador en sesame/cegid para calcular proporcionalmente cuanto ha estado en el mes si causa alta o baja de la empresa y llevar ese %. no el que se ponga en la app». Las fechas de alta y baja NO se meten a mano en el cuadrante: se leen de Sesame o de Cegid, y el % que se escribe en Sigrid es el del reparto multiplicado por la fracción del mes en alta. Por decidir en la spec: qué sistema manda si Sesame y Cegid no coinciden; cómo se accede (azure-apps/partes.md 5.3 bis para sesame-api; Cegid, por ver si hay acceso); días naturales o laborables; cómo se le enseña al usuario el ajuste antes de registrar; y cómo cuadra con la regla del 100 % y con los vinculados. Cruza la frontera del proyecto: leer `azure-apps/` antes de diseñar. Apunte de F-069 (design §10, 2026-11-21): no debe tocar la caja (`can` 1); en `VP`/`VIAJE` repartiría sobre el `can` ajustado. AMPLIADA el 2026-11-22 (petición de negocio, punto 5): «coger de Sesame la fecha de alta y baja, y llevar el % de contratación × % de la obra». Además de la fracción del mes en alta, entra el **% de contratación** (jornada parcial): lo que se escribe es el % de la obra × el % de contratación (y × la fracción del mes, si hay alta o baja). Por decidir en la spec: de dónde sale el % de contratación (Sesame o Cegid) y si aplica también a los vinculados.
-
-### F-079 · En Sigrid, las líneas del parte se ven agrupadas por persona y no por concepto
-
-estado **to do (comprometida)** · prioridad 6 · rigor `critico` · SDD sí · rama `feature/F-079-orden-por-persona-en-sigrid`
-
-Petición de negocio transmitida por el humano el 2026-11-22 (punto 10): «al registrar en Sigrid, el orden de visualización en Sigrid ver si es por entrada, para que se registre agrupado por persona, y no por item como ahora». Primero investigar (solo lectura): en qué orden enseña Sigrid las líneas de un parte (`hmores.pos`, `ide` u otro campo) y en qué orden las escribe hoy el transfer (titulares, vinculados, incidencias, en lotes). Después, si se puede, escribir de modo que cada trabajador quede junto con sus vinculados. Por decidir en la spec: qué pasa con las líneas ya escritas y con las de otros sistemas en el mismo parte (`partes`, Administración); nada de renumerar líneas ajenas sin decisión expresa. Solo transfer.
 
 ### F-073 · Informe Excel de cada registro en Sigrid: lo escrito, lo omitido y por qué, guardado en Descargas y en la nube
 
@@ -290,6 +284,12 @@ Decision D5 de F-008, que se estaba cayendo por la rendija: viajaba dentro de T3
 estado **to do (comprometida)** · prioridad 34 · rigor `estandar` · SDD no · rama `feature/F-075-excel-cabecera-logo`
 
 Petición de negocio transmitida por el humano el 2026-11-22 (punto 3): «la cabecera excel con logo». El Excel de exportación (F-040, F-045) lleva una cabecera con el logo de Ruesma. Por decidir: qué logo y de dónde sale (fichero versionado en el repositorio, sin datos sensibles), qué más va en la cabecera (título, mes, empresa, fecha de generación) y en qué pestañas. Solo api (export a Excel). El 2026-11-24 el humano la baja al final del backlog («f75 bájala a la última de todo»).
+
+### F-079 · En Sigrid, las líneas del parte se ven agrupadas por persona y no por concepto
+
+estado **terminada** · cerrada el 2026-12-03 · spec aprobada el 2026-12-02 · OK del humano el 2026-12-03 · prioridad 6 · rigor `critico` · SDD sí · rama `feature/F-079-orden-por-persona-en-sigrid`
+
+Petición de negocio transmitida por el humano el 2026-11-22 (punto 10): «al registrar en Sigrid, el orden de visualización en Sigrid ver si es por entrada, para que se registre agrupado por persona, y no por item como ahora». Primero investigar (solo lectura): en qué orden enseña Sigrid las líneas de un parte (`hmores.pos`, `ide` u otro campo) y en qué orden las escribe hoy el transfer (titulares, vinculados, incidencias, en lotes). Después, si se puede, escribir de modo que cada trabajador quede junto con sus vinculados. Por decidir en la spec: qué pasa con las líneas ya escritas y con las de otros sistemas en el mismo parte (`partes`, Administración); nada de renumerar líneas ajenas sin decisión expresa. Solo transfer. 2026-11-30: exploración en progress/explore_F-079.md (Sigrid enseña por `hmores.pos`, añade a +64 e intercala por punto medio; hoy el transfer inserta al final: titulares, incidencias y, en otra fase, vinculados; Administración ya reordenó a mano 312 de 898 líneas nuestras de octubre, personas por orden alfabético). SPEC en specs/F-079-orden-por-persona-en-sigrid/ (spec_ready): solo el transfer elige la `pos` de lo que inserta, en bloques por persona (titular, sus vinculados, sus incidencias), detrás de la línea de esa persona si ya está en el parte y cabe, si no al final; ninguna línea existente cambia de `pos`; una lectura agrupada de posiciones por fase en vez de `max_pos`. D1-D8 DECIDIDAS el 2026-12-02 por el humano, la (a) en todas («ok a todo»): lo ya escrito no se toca, lo ajeno nunca se mueve, idempotencia como hoy, rigor `critico`, orden alfabético entre personas, titular → vinculados → incidencias, bloque que no cabe entero al final, lo nuevo junto a su ancla. Verificación MANUAL en la 0404, 05/2032, modo pruebas. 2026-12-02: bloqueo del implementer por dos tests fuera de la lista cerrada de design §7, resuelto por el humano («ok»): test_f030_r2 se adapta (sin pos y bloque por persona aparte) y el cambio de nombre en test_f055_medicion se acepta. 2026-12-03: CERRADA. OK del humano a la PARADA 2 y aceptación escrita de los 7 supervivientes de la herramienta y E3, E5 y E6 como equivalentes («ok acepto mutantes»). azure-apps 5090748 (sin desplegar). Pendiente: MANUAL T8-T10 (humano) y desplegar el transfer.
 
 ### F-046 · Cerrar y reabrir el periodo solo para ciertos usuarios
 

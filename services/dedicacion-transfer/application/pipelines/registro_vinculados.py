@@ -49,6 +49,12 @@ from domain.models.registro_models import (
 
 from application.services.cuenta_analitica import subcuenta_de_linea
 from application.services.estado_parte import motivo_choque
+from application.services.posiciones import (
+    Bloque,
+    ancla_titular,
+    clave_persona,
+    colocar,
+)
 from application.services.partida_catalog import PartidaNodo
 from application.services.partida_definida import (
     MOTIVO_TITULAR_NO_VALIDA,
@@ -536,6 +542,8 @@ class EscrituraVinculados:
                  tex: str | None, obra_de: Callable,
                  crear_parte: Callable, traza: Callable,
                  comentarios: dict[tuple[int, int], str | None] | None = None,
+                 orden_persona: dict[int, tuple] | None = None,
+                 titular_ide: dict[int, int] | None = None,
                  ) -> None:
         self._cli = cliente
         self._est = int(est)
@@ -544,6 +552,11 @@ class EscrituraVinculados:
         # F-069 (R23, D14): el comentario de cada vinculado, por (titular,
         # recurso), para su `tex`; sin él, la marca o nada, como siempre.
         self._comentarios = comentarios or {}
+        # F-079 (R3, R7): por `registro_id`, la clave de orden de la persona
+        # del titular (`clave_persona`) y el `hmores.ide` de su línea ya en
+        # Sigrid (editada o ya registrada), para su ancla.
+        self._orden_persona = orden_persona or {}
+        self._titular_ide = titular_ide or {}
         self._obra_de = obra_de
         self._crear_parte = crear_parte
         self._traza = traza
@@ -637,28 +650,59 @@ class EscrituraVinculados:
                   partes: list[ParteDestino],
                   statements: list[dict]) -> list[AccionVinculado]:
         """Los `INSERT` en el parte de su titular (el del preflight), que se
-        crea si aún no existe; `pos` tras el máximo del parte."""
-        pos: dict[int, int] = {}
+        crea si aún no existe. F-079 (R2, R7): su `pos`, detrás del ancla
+        de su titular si cabe y, si no, al final (`_posiciones`)."""
+        destinos = []
         for av in nuevas:
             d: ObraEntrada = self._obra_de(av)
             p = next(x for x in partes if x.obra_cod == d.codigo
                      and (x.ano, x.mes) == (av.ano, av.mes))
             if not (p.existe and p.ide):
                 self._crear_parte(p, d)
+            destinos.append((av, d, p))
+        pos = self._posiciones([(int(p.ide), av) for av, _, p in destinos])
+        for av, d, p in destinos:
             hmoide = int(p.ide)
-            if hmoide not in pos:
-                pos[hmoide] = self._cli.max_pos(hmoide)
-            pos[hmoide] += self._paso
+            sk = synckey_vinculado(*clave_de(av))
             statements.append(self._cli.stmt_insert_linea(
                 hmoide=hmoide, obra=d, reside=int(av.recurso_ide),
-                pos=pos[hmoide], fecha_int=av.fecha_int,
+                pos=pos[(hmoide, sk)], fecha_int=av.fecha_int,
                 horide=int(av.hora_ide), can=float(av.can),
                 pre=float(av.pre), ano=av.ano, mes=av.mes,
-                synckey=synckey_vinculado(*clave_de(av)),
-                tex=self._tex_de(av),
+                synckey=sk, tex=self._tex_de(av),
                 paride=int(av.paride or 0), caaide=int(av.caa_ide or 0)))
             av.parte_cod = p.cod
         return nuevas
+
+    def _posiciones(self, destinos: list[tuple[int, AccionVinculado]]
+                    ) -> dict[tuple[int, str], int]:
+        """F-079 (R2, R3, R7, R14, R15; design §2): `{(hmoide, synckey):
+        pos}` de los vinculados que se insertan. Por parte, un bloque por
+        titular (sus vinculados por `recurso_ide`), con el ancla de su
+        titular; los que van al final, por la persona del titular y su
+        `registro_id`. UNA lectura de posiciones; sin inserciones, ninguna."""
+        if not destinos:
+            return {}
+        por_parte: dict[int, dict[int, list[int]]] = {}
+        for hmoide, av in destinos:
+            por_parte.setdefault(hmoide, {}).setdefault(
+                av.registro_id, []).append(int(av.recurso_ide))
+        leidas = self._cli.posiciones_de_partes(sorted(por_parte))
+        pos: dict[tuple[int, str], int] = {}
+        for hmoide, titulares in por_parte.items():
+            lineas = leidas.get(hmoide, [])
+            bloques = [
+                Bloque(orden=(*self._orden_persona.get(
+                           r, clave_persona(None, 0)), r),
+                       ancla=ancla_titular(
+                           lineas, registro_id=r,
+                           titular_ide=self._titular_ide.get(r)),
+                       claves=tuple(synckey_vinculado(r, rec)
+                                    for rec in sorted(recursos)))
+                for r, recursos in titulares.items()]
+            pos.update({(hmoide, sk): p for sk, p in colocar(
+                lineas, bloques, self._paso).items()})
+        return pos
 
     def _planear(self, a_escribir: list[AccionVinculado], conflictos: list,
                  pisar: set[str], mias: set[str]

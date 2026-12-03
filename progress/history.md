@@ -3333,3 +3333,13 @@ Rama `feature/F-046-permiso-cerrar-periodo` · `sdd: true` · rigor `critico` (s
 ## 2026-11-30 · Despliegue de F-078 y F-046
 
 Lanzado por el humano desde `dev`: antes, `az containerapp update` con `USUARIOS_CIERRE_PERIODO` (4 cuentas, fuera del repo); después api `r20261130-0948` (`ca-dedicacion-api--r20261130094758`) y front `r20261130-0949` (`ca-dedicacion-front--r20261130094946`), las dos `Healthy` y con el 100 % del tráfico, comprobado por el líder. El log de arranque de la api enseña los tres `ALTER TABLE periodo ADD COLUMN IF NOT EXISTS` y el arranque completo. `infra/imagenes.json` con los dos tags entró en `9990501`. `azure-apps` `76c5629`. Pendiente del humano: M2 de F-046 y T9 de F-078.
+
+## 2026-12-03 · F-079 · En Sigrid, las líneas del parte se ven agrupadas por persona
+
+Rama `feature/F-079-orden-por-persona-en-sigrid` · `sdd: true` · rigor `critico` · spec aprobada el 2026-12-02 («ok a todo») y OK del humano a la PARADA 2 el 2026-12-03 («ok acepto mutantes»).
+
+- **Qué cambió.** Solo el transfer elige la `pos` de lo que inserta: bloques por persona (titular, sus vinculados, sus incidencias y cierres), detrás de su ancla si cabe y, si no, enteros al final, personas por nombre. Una lectura de posiciones por fase (`posiciones_de_partes`) en lugar de `max_pos`. Ninguna `pos` existente cambia; ni `UPDATE` de `pos` ni `DELETE`; `synckey`, contrato, api y front, igual.
+- **Decisiones.** D1-D8 en la (a). Bloqueo del implementer el 2026-12-02 por dos tests fuera de la lista cerrada: `test_f030_r2` adaptado (sin `pos`, bloque por persona aparte) y el cambio de nombre en `test_f055_medicion.py` aceptado («ok»).
+- **Verificado.** `init.sh` en verde (transfer 2119, raíz 2344 + 47 skipped, cobertura 145/145). Review principal APROBADA (`da2ba39`, O1-O5 recogidas) y de evidencias APROBADA (`f828683`). Mutación: 42 de 49 muertos y 7 equivalentes; a mano 25 de 28 y 3 equivalentes; los 10, aceptados por escrito por el humano.
+- **Ecosistema.** `azure-apps/dedicacion.md` `5090748` (pendiente de push del humano; «sin desplegar» se quita al desplegar).
+- **Pendiente.** MANUAL T8-T10 (humano, modo pruebas, 0404, 05/2032; T10 confirma que la pantalla de Sigrid sigue la `pos`) y desplegar solo el transfer.

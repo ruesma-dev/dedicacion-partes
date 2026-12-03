@@ -273,6 +273,20 @@ class LineaSigrid:
     obride: Optional[int] = None
 
 
+@dataclass(frozen=True)
+class PosicionLinea:
+    """F-079 (design §4, §6): una línea del parte tal como la lee
+    `posiciones_de_partes`, para elegir la `pos` de lo que se inserta
+    (ARCHITECTURE.md#regla-orden). `hora_codigo` y `synckey`, sin espacios
+    y `None` si vienen vacías."""
+    hmoide: int
+    ide: int
+    pos: int
+    reside: int
+    hora_codigo: Optional[str]
+    synckey: Optional[str]
+
+
 # ----------------------------- salida ----------------------------- #
 
 @dataclass
