@@ -1371,6 +1371,19 @@
       "sdd": true,
       "rigor": "critico",
       "priority": 6
+    },
+    {
+      "id": "F-085",
+      "title": "Caja, km y demás cantidades en el editor sin cerrarlo y volver a abrirlo: las casillas de los vinculados aparecen en cuanto se guarda el %",
+      "description": "Petición del humano el 2026-12-03: «añade una feature para ver cómo meter más ágil caja y km etc, sin tener que darle a Esc antes». Aclarado por el humano el 2026-12-04: «el Esc es cuando confirma el porcentaje de la obra, hay que confirmar los % y luego vuelves a entrar en el recurso y ya puedes poner las cajas y demás». CAUSA (leída en `static/js/app.js` por el líder): las casillas de cantidad del editor (`state.importesEdicion`, F-069: vinculados por % y «Caja · obra» de los vinculados por obra) se construyen SOLO al abrir el editor (`cargarEdicion` → `importesDeFila`), con lo que la fila traía en ese momento. Al teclear un % (obra nueva o fila sin líneas), `guardarAhora` hace el PUT de asignaciones y la API devuelve la fila con sus vinculados e importes, pero `aplicarFila` solo refresca la tabla (`refrescarCeldasFila`) y NO añade al editor abierto las casillas que han aparecido; hay que cerrar (Esc) y volver a abrir para verlas. LO PEDIDO: que tras guardar el %, el editor abierto enseñe enseguida las casillas nuevas, sin cerrarlo, conservando lo que se esté tecleando (cantidades y comentarios aún no guardados, el foco y el cursor) y sin duplicar las que ya estaban; y las de una obra quitada, fuera. Por decidir en la spec: cuándo se repintan (tras cada guardado o solo si cambia el conjunto de casillas), qué pasa si la respuesta llega mientras se teclea en una casilla, y si de paso se mejora la navegación de teclado hasta ellas (hoy el foco abre en «Añadir obra», el último campo, y las cantidades están antes: solo se llega con Mayús+Tab o ratón; Enter en una cantidad confirma pero no avanza). Servicio: front solo (sin lógica de negocio: qué casillas hay lo sigue diciendo la API; cantidad, topes y guardado como en F-069 y F-081). Rigor `estandar` propuesto por el líder (no cambia lo que se escribe en Sigrid); con capa e2e del recorrido «teclear % → poner caja» sin cerrar el editor.",
+      "acceptance": [
+        "Spec SDD aprobada por el humano; `bash harness/init.sh` en verde; review APROBADA contra `CHECKPOINTS.md`.",
+        "Con el editor abierto, al teclear el % de una obra cuyos vinculados tienen cantidad, sus casillas aparecen en el editor sin cerrarlo y se puede poner la caja y guardarla."
+      ],
+      "status": "pending",
+      "sdd": true,
+      "rigor": "estandar",
+      "priority": 7
     }
   ]
 }
