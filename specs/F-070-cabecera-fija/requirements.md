@@ -3,141 +3,148 @@
 Rigor **`estandar`** (design, cabecera). Petición del humano del 2026-11-03
 («que la cabecera se mantenga arriba al hacer scroll»), confirmada por negocio
 el 2026-11-22 (punto 11: «dejar fija la cabecera del portal al hacer scroll»).
-Spec pedida el 2026-12-04. Toca **solo el front** (`styles.css`, `app.js`,
-tests y `docs/ARCHITECTURE.md`); api y transfer, nada (design §1).
+Spec pedida el 2026-12-04 y **rehecha el mismo día** con la respuesta del
+humano a D1: «f70 d1 todo el paquete superior. es poner un scroll dentro del
+paquete donde estan los nombres y que baje eso». Solo front (design §1).
 
-Los requisitos marcados `[Dn]` siguen la opción recomendada de la tabla de
-decisiones (design §12). Si el humano elige otra, el líder los reescribe con
-la variante que da el design §6 antes de `spec_aprobada`.
+D1 y D2 están decididas (design §12). Los requisitos marcados `[Dn]` con D3-D6
+siguen la opción recomendada, **pendiente de confirmar**; si el humano elige
+otra, el líder los reescribe con el design §7 antes de `spec_aprobada`.
 
-No hay capa e2e en este repositorio (`harness/servicios.json` no declara el
-bloque `e2e`): lo que solo se ve en un navegador real va con un test estático
-(CSS o `app.js`) **y** la verificación MANUAL M1 (design §8).
+Sin capa e2e (`harness/servicios.json` no la declara): lo que solo se ve en
+el navegador va con test estático **y** la MANUAL M1 (design §9).
 
 ## 0. Glosario
 
-- **Cabecera de la tabla**: el `thead#cabecera-tabla` que pinta
-  `renderCabeceraTabla`: la fila de títulos (burdeos, orden, mover y
-  redimensionar) y la fila de filtros (`.filter-row`, con «Limpiar»).
-- **Barra superior**: la `.topbar` (logo, empresa, usuario), ya fija hoy.
-- **Bloque del título**: `.page-header` (título, mes y botones Copiar,
+- **Bloque superior**: la `.topbar` (logo, empresa, usuario) y, dentro de
+  `main.page-shell > .container`, el `.page-header` (título, mes, Copiar,
   Exportar, Sincronizar, Registrar, Cerrar), el aviso de periodo cerrado y la
   `.toolbar` (buscador, «Solo pendientes», «Completar», fichas).
-- **La tabla cabe**: la suma de los anchos que pinta `sincronizarAnchoTabla`
-  no pasa del ancho de su panel (`.panel-tabla`). **Desborda**: lo contrario.
+- **Zona de trabajadores**: el `div.panel.panel-tabla` con la tabla
+  `#tabla`. Su **cabecera** es el `thead#cabecera-tabla` (títulos y fila de
+  filtros, `renderCabeceraTabla`).
+- **Alto mínimo de la zona**: 240 px. **Teclas de página**: AvPág, RePág,
+  Inicio y Fin.
 - **Paneles flotantes**: las sugerencias de obra del editor (F-042) y el
-  selector de partida (F-050); los dos cuelgan de `<body>` con `position:
-  fixed`.
+  selector de partida (F-050); cuelgan de `<body>` con `position: fixed`.
 
-## 1. Cuadrante: qué queda fijo
+## 1. Disposición
 
-R1. MIENTRAS la tabla cabe, CUANDO el usuario baja por la página, el sistema
-debe mantener la cabecera de la tabla (títulos y filtros) visible y pegada
-justo debajo de la barra superior, opaca, sin que se vean pasar filas entre
-las dos ni entre títulos y filtros. (capa: unit — regla CSS; M1)
+R1. MIENTRAS la ventana deja a la zona de trabajadores al menos su alto
+mínimo, la página no debe desplazarse: el bloque superior y la cabecera de la
+tabla quedan siempre a la vista. (capa: unit — reglas CSS; M1)
 
-R2. MIENTRAS la tabla cabe, el panel de la tabla no debe ser contenedor de
-desplazamiento (sin `overflow` `auto`, `scroll` ni `hidden`): recorta lo que
-sobresalga con `overflow: clip` y conserva sus esquinas redondeadas.
+R2. La zona de trabajadores debe ser el único contenedor que se desplaza:
+ocupa todo el alto libre (ventana menos el bloque superior y la línea de
+atajos) y se desplaza en vertical y en horizontal. (capa: unit — reglas CSS)
+
+R3. CUANDO cambia el alto de la ventana o el del bloque superior (aparece el
+aviso de periodo cerrado, los botones o las fichas pasan a otra línea,
+cargan las fuentes), el alto de la zona debe ajustarse solo, con la
+disposición flexible de CSS y sin medirlo desde `app.js`. (capa: unit; M1)
+
+R4. La cabecera de la tabla debe quedar fija en lo alto de la zona, opaca y
+sin franjas por las que se vean pasar filas; y CUANDO la zona se desplaza en
+horizontal, la cabecera se desplaza a la par, alineada con sus columnas.
+(capa: unit — reglas CSS; M1)
+
+R5. SI la ventana es tan baja que la zona no llega a su alto mínimo,
+ENTONCES la página debe volver a desplazarse entera (con la barra superior
+fija como hoy) en vez de esconder contenido. (capa: unit; M1)
+
+R6. La `.topbar` conserva su regla (`sticky`, `top: 0`, `z-index: 20`) y
+`index.html` no cambia. (capa: unit)
+
+## 2. Medida de la cabecera
+
+R7. CUANDO cambia el alto de la cabecera de la tabla (primera pintura,
+repintado, cambio de ancho que parte los filtros), el sistema debe publicarlo
+en píxeles en la variable `--alto-cabecera-tabla` de
+`document.documentElement`. (capa: unit)
+
+R8. SI aún no se ha medido o falta el nodo, ENTONCES la regla que la usa
+vale `0px` y `medirCabeceraTabla` no falla. (capa: unit)
+
+## 3. Navegación
+
+R9. CUANDO se abre el editor de un trabajador o se mueve el cursor con ↑/↓,
+la zona (no la página) debe desplazarse lo justo para enseñar la fila, y la
+fila queda entera por debajo de la cabecera fija, nunca debajo de ella.
+(capa: unit — `scroll-padding-top` de la zona; M1)
+
+R10. [D5] CUANDO, sin editor abierto, sin el foco en un campo y sin ninguna
+ventana abierta, el usuario pulsa AvPág o RePág, el sistema debe desplazar la
+zona hacia abajo o hacia arriba su alto visible menos el de la cabecera; con
+Inicio o Fin, llevarla al principio o al final. El cursor no se mueve.
 (capa: unit)
 
-R3. [D2] MIENTRAS la tabla desborda, el sistema debe marcar el panel con la
-clase `desborda`, y con ella el panel se desplaza en los dos ejes, mide como
-mucho el alto de la ventana menos la barra superior y un margen, y la
-cabecera queda fija en lo alto del propio panel. (capa: unit)
-
-R4. CUANDO cambia el ancho del panel o el de una columna (ventana, manija,
-doble clic, mover columna, repintado), el sistema debe recalcular `desborda`
-en `sincronizarAnchoTabla`: la pone si deja de caber y la quita si vuelve a
-caber. (capa: unit)
-
-R5. [D1] El bloque del título se desplaza con la página como hoy: ninguna
-regla lo fija. (capa: unit)
-
-R6. La barra superior sigue como hoy (`position: sticky; top: 0; z-index:
-20`). (capa: unit)
-
-## 2. Medidas
-
-R7. CUANDO cambia el alto de la barra superior o de la cabecera de la tabla
-(primera pintura, repintado de la cabecera, cambio de ventana o de fuente),
-el sistema debe publicar los dos altos en píxeles en las variables
-`--alto-topbar` y `--alto-cabecera-tabla` de `document.documentElement`.
+R11. SI el foco está en un campo, el editor está abierto o hay una ventana
+abierta, ENTONCES las teclas de página no se interceptan: hacen lo de hoy.
 (capa: unit)
 
-R8. SI aún no se ha medido (o falta alguno de los dos nodos), ENTONCES las
-reglas usan sus valores por defecto (`61px` la barra, `0px` la cabecera) y
-`medirCabeceraFija` no falla. (capa: unit)
+## 4. Nada tapado ni recortado
 
-## 3. Lo que no debe quedar tapado
-
-R9. CUANDO se abre el editor de un trabajador o se mueve el cursor con ↑/↓ y
-la página (o el panel, si desborda) se desplaza para enseñar la fila, esa
-fila debe quedar entera por debajo de la cabecera fija, nunca debajo de ella.
-(capa: unit — `scroll-padding-top`; M1)
-
-R10. Los paneles flotantes deben pintarse por encima de la cabecera fija: el
-`z-index` de la cabecera es menor que el de la barra superior (20), y este
-menor que el de las sugerencias (30) y el del selector de partida (70).
+R12. Los paneles flotantes no deben quedar recortados por el `overflow` de la
+zona (siguen colgando de `<body>` con `position: fixed`), deben pintarse por
+encima de la cabecera fija (`z-index` de la cabecera menor que 20, 30 y 70) y
+seguir a su campo cuando la zona se desplaza (`scroll` en captura).
 (capa: unit)
 
-R11. Entre dos subfilas de un mismo trabajador (obras, incidencias y
-vinculados de F-044) se debe seguir viendo una sola raya discontinua, y entre
-dos trabajadores una sola continua; con la cabecera fija no aparecen rayas
-dobles ni huecos. (capa: unit — reglas CSS; M1)
+R13. Entre dos subfilas de un mismo trabajador (obras, incidencias y
+vinculados de F-044) se debe ver una sola raya, y entre dos trabajadores una
+sola; con la cabecera fija no aparecen rayas dobles. (capa: unit; M1)
 
-R12. La tabla debe seguir funcionando igual: ordenar, filtrar, «Limpiar»,
-mover y redimensionar columnas, cursor, selección múltiple, sombreado del
-bloque, la casilla «Recursos vinculados» (F-067), el editor y sus atajos. Los
-tests existentes siguen en verde sin cambiar aserciones, salvo la enmienda
-de R17. (capa: unit)
+R14. La tabla debe seguir funcionando igual: ordenar, filtrar, «Limpiar»,
+mover y redimensionar columnas (el ajuste de anchos de F-050 M2 sobre el
+ancho de la zona), cursor, selección múltiple, sombreado del bloque, la
+casilla «Recursos vinculados» (F-067), el editor y sus atajos. Los tests
+existentes siguen en verde sin cambiar aserciones, salvo la enmienda de R19.
+(capa: unit)
 
-## 4. Ventanas
+R15. [D6] MIENTRAS la ventana mide 800 px de alto o menos, el sistema debe
+ocultar la línea de atajos (`.pie-ayuda`) y apretar los márgenes del bloque
+superior (design §5.1) para dar más alto a la zona. (capa: unit — `@media`)
 
-R13. [D3] CUANDO se abre la ventana «Registrar en Sigrid», el sistema debe
-pintarla en tres zonas, como la de «Sincronizar Sigrid» de F-054 (R48): arriba
-y quietos, el título y el detalle del paquete (F-078); en medio, una zona
-`.zona-registro` con todas las obras, avisos, incidencias, rachas, «No
-coincide» y sobrantes, lo único que se desplaza; abajo y quieto, el pie con
-«Cancelar» y «Registrar». (capa: unit)
+## 5. Ventanas
 
-R14. [D3] MIENTRAS se desplaza la zona del registro, el `thead` de cada tabla
-de la zona debe quedar fijo en lo alto de la zona al llegar a él, opaco y con
-sus bordes (`border-collapse: separate`). (capa: unit — reglas CSS; M1)
+R16. [D3] CUANDO se abre la ventana «Registrar en Sigrid», el sistema debe
+pintarla en tres zonas, como «Sincronizar Sigrid» (F-054 R48): arriba y
+quietos, el título y el detalle del paquete (F-078); en medio, una zona
+`.zona-registro` con obras, avisos, incidencias, rachas, «No coincide» y
+sobrantes, lo único que se desplaza; abajo y quieto, el pie con «Cancelar» y
+«Registrar». El `thead` de cada tabla de la zona queda fijo en lo alto de la
+zona al llegar a él, opaco y con sus bordes. (capa: unit; M1)
 
-R15. [D4] CUANDO la ventana de registro se repinta tras cambiar una partida
-(`repreflightPartida`), el sistema debe conservar el desplazamiento de la zona
-(`scrollTop`) que tenía antes del repintado. (capa: unit)
+R17. [D4] CUANDO la ventana de registro se repinta tras cambiar una partida
+(`repreflightPartida`), el sistema debe conservar el `scrollTop` de su zona.
+(capa: unit)
 
-R16. La ventana «Sincronizar Sigrid» no cambia: sus reglas de F-054 R48
-siguen exactamente igual y sus tests, sin tocar. Las demás ventanas
-(«Completar al 100 %» y su resultado) tampoco cambian. (capa: unit)
+R18. «Sincronizar Sigrid» no cambia: sus reglas de F-054 R48 siguen igual y
+sus tests, sin tocar. Las ventanas «Completar al 100 %» tampoco cambian.
+(capa: unit)
 
-R17. La lista cerrada de reglas `position: sticky` de `styles.css` pasa a ser
+R19. La lista cerrada de reglas `position: sticky` de `styles.css` pasa a ser
 exactamente: `.topbar`, `.zona-traer thead`, `.panel-tabla thead` y
 `.zona-registro thead`. Es la **única aserción enmendada** de un test
-existente (`test_f054_r48_solo_dos_reglas_sticky`, F-054). (capa: unit)
+existente (`test_f054_r48_solo_dos_reglas_sticky`). (capa: unit)
 
-## 5. Documentación y tests
+## 6. Documentación y tests
 
-R18. `docs/ARCHITECTURE.md`, sección `dedicacion-front`, debe decir qué queda
-fijo al bajar (cabecera de la tabla; panel con scroll propio si desborda;
-zonas de la ventana de registro) y por qué el panel usa `overflow: clip`.
-(capa: unit)
+R20. `docs/ARCHITECTURE.md`, sección `dedicacion-front`, debe decir que la
+página no se desplaza, que solo lo hace la zona de trabajadores (con su
+cabecera fija y el scroll horizontal dentro), qué hacen las teclas de página
+y cómo es la ventana de registro. (capa: unit)
 
-R19. Los tests nuevos van en
-`services/dedicacion-front/tests/test_f070_cabecera_fija.py` con nombres
+R21. Los tests nuevos van en
+`services/dedicacion-front/tests/test_f070_cabecera_fija.py`, con nombres
 `test_f070_rN_*`, sin red ni BBDD (CSS estático y el arnés `node` de los
 tests del front; sin `node` se saltan con motivo y el reviewer los exige
 `passed`), y en rojo con el código de antes (fase RED en
-`progress/impl_F-070.md`) salvo R5, R6, R12 y R16, que fijan lo de hoy.
+`progress/impl_F-070.md`) salvo R6, R14 y R18, que fijan lo de hoy.
 (capa: unit)
 
-## 6. Fuera de alcance
+## 7. Fuera de alcance
 
-- Fijar el bloque del título (salvo que D1 sea (b); design §6).
-- El panel de sugerencias cuando su campo de obra queda tapado por la
-  cabecera al desplazar con el editor abierto: se queda junto al campo, como
-  hoy con la barra superior.
-- Las ventanas «Completar al 100 %» (tablas cortas).
-- Api, transfer, `index.html` (salvo D1 = (b)) y cualquier dato.
+Que la rueda sobre el bloque superior mueva la zona; el panel de sugerencias
+cuando su campo sale de la parte visible de la zona (sigue a su campo, como
+hoy); rediseñar el bloque superior más allá de R15; api, transfer y datos.

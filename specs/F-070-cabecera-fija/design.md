@@ -6,11 +6,15 @@ dinero, no escribe en producción ni en nada compartido (es CSS y pintura del
 front), no toca seguridad ni datos personales y no cambia ningún contrato
 público (endpoint, esquema, formato).
 
+**Rehecho el 2026-12-04** con D1 y D2 decididas (§12): todo el bloque
+superior queda fijo; la página deja de desplazarse y solo se desplaza la zona
+de trabajadores.
+
 ## 1. Servicio y límite
 
 | Servicio | Qué cambia | Por qué ahí |
 |---|---|---|
-| front | `styles.css`, `app.js` (medidas, clase `desborda`, zonas del modal), tests, doc | es solo presentación |
+| front | `styles.css`, `app.js` (medida, teclas de página, zonas del modal), tests, doc | es solo presentación |
 | api | **nada** | — |
 | transfer | **nada** | — |
 
@@ -19,207 +23,222 @@ No hay lógica de negocio: nada decide qué se registra (`docs/CONVENTIONS.md`,
 
 ## 2. Lo que hay hoy (leído el 2026-12-04)
 
-- `.topbar`: `position: sticky; top: 0; z-index: 20` (`styles.css`). Mide
-  61 px (60 de `.topbar-inner` + 1 de borde), pero puede crecer.
-- La tabla vive en `<div class="panel panel-tabla">` (`index.html`).
-  `.panel { overflow: hidden }` y `.panel-tabla { overflow-x: auto }`.
-  **Esto es lo que rompe `position: sticky`**: `overflow-x: auto` fuerza
-  `overflow-y: auto` y el panel pasa a ser contenedor de desplazamiento sin
-  tope de alto; un `thead` sticky se pegaría a él, que nunca se desplaza en
-  vertical, así que nunca se quedaría fijo al bajar la página.
-- `sincronizarAnchoTabla` (F-050 M2 y T15f) encoge columnas hasta su mínimo
-  (suma ≈ 980 px); si ni así cabe, scroll horizontal del panel. La llaman
-  `renderCabeceraTabla`, la manija, y un `ResizeObserver` sobre el panel.
-- `.table` usa `border-collapse: collapse`: un borde colapsado es de la
-  rejilla y **no viaja** con un `thead` fijo (lección de F-054, retoque del
-  2026-11-06: entre títulos y filtros se veían pasar las filas).
-- Con `collapse`, entre dos subfilas se cruzan el `border-bottom` sólido de
-  una y el `border-top` discontinuo de `tr.fila.subfila td`: gana el sólido
-  (regla de conflicto de CSS), así que hoy se ve una sola raya sólida.
-- El editor y el cursor usan `scrollIntoView({ block: "nearest" })`
-  (`abrirEditor`, `moverSeleccion`): hoy ya pueden quedar bajo la barra.
-- Paneles flotantes: `.sugerencias` (z 30) y `.panel-partida` (z 70), fijos y
-  colgados de `<body>`; se recolocan con el `scroll` en captura.
-- Ventana «Sincronizar Sigrid»: ya tiene cabecera fija (F-054 R48, tres zonas
-  con `.zona-traer`). Ventana «Registrar en Sigrid»
-  (`pintarModalPreflight`): se desplaza entera (`.modal`, 86vh), una tabla
-  `.tabla-reg` por obra, sin nada fijo; repintarla tras cambiar una partida
-  la devuelve arriba.
+- `body` con `min-height: 100vh`; la página entera se desplaza. `.topbar`:
+  `position: sticky; top: 0; z-index: 20`, 61 px.
+- `main.page-shell` (relleno `clamp(22px, 3vw, 34px) 0 48px`) > `.container`
+  > `.page-header`, `#aviso-cerrado`, `.toolbar`, `.panel.panel-tabla`
+  (`#tabla`) y `.pie-ayuda` (atajos; ya oculta por debajo de 980 px de ancho).
+- `.panel { overflow: hidden }` y `.panel-tabla { overflow-x: auto }`: el
+  panel ya es contenedor de desplazamiento, pero sin tope de alto, así que un
+  `thead` sticky nunca se quedaría fijo. Con un alto acotado, sí.
+- `sincronizarAnchoTabla` (F-050 M2, T15f) ajusta los anchos al
+  `clientWidth` del panel; un `ResizeObserver` sobre el panel la relanza.
+- `.table` con `border-collapse: collapse`: los bordes colapsados no viajan
+  con un `thead` fijo (lección de F-054, retoque del 2026-11-06). Entre dos
+  subfilas se cruzan el `border-bottom` sólido de una y el `border-top`
+  discontinuo de `tr.fila.subfila td`; gana el sólido.
+- `abrirEditor` y `moverSeleccion` usan `scrollIntoView({ block: "nearest" })`.
+- `teclas` (en `document`): ↑/↓, Enter, `/`, R, C, Esc, Ctrl+Z, F7, F8. Ni
+  AvPág, RePág, Inicio ni Fin. Sale pronto si el foco está en un campo o el
+  editor está abierto; no mira si hay ventana abierta.
+- Paneles flotantes: `.sugerencias` (z 30) y `.panel-partida` (z 70) cuelgan
+  de `<body>` con `position: fixed` y se recolocan con `scroll` en captura,
+  que también recibe el `scroll` del panel (test F-042 R2). El único
+  `position: absolute` de la tabla es la manija `.col-resize` del `th`.
+- «Sincronizar Sigrid» ya tiene cabecera fija (F-054 R48, `.zona-traer`).
+  «Registrar en Sigrid» (`pintarModalPreflight`) se desplaza entera y su
+  repintado vuelve arriba.
 - `test_f054_r48_solo_dos_reglas_sticky` fija la lista cerrada de reglas
-  sticky (`.topbar` y `.zona-traer thead`): esta feature la enmienda (R17).
+  sticky: se enmienda (R19).
 
 ## 3. Ficheros a crear
 
-- `services/dedicacion-front/tests/test_f070_cabecera_fija.py`: R1-R19. Ojo:
-  la raíz ya tiene `tests/test_f070_*.py` (otra F-070, la del arnés); el
-  nombre distinto evita choque de módulos.
+- `services/dedicacion-front/tests/test_f070_cabecera_fija.py` (R1-R21). La
+  raíz ya tiene `tests/test_f070_*.py` (otra F-070, la del arnés): el nombre
+  distinto evita choque de módulos.
 
 ## 4. Ficheros a modificar
 
-- `services/dedicacion-front/static/css/styles.css`: reglas de §5.1.
-- `services/dedicacion-front/static/js/app.js`: §5.2. Y el comentario de
+- `services/dedicacion-front/static/css/styles.css`: §5.1.
+- `services/dedicacion-front/static/js/app.js`: §5.2, y el comentario de
   `montarAutocompletado` que cita `.panel-tabla { overflow-x: auto }`.
 - `services/dedicacion-front/tests/test_f054_traer_front.py`: **solo**
-  `test_f054_r48_solo_dos_reglas_sticky`, a la lista de R17 (enmienda
-  declarada; el resto de F-054 R48, intacto).
-- Dobles de tests existentes que ejecutan `sincronizarAnchoTabla` o
-  `enlazarEventos` (p. ej. `_sincronizar` de `test_f050_m2_arreglos.py`,
-  `test_f050_t15f_total.py`): añadir `classList` al `parentElement` de
-  mentira o el nodo que falte. **Sin cambiar ninguna aserción**; si alguna
-  aserción más se rompe, **PARA** y `blocked`.
-- `docs/ARCHITECTURE.md`, sección `dedicacion-front`: un párrafo (R18).
+  `test_f054_r48_solo_dos_reglas_sticky`, a la lista de R19.
+- Dobles de tests existentes que ejecuten `enlazarEventos` o `teclas` y no
+  tengan los nodos nuevos: añadirlos. **Sin cambiar aserciones**; si alguna
+  más se rompe, **PARA** y `blocked`.
+- `docs/ARCHITECTURE.md`, sección `dedicacion-front`: un párrafo (R20).
 
-## 5. Diseño (con D1 (a), D2 (a), D3 (a), D4 (a))
+## 5. Diseño (D1 y D2 decididas; D3-D6 en (a), pendientes)
 
 ### 5.1 `styles.css`
 
+La página pasa a ser una columna flexible del alto de la ventana: el bloque
+superior toma su alto natural y la zona, el resto. El navegador recalcula
+solo al cambiar la ventana o el bloque (R3): no hay alto medido en JS.
+
 | Regla | Declaraciones | R |
 |---|---|---|
-| `.panel-tabla` (modificada) | `overflow: clip` (sustituye a `overflow-x: auto`) | R2 |
-| `.panel-tabla thead` (nueva) | `position: sticky; top: var(--alto-topbar, 61px); z-index: 10; background: var(--paper)` | R1, R10 |
-| `.panel-tabla.desborda` (nueva) | `overflow: auto; max-height: calc(100vh - var(--alto-topbar, 61px) - 16px); scroll-padding-top: var(--alto-cabecera-tabla, 0px)` | R3, R9 |
-| `.panel-tabla.desborda thead` (nueva) | `top: 0` | R3 |
-| `html` (nueva) | `scroll-padding-top: calc(var(--alto-topbar, 61px) + var(--alto-cabecera-tabla, 0px))` | R9 |
-| `#tabla` (nueva) | `border-collapse: separate; border-spacing: 0` | R1, R11 |
-| `#cuerpo tr:has(+ tr.subfila) > td:not([rowspan])` (nueva) | `border-bottom: none` | R11 |
-| `.modal:has(> .zona-registro)` | `display: flex; flex-direction: column; overflow: hidden` | R13 |
-| `.modal:has(> .zona-registro) > *` | `flex: none` | R13 |
-| `.modal:has(> .zona-registro) > .zona-registro` | `flex: 0 1 auto; min-height: 0; overflow: auto` | R13 |
-| `.zona-registro thead` | `position: sticky; top: 0; z-index: 2; background: var(--paper)` | R14 |
-| `.zona-registro .tabla-reg` (tras `.modal .tabla-reg`) | `border-collapse: separate; border-spacing: 0` | R14 |
+| `body` (modificada) | añade `display: flex; flex-direction: column; height: 100vh` | R1, R3 |
+| `.page-shell` (modificada) | relleno inferior 48 → `16px`; añade `flex: 1 1 auto; display: flex; flex-direction: column` | R2 |
+| `.page-shell > .container` (nueva) | `flex: 1 1 auto; display: flex; flex-direction: column` | R2 |
+| `.page-shell > .container > *` (nueva) | `flex: none` | R1 |
+| `.page-shell > .container > .panel-tabla` (nueva) | `flex: 1 1 0; min-height: 240px` | R2, R5 |
+| `.panel-tabla` (modificada) | `overflow: auto` (sustituye a `overflow-x: auto`); `scroll-padding-top: var(--alto-cabecera-tabla, 0px)` | R2, R4, R9 |
+| `.panel-tabla thead` (nueva) | `position: sticky; top: 0; z-index: 10; background: var(--paper)` | R4, R12 |
+| `#tabla` (nueva) | `border-collapse: separate; border-spacing: 0` | R4, R13 |
+| `#cuerpo tr:has(+ tr.subfila) > td:not([rowspan])` (nueva) | `border-bottom: none` | R13 |
+| `@media (max-height: 800px)` (nueva) | `.pie-ayuda { display: none }`; `.page-shell { padding-top: 12px }`; `.page-header { margin-bottom: 10px }`; `.toolbar { margin-bottom: 10px }` | R15 |
+| `.modal:has(> .zona-registro)` | `display: flex; flex-direction: column; overflow: hidden` | R16 |
+| `.modal:has(> .zona-registro) > *` | `flex: none` | R16 |
+| `.modal:has(> .zona-registro) > .zona-registro` | `flex: 0 1 auto; min-height: 0; overflow: auto` | R16 |
+| `.zona-registro thead` | `position: sticky; top: 0; z-index: 2; background: var(--paper)` | R16 |
+| `.zona-registro .tabla-reg` (tras `.modal .tabla-reg`) | `border-collapse: separate; border-spacing: 0` | R16 |
 
-- `overflow: clip` recorta (y respeta el `border-radius`) **sin** crear
-  contenedor de desplazamiento: el `thead` se pega a la ventana (R2).
-- R11: con `separate` la raya entre subfilas sería doble (bottom de una + top
-  de la otra). Se quita el `border-bottom` de las celdas por línea de la fila
-  que va antes de una subfila; queda el `border-top` discontinuo de
-  `tr.fila.subfila td` (que `test_f050_r22_css_de_las_subfilas` exige).
-  Efecto visible: esa raya pasa de sólida (hoy, por el colapso) a
-  discontinua, que es lo que declaró F-050 R22. Lo mira M1; si el humano la
-  prefiere sólida, se cambia el estilo de `tr.fila.subfila td` sin más.
-- Las reglas de la zona del registro copian las de F-054 R48 con otro
-  nombre: los tests de F-054 exigen sus selectores exactos y que ninguna
-  otra regla nombre `.zona-traer`, así que no se fusionan.
-- Ninguna regla de `th`/`td` de `.tabla-reg`, `.filterable` o `.filter-row`
-  añade borde arriba ni a la izquierda (lo vigila
-  `test_f054_r48_los_bordes_viajan_con_la_cabecera_sin_dobles`).
+- **Fallback (R5)**: `.page-shell` y `.container` no llevan `min-height: 0`
+  a propósito: su mínimo es el contenido (bloque + 240 px de zona). Con una
+  ventana más baja, `body` se desborda y la página se desplaza entera, con la
+  `.topbar` sticky de siempre.
+- **Horizontal (R4)**: la tabla y su `thead` están dentro del mismo
+  contenedor; al desplazarlo en horizontal la cabecera va con sus columnas.
+  `sticky` solo fija el eje vertical.
+- **Cabecera dentro y no fuera de la zona**: fuera exigiría una segunda
+  tabla con anchos y desplazamiento copiados por JS y dos juegos de filtros.
+  Dentro, una regla CSS; es el patrón de F-054.
+- **R13**: con `separate`, la raya entre subfilas saldría doble. Se quita el
+  `border-bottom` de las celdas por línea de la fila que precede a una
+  subfila; queda el `border-top` discontinuo de `tr.fila.subfila td` (lo
+  exige `test_f050_r22_css_de_las_subfilas`). Efecto: esa raya pasa de
+  sólida (hoy, por el colapso) a discontinua, como declaró F-050 R22. Lo
+  mira M1; si se prefiere sólida, se cambia el estilo de esa regla.
+- Las reglas de `.zona-registro` copian las de F-054 R48 con otro nombre: los
+  tests de F-054 exigen sus selectores exactos.
+- Ninguna regla nueva de `th`/`td` de `.tabla-reg`, `.filterable` o
+  `.filter-row` pone borde arriba ni a la izquierda
+  (`test_f054_r48_los_bordes_viajan_con_la_cabecera_sin_dobles`).
 
 ### 5.2 `app.js`
 
-- `medirCabeceraFija()` (nueva, junto a `sincronizarAnchoTabla`): lee
-  `offsetHeight` de `.topbar` y de `#cabecera-tabla` y los escribe con
-  `document.documentElement.style.setProperty` en `--alto-topbar` y
-  `--alto-cabecera-tabla` (`"NNpx"`). Un nodo que no existe se salta (R8).
-- `enlazarEventos`: un `ResizeObserver(() => medirCabeceraFija())` que
-  observa `.topbar` y `#cabecera-tabla`; salta al observar (primera medida) y
-  cada vez que cambian (R7). Junto al de `sincronizarAnchoTabla`.
-- `sincronizarAnchoTabla`: al final, `tabla.parentElement.classList.toggle(
-  "desborda", suma > disponible)`, con `suma` la de los anchos pintados
-  (R3, R4). Lo llaman ya todos los caminos de R4.
-- `pintarModalPreflight`: título y detalle del paquete, luego
-  `<div class="zona-registro" id="registro-zona">` con todo lo de las obras,
-  «No coincide» y sobrantes, y el pie fuera de la zona (R13). El orden
-  interior no cambia.
+- `medirCabeceraTabla()` (nueva, junto a `sincronizarAnchoTabla`): escribe el
+  `offsetHeight` de `#cabecera-tabla` en `--alto-cabecera-tabla` con
+  `document.documentElement.style.setProperty`; sin nodo, no hace nada (R8).
+- `enlazarEventos`: `new ResizeObserver(() => medirCabeceraTabla())` sobre
+  `#cabecera-tabla`, junto al de `sincronizarAnchoTabla` (R7). Salta al
+  observar y en cada cambio de alto (repintado, filtros que se parten).
+- `paginarZona(tecla)` (nueva): sobre `.panel-tabla`; AvPág/RePág suman o
+  restan `clientHeight − alto de la cabecera` a `scrollTop` (mínimo 0);
+  Inicio pone 0; Fin, `scrollHeight` (R10).
+- `teclas`: tras `if (enInput) return;` (el editor ya salió antes), si la
+  tecla es una de página y `#modal-registro` está `oculto`: `preventDefault`
+  y `paginarZona`. Con ventana abierta, nada: la ventana se desplaza con sus
+  teclas como hoy (R11).
+- `abrirEditor` y `moverSeleccion` no cambian: `scrollIntoView` mueve la zona
+  (la página no tiene a dónde) y respeta su `scroll-padding-top` (R9).
+- `sincronizarAnchoTabla` no cambia: mide el `clientWidth` de la zona, ya sin
+  la barra vertical de 8 px; su `ResizeObserver` lo vuelve a lanzar.
+- `pintarModalPreflight`: título y detalle del paquete; luego `<div
+  class="zona-registro" id="registro-zona">` con todo lo de las obras, «No
+  coincide» y sobrantes; el pie, fuera (R16). El orden interior no cambia.
 - `repreflightPartida`: guarda `$("#registro-zona").scrollTop` antes de
-  `pintarModalPreflight` y lo repone en la zona nueva después (R15).
+  `pintarModalPreflight` y lo repone en la zona nueva (R17).
 
-## 6. Si el humano elige otra opción
+## 6. Alto disponible: el riesgo del portátil
 
-- **D1 (b)**: `index.html` envuelve `.page-header`, `#aviso-cerrado` y
-  `.toolbar` en `<div class="cabecera-fija">`: sticky en `top:
-  var(--alto-topbar)`, `z-index: 15`, fondo igual que `body` (mismo
-  `background` con `attachment: fixed`, para que no corte la cuadrícula).
-  `medirCabeceraFija` publica `--alto-cabecera-fija`; el `top` del `thead`,
-  el `max-height` de `desborda` y el `scroll-padding-top` de `html` lo suman.
-  R5 pasa a «el bloque del título queda fijo bajo la barra»; la lista de R17
-  gana `.cabecera-fija`. Coste: ~210 px menos de tabla.
-- **D1 (c)**: no cabe en esta spec (rediseño del bloque): feature aparte.
-- **D2 (b)**: sin `max-height` ni `scroll-padding` en `.desborda`, que vuelve
-  a `overflow-x: auto`; en pantalla estrecha la cabecera no se fija (como
-  hoy). R3 se reescribe.
-- **D2 (c)**: `.panel-tabla` siempre `overflow: auto` con el `max-height`;
-  sin clase `desborda`; `thead` en `top: 0`. R2-R4 se reescriben.
-- **D3 (b)**: fuera R13-R15 y `.zona-registro` de R17.
-- **D4 (b)**: fuera R15.
+Estimación (a medir en M1) con 1366×768, Edge maximizado: barra de tareas
+48 px y marco del navegador ~80 ⇒ **~640 px** de ventana.
 
-## 7. Ficheros que NO se tocan
+| Concepto | Sin D6 | Con D6 (a) |
+|---|---|---|
+| Barra superior | 61 | 61 |
+| Relleno arriba + título y botones + margen | 34 + 86 + 20 | 12 + 86 + 10 |
+| Buscador y fichas + margen | 38 + 18 | 38 + 10 |
+| Cabecera de la tabla (títulos y filtros) | 84 | 84 |
+| Abajo: margen del panel + atajos + relleno | 14 + 44 + 16 | 14 + 0 + 16 |
+| **Fijo total** | **415 (65 %)** | **331 (52 %)** |
+| **Alto para filas** | **~225 px ≈ 5 trabajadores** | **~309 px ≈ 7 trabajadores** |
+
+Peor caso: aviso de periodo cerrado (~70 px) y fichas en dos líneas (~48) ⇒
+con D6 (a) quedan ~190 px (≈ 4 trabajadores), y un editor abierto con
+vinculados (120-250 px) puede ocupar la zona entera. Con 1920×1080 (~950 px)
+quedan ~535 px (≈ 12). Por debajo de 240 px de zona, la página vuelve a
+desplazarse entera (R5).
+
+## 7. Si el humano elige otra opción
+
+- **D3 (b)**: fuera R16, R17 y `.zona-registro` de R19. **D3 (c)**: descartada
+  en F-054 (`c9611c3`): «se subía al borde».
+- **D4 (b)**: fuera R17.
+- **D5 (b)**: `paginarZona` mueve además el cursor al primer trabajador
+  visible tras desplazar (y Inicio/Fin al primero/último). **D5 (c)**: fuera
+  R10, R11 y `paginarZona`; las teclas dependen de dónde haya hecho clic el
+  usuario (el navegador las manda al último contenedor pulsado).
+- **D6 (b)**: fuera R15 y su `@media`. **D6 (c)**: además oculta
+  `.page-eyebrow` («Portal Ruesma · Recursos por obra», ~35 px).
+
+## 8. Ficheros que NO se tocan
 
 - `services/dedicacion-api/**`, `services/dedicacion-transfer/**`.
-- `templates/index.html` (salvo D1 (b)).
-- Las reglas de F-054 R48 (`.zona-traer` y `.modal:has(> .zona-traer)`) y
-  `pintarTraerSigrid`.
-- `posicionSugerencias`, `colocarSugerencias`, `abrirSelectorPartida`: siguen
-  igual (fijos, por encima de la cabecera, recolocados con el `scroll`).
-- `renderCabeceraTabla`, `construirFila` y el resto de la pintura de filas.
+- `templates/index.html`.
+- Las reglas de F-054 R48 y `pintarTraerSigrid`.
+- `posicionSugerencias`, `colocarSugerencias`, `abrirSelectorPartida`,
+  `abrirEditor`, `moverSeleccion`, `sincronizarAnchoTabla`,
+  `renderCabeceraTabla` y `construirFila`.
 - `harness/`, `progress/current.md`, `harness/features.json`.
 
-## 8. Verificación MANUAL (humano) — M1
+## 9. Verificación MANUAL (humano) — M1
 
 Front y api en local (Chrome o Edge actuales), un mes con ≥ 30 trabajadores,
 alguno con varias obras, una incidencia y vinculados. Sin registrar nada.
 
-1. Ventana ancha (≥ 1280 px): bajar hasta el final. La cabecera (títulos y
-   filtros) queda pegada bajo la barra, sin franja por la que pasen filas.
-   Desde abajo: ordenar, filtrar, «Limpiar», mover y redimensionar una
-   columna, desmarcar «Recursos vinculados».
-2. Abrir el editor de un trabajador a media página y el del último; con ↑/↓
-   subir hasta que el cursor salga por arriba: la fila queda bajo la
-   cabecera. Las sugerencias de obra y el selector de partida salen por
-   encima de la cabecera.
-3. Rayas: entre subfilas (obras, incidencia, vinculados) una sola
-   discontinua; entre trabajadores, una sólida.
-4. Ventana estrecha (~900 px) o zoom 150 %: el panel se desplaza por dentro y
-   la cabecera queda en lo alto del panel; al volver a ancha, sin scroll
-   interno.
-5. «Registrar en Sigrid» con varias obras: título y pie quietos, la cabecera
-   de cada obra fija al llegar a ella; cambiar la partida de una línea de
-   abajo: el repintado no vuelve arriba. **Cancelar, nunca «Registrar»**
-   (el preflight es solo lectura; transfer local en modo pruebas).
-6. «Sincronizar Sigrid»: la ventana de porcentajes, igual que antes; cerrarla
-   **sin «Traer»**.
+1. 1920×1080 y portátil (o ventana de ~640 px de alto): la página no se
+   mueve; solo la zona. Anotar cuántos trabajadores se ven (§6).
+2. Rueda sobre la tabla: baja la zona; sobre el bloque superior, nada. La
+   cabecera, fija y sin franjas. Ordenar, filtrar, «Limpiar», mover y
+   redimensionar columnas, desmarcar «Recursos vinculados», abajo del todo.
+3. ↑/↓ hasta salir por arriba y por abajo; abrir el editor del último: la
+   fila queda bajo la cabecera. Sugerencias de obra y selector de partida
+   enteros, por encima de la cabecera y siguiendo a su campo al desplazar.
+4. AvPág, RePág, Inicio y Fin sin editor; dentro del buscador, como siempre.
+5. Ventana estrecha (~900 px) o zoom 150 %: scroll horizontal dentro de la
+   zona, con la cabecera alineada. Reabrir/cerrar periodo: la zona se ajusta.
+6. Rayas: entre subfilas, una sola; entre trabajadores, una sola.
+7. «Registrar en Sigrid» con varias obras: título y pie quietos, cabeceras
+   fijas; cambiar una partida de abajo no vuelve arriba. **Cancelar, nunca
+   «Registrar»** (preflight solo lectura; transfer local en modo pruebas).
+8. «Sincronizar Sigrid»: su ventana, igual; cerrarla **sin «Traer»**.
 
 Resultado en `progress/manual_F-070.md`.
 
-## 9. Riesgos y alternativas descartadas
+## 10. Riesgos y alternativas descartadas
 
-- **Bucle del `ResizeObserver`**: poner `desborda` puede sacar la barra
-  vertical del panel (8 px menos de ancho), lo que deja la tabla igual de
-  desbordada: no oscila. Al quitarla, el panel gana ancho: sigue cabiendo.
-- **`border-collapse: separate`** en `#tabla`: con `table-layout: fixed` y
-  `box-sizing: border-box` los anchos de columna no cambian más de 1 px. M1
-  punto 3 lo mira.
+- **Alto en portátil**: §6. Mitigado por D6 y por el fallback de R5.
+- **La rueda sobre el bloque superior no hace nada**: es lo esperable con la
+  página quieta; M1 lo enseña.
+- **`border-collapse: separate`**: con `table-layout: fixed` y `box-sizing:
+  border-box` los anchos no cambian más de 1 px. M1 punto 6.
 - **`:has()`** ya se usa en `styles.css` (F-054); navegadores actuales.
-- **`overflow: clip`**: Chrome 90+, Edge 90+, Firefox 81+, Safari 16+.
-- **Descartado**: una cabecera clonada fuera de la tabla con JS que copia
-  anchos y desplazamiento: duplica los filtros (dos `input` por columna) y su
-  estado; más código y más fallos que una regla CSS.
-- **Descartado**: `sticky` en cada `th` con `collapse` y rayas pintadas con
-  `box-shadow`: choca con el `box-shadow` de `.col-drop-target` y no es el
-  patrón probado aquí (F-054 eligió `separate`).
-- **Descartado (D3 (c))**: `thead` sticky dentro de `.modal` sin zonas: ya se
-  probó en F-054 (`c9611c3`) y no gustó («se subía al borde»).
-- El panel de sugerencias puede quedar sobre la cabecera si el usuario
-  desplaza con el editor abierto y el campo de obra queda tapado: sigue a su
-  campo, como hoy con la barra superior. Fuera de alcance.
+- **Descartado**: cabecera clonada fuera de la zona con JS (duplica filtros
+  y estado; más fallos que una regla CSS).
+- **Descartado**: medir el bloque superior en JS y poner `max-height` a la
+  zona: el `flex` hace lo mismo sin código y sin carreras con las fuentes.
+- El panel de sugerencias sigue a su campo aunque este salga de la parte
+  visible de la zona (como hoy con la ventana). Fuera de alcance.
 
-## 10. Frontera
+## 11. Frontera y encaje
 
 **¿Cruza la frontera del proyecto? No.** Solo cambia la presentación del
 front: ningún endpoint, tabla, variable de entorno, base ni recurso
-compartido. No se toca ningún documento de `azure-apps/`.
-
-## 11. Encaje en la arquitectura
-
-`dedicacion-front` sigue siendo «captura, nada más» (`docs/ARCHITECTURE.md`):
-CSS y pintura en `app.js`, sin dependencias nuevas ni framework
-(`docs/CONVENTIONS.md`, JavaScript). El modal de registro adopta el patrón de
-tres zonas que F-054 R48 ya estableció para la ventana de sincronizar.
+compartido; no se toca `azure-apps/`. `dedicacion-front` sigue siendo
+«captura, nada más» (`docs/ARCHITECTURE.md`): CSS y `app.js`, sin
+dependencias nuevas. El modal de registro adopta las tres zonas de F-054 R48.
 
 ## 12. Decisiones
 
 | Decisión | Opciones | Recomendado | Decidido |
 |---|---|---|---|
-| D1 Qué queda fijo en la página al bajar | (a) solo la cabecera de la tabla (títulos y filtros), bajo la barra superior; el bloque del título (mes, Copiar, Exportar, Sincronizar, Registrar, Cerrar) y el buscador se van al bajar, como hoy; (b) además ese bloque y el buscador con las fichas, quietos bajo la barra (≈ 210 px menos de tabla: en un portátil de 768 px quedan ~7 trabajadores a la vista y un editor alto puede no caber); (c) además solo una franja compacta con el mes y los botones (rediseño del bloque, feature aparte) | (a): es la petición literal del 2026-11-03, no quita sitio a la tabla, y los botones son acciones de una vez al mes; (b) se puede añadir después si negocio, al verlo, lo pide | |
-| D2 Pantalla estrecha (la tabla no cabe ni con los mínimos, < ~1000 px) | (a) el panel pasa a desplazarse por dentro (alto de la ventana) y la cabecera se fija en su borde de arriba; (b) como hoy: scroll horizontal y sin cabecera fija; (c) la tabla siempre con scroll propio, también en pantalla ancha (doble barra de desplazamiento) | (a): cabecera fija en cualquier ancho y, en pantalla ancha, un solo scroll, el de la página | |
-| D3 Ventana «Registrar en Sigrid» | (a) tres zonas como la de «Sincronizar Sigrid» (F-054): título arriba y pie con «Registrar» abajo quietos, obras en medio con la cabecera de cada tabla fija; (b) no tocarla en esta feature; (c) solo `thead` fijo dentro de la ventana, sin zonas (lo que F-054 probó y descartó) | (a): mismo patrón ya aprobado y el botón «Registrar» siempre a la vista | |
-| D4 Repintado de la ventana de registro tras cambiar una partida | (a) conserva el desplazamiento; (b) vuelve arriba, como hoy | (a): son dos líneas y con muchas obras hoy obliga a buscar otra vez la línea | |
+| D1 Qué queda fijo en la página al bajar | (a) solo la cabecera de la tabla; (b) además el bloque del título, los botones y el buscador; (c) además una franja compacta de botones | (a) | (b), con la página quieta y scroll solo en la zona de trabajadores. Humano, 2026-12-04: «f70 d1 todo el paquete superior. es poner un scroll dentro del paquete donde estan los nombres y que baje eso» |
+| D2 Pantalla estrecha (la tabla no cabe a lo ancho) | (a) scroll interno solo si no cabe; (b) como hoy; (c) scroll interno siempre | (a) | (c): la zona se desplaza con scroll propio en cualquier ancho, y el horizontal va en el mismo contenedor. Se deriva de la respuesta a D1 (2026-12-04, misma cita) |
+| D3 Ventana «Registrar en Sigrid» | (a) tres zonas como «Sincronizar Sigrid» (F-054): título y pie con «Registrar» quietos, obras en medio con cabeceras fijas; (b) no tocarla; (c) `thead` fijo sin zonas (descartado en F-054) | (a): patrón ya aprobado y «Registrar» siempre a la vista | pendiente de confirmar |
+| D4 Repintado del registro tras cambiar una partida | (a) conserva el desplazamiento; (b) vuelve arriba, como hoy | (a): dos líneas; con muchas obras hoy obliga a buscar otra vez la línea | pendiente de confirmar |
+| D5 AvPág, RePág, Inicio y Fin (la página ya no se desplaza y el navegador no sabe a qué contenedor mandarlas) | (a) desplazan la zona una página / al principio / al final, sin mover el cursor; (b) además mueven el cursor al primer trabajador visible; (c) nada propio | (a): lo que el usuario espera de esas teclas, sin tocar la selección | |
+| D6 Ventanas bajas (≤ 800 px de alto, el portátil) | (a) ocultar la línea de atajos y apretar márgenes (+84 px de zona, §6); (b) como en pantalla grande; (c) (a) y además ocultar la etiqueta «Portal Ruesma · Recursos por obra» (+35 px) | (a): de 5 a 7 trabajadores a la vista en un portátil sin quitar nada de uso | |
