@@ -211,5 +211,6 @@ vez): **sin `[KO]`**, «ENTORNO LISTO. Puedes trabajar.», salida 0.
 | Cobertura de líneas cambiadas | `PUERTA COBERTURA: N/A (F-070 no cambia líneas Python de producción frente a dev)`: el cambio es CSS y JS, sin medidor de cobertura en el arnés |
 | Mutación | N/A en Python (ninguna línea Python de producción); no hay mutación de JS en el arnés. La lanza el líder en la pasada de campaña si lo pide |
 | Capa e2e | `CAPA E2E: N/A (ningún servicio declara el bloque e2e)` |
-| Otras puertas | `PUERTA TAMAÑO` dentro de topes (impl 207/220); `PUERTA CARRIL: N/A` |
+| Otras puertas | `PUERTA TAMAÑO` dentro de topes (impl 215/220); `PUERTA CARRIL: N/A` |
+| Segundo `init.sh` (tras el arreglo de ruff y el commit del informe) | sin `[KO]`, «ENTORNO LISTO», raíz 2344 passed / 47 skipped (920,08 s), front 823 passed (135,49 s), ruff 441 avisos (la deuda previa, ninguno nuevo) |
 | Avisos | features `blocked` (F-071, ajena); ruff 442 avisos: el nuevo era de `test_f070_cabecera_fija.py` (C402) y ya está corregido (`ruff check` del fichero: «All checks passed!») |
