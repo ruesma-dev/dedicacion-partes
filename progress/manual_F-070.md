@@ -1,8 +1,6 @@
 # F-070 · Verificación MANUAL M1 (T10, la hace el humano)
 
-Estado: **PENDIENTE** (la hace el humano en el navegador; el implementer no
-la ejecuta). Pasos de `specs/F-070-cabecera-fija/design.md` §9, con lo que hay
-que mirar en cada uno. Sin registrar nada en Sigrid.
+Estado: **HECHA el 2026-12-04 por el humano: CUMPLE** («funciona todo bien»), en local desde `dev` (merge `693d1a4`), con api, front y transfer arrancados por el líder (transfer en modo pruebas, obra 0404, comprobado con `/health`).
 
 ## Preparación
 
@@ -42,5 +40,4 @@ que mirar en cada uno. Sin registrar nada en Sigrid.
 
 ## Resultado
 
-(Rellenar por el humano: fecha, navegador y resolución, y cada fila OK / KO
-con lo visto.)
+2026-12-04, el humano en su navegador, front local en `http://localhost:8080` (Abril 2028): «funciona todo bien». Todos los pasos OK; no detalló resolución ni número de trabajadores a la vista. Nada registrado en Sigrid.
