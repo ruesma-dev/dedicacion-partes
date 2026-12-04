@@ -511,6 +511,64 @@ def test_f053_r8_sin_obra_de_delegacion_en_la_empresa():
     assert a.accion == "omitir" and "NOEXISTE" in a.motivo
 
 
+# ------------- R8 con vinculados (review B1): omitidos, sin error ----------- #
+def _con_vinculado(registro_id: int = 1) -> LineaEntrada:
+    return linea(registro_id, A, vinculados=[VinculadoEntrada(
+        recurso_ide=VIN, tipo="TF", cod="TF0014")])
+
+
+def _cerrado():
+    partes = _partes()
+    partes[109] = (496, 2026, 12, replace(DELEG26, est=CER))
+    return ClienteF053(partes), {}
+
+
+def _ambiguo():
+    return ClienteF053(_partes((496, 2026, 4, ParteSigrid(
+        200, "PT26/00200", REG, "otro (COSTE DELEGACIÓN)")))), {}
+
+
+def _sin_obra():
+    return ClienteF053(_partes()), {"delegacion_obra_cod": "NOEXISTE"}
+
+
+@pytest.mark.parametrize("caso,texto", [
+    (_cerrado, "parte_cerrado"), (_ambiguo, "ambiguo"),
+    (_sin_obra, "NOEXISTE")])
+def test_f053_r8_con_vinculados_se_omiten_sin_tumbar_la_peticion(caso, texto):
+    cli, ajustes = caso()
+    pl = _pl(cli)
+    for k, v in ajustes.items():
+        setattr(pl._st, k, v)
+    pf = pl.preflight(obra=OBRA, lineas=[_con_vinculado()])
+    (a,) = pf.acciones
+    (v,) = pf.vinculados
+    assert a.accion == "omitir" and texto in a.motivo
+    assert v.accion == "omitir" and texto in v.motivo
+    assert v.caa_ide in (0, None) and _deleg(pf) == []
+    res = pl.ejecutar(obra=OBRA, lineas=[_con_vinculado()])
+    assert cli.escrito == []
+    assert {o["registro_id"] for o in res.omitidas} == {1}
+
+
+def test_f053_r8_titular_ya_registrado_vinculado_nuevo_y_parte_cerrado():
+    """D-n: el titular sale `ya_registrado` (synckey global) aunque su parte
+    de delegación esté cerrado; su vinculado nuevo se omite, sin `KeyError`
+    en `ejecutar` (`por_ano`)."""
+    partes = _partes()
+    partes[109] = (496, 2026, 12, replace(DELEG26, est=CER))
+    cli = ClienteF053(partes, lineas={109: [_ml(50, A, sk=synckey_de(1),
+                                                can=0.2)]})
+    pl = _pl(cli)
+    pf = pl.preflight(obra=OBRA, lineas=[_con_vinculado()])
+    (a,) = pf.acciones
+    (v,) = pf.vinculados
+    assert a.accion == "ya_registrado"
+    assert v.accion == "omitir" and "parte_cerrado" in v.motivo
+    pl.ejecutar(obra=OBRA, lineas=[_con_vinculado()])
+    assert cli.escrito == []
+
+
 # ================================== R9 ================================== #
 
 def test_f053_r9_una_lectura_de_partes_de_delegacion_por_peticion():

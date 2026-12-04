@@ -135,7 +135,7 @@ from application.services.universo_var import (
     MOTIVO_VAR_POSTVENTA, cargar_catalogo_var, partida_var_de,
 )
 from domain.models.registro_models import (
-    AccionIncidencia, AccionLinea, Conflicto, ContextoRachas,
+    AccionIncidencia, AccionLinea, AccionVinculado, Conflicto, ContextoRachas,
     IncidenciaEntrada, LineaEntrada,
     ObraEntrada, ParteDestino, ParteSigrid, Preflight, ResultadoRegistro,
     VinculadoEntrada,
@@ -257,9 +257,11 @@ def _no_valida(a: AccionLinea, motivo: str, cod) -> None:
     a.partida_no_valida = str(cod)
 
 
-def _omitir_sin_cuenta(a: AccionLinea, motivo: str) -> None:
-    """Paso 5 (F-053 R8, R22): la acción se omite por su parte, sin cuenta
-    (como la omitida por un choque en un parte cerrado, paso 7)."""
+def _omitir_sin_cuenta(a: AccionLinea | AccionVinculado, motivo: str
+                       ) -> None:
+    """Paso 5 (F-053 R8, R22): la acción (de un titular o de un vinculado)
+    se omite por su parte, sin cuenta (como la omitida por un choque en un
+    parte cerrado, paso 7)."""
     a.accion, a.motivo = "omitir", motivo
     a.caa_ide, a.caa_cod, a.caa_motivo = 0, None, None
     a.caa_aviso, a.caa_origen, a.caa_nota = None, None, None
@@ -651,7 +653,11 @@ class RegistroPipeline:
         est = int(self._st.est_parte_activo)
         for clave_p in sorted({clave(x) for x in deleg}):
             obra_ide, ano, mes = clave_p
-            pd = partes_deleg[ano]
+            pd = partes_deleg.get(ano)
+            if not isinstance(pd, ParteDestino):
+                # R8 (review B1): un año sin parte de delegación no tiene
+                # ámbito; lo que quede de él lo omite `paso.cerrar`.
+                continue
             normales = (partes[clave_p].del_periodo if clave_p in partes
                         else self._leer_periodo(
                             obra_de(next(x for x in deleg
@@ -1080,6 +1086,12 @@ class RegistroPipeline:
                 r = partes_deleg.get(v.ano)
                 if isinstance(r, ParteDestino):
                     v.parte_cod = r.cod
+                elif isinstance(r, str):
+                    # R8 (review B1): el año de su titular no tiene parte de
+                    # delegación que valga; se omite con el mismo motivo,
+                    # también si su titular sale luego `ya_registrado`.
+                    _omitir_sin_cuenta(v, r)
+                    v.linea_cero = None
                 continue
             d = obra_de(v)
             if parte_normal(d, v.ano, v.mes) is None:
