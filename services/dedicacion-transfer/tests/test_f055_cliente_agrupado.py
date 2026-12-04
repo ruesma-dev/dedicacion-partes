@@ -76,7 +76,8 @@ def test_f055_r20_partes_de_periodos_mismo_sql_con_in():
     cli.partes_de_periodos([6, 5, 6], [(2026, 9), (2026, 8), (2026, 9)])
     sql, params = falso.llamadas[0]
     assert sql.startswith("SELECT hmo.ide AS ide, con.cod AS cod, "
-                          "con.est AS est, hmo.obride AS obride, "
+                          "con.est AS est, con.res AS res, "
+                          "hmo.obride AS obride, "
                           "hmo.ano AS ano, hmo.mes AS mes FROM hmo ")
     assert ("WHERE hmo.obride IN (?,?) AND (hmo.ano * 100 + hmo.mes) "
             "IN (?,?) AND ISNULL(hmo.reside, 0) = 0 AND con.tip = ? "
