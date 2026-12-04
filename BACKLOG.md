@@ -3,7 +3,7 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **81 features**, 30 abiertas y 51 terminadas. Por columna: 0 en Review, 1 en Blocked, 0 en In progress, 1 en Spec aprobada, 3 en To do, 25 en Backlog y 51 en Done.
+Resumen: **81 features**, 30 abiertas y 51 terminadas. Por columna: 0 en Review, 1 en Blocked, 1 en In progress, 0 en Spec aprobada, 3 en To do, 25 en Backlog y 51 en Done.
 
 ## Review
 
@@ -17,13 +17,13 @@ _Nada esperando revisión._
 
 ## In progress
 
-_Ninguna feature en implementación._
+| # | Feature | La tiene | Prioridad | Rigor | Rama |
+|---|---|---|---|---|---|
+| F-053 | Delegados: su reparto va al parte de GASTOS GENERALES del año, cada línea a su obra e imputada a la partida CP.7 | implementer | 16 | critico | `feature/F-053-delegados-gastos-generales` |
 
 ## Spec aprobada
 
-| # | Feature | Spec aprobada | Prioridad | Rigor | Rama |
-|---|---|---|---|---|---|
-| F-053 | Delegados: su reparto va al parte de GASTOS GENERALES del año, cada línea a su obra e imputada a la partida CP.7 | 2026-12-04 | 16 | critico | `feature/F-053-delegados-gastos-generales` |
+_Ninguna feature con la spec lista._
 
 ## To do
 
@@ -193,7 +193,7 @@ Pedida por el humano el 2026-10-08 («lee el último correo de Juan sobre los re
 
 ### F-053 · Delegados: su reparto va al parte de GASTOS GENERALES del año, cada línea a su obra e imputada a la partida CP.7
 
-estado **spec lista** · spec aprobada el 2026-12-04 · prioridad 16 · rigor `critico` · SDD sí · rama `feature/F-053-delegados-gastos-generales`
+estado **en curso** · spec aprobada el 2026-12-04 · prioridad 16 · rigor `critico` · SDD sí · rama `feature/F-053-delegados-gastos-generales`
 
 Pedida por el humano el 2026-10-08 (mismo encargo que F-052). Hilo «RE: Porcentajes Septiembre 2026» de Juan Romero (Dir. Admón y Control de Costes), 2026-10-08 (original no versionado; leído por el líder a petición del humano). Juan: «Delegados: son dos y tienen un tratamiento especial, a ver cómo lo enfocas» y «El parte es único y existe. Este parte es solo informativo del reparto, ya que este coste se está asumiendo en CP (luego te lo explico). La cuestión es que las líneas van registradas sobre ese parte y cada línea tiene que apuntar a la obra e imputarse al CP». Hoy el transfer escribe cada obra en el parte de ESA obra (F-037); para los delegados las líneas irían a UN parte ya existente, apuntando cada una a su obra y con la imputación al CP (proporcionales, árbol analítico de F-037). Hipótesis del líder, A CONFIRMAR: en el mismo hilo Miguel Ángel Gómez avisa de que «los de Eduardo Bernal y Mario Vicente no hay que meterlos. Lo hace Mario Redondo»: podrían ser los dos delegados. PRIMERO EXPLORAR (solo lectura en Sigrid): cuál es ese parte único, cómo son hoy sus líneas (obra, partida, cuenta CP, hora, cantidad) y cómo se identifica a un delegado (marca en el recurso, lista en configuración). Escribe en Sigrid (solo el transfer): rigor crítico, modo pruebas y autorización expresa; coordinar con `partes` (mismo parte). Juan lo explicará: la spec no se cierra sin él. 2026-11-30: comprometida por el humano («la f53 ponla en todo»); relacionada con F-082 (delegados a gastos generales): decidir en la spec si son la misma. 2026-12-02: CONCRETADO por Administración (correo de la Jefa de Administración de Obra al humano, 2026-12-01, «Parte porcentajes Delegados …», con copia a Juan Romero; leído por el líder a petición del humano, original no versionado). Confirma que son los dos delegados del asunto (la hipótesis de arriba) y que el «CP» es la PARTIDA CP.7. Lo que dice y enseñan sus capturas de Sigrid: (1) el reparto de los delegados va a UN parte por año llamado «Parte GASTOS GENERALES (COSTE DELEGACION)», con fecha 31/12 del año (en 2026 ya existe: PT26/00109, empresa 1, En registro, cabecera con obra y centro de coste GG «GASTOS GENERALES»); (2) dentro del parte, cada línea lleva la obra (y el centro) a la que va su % y se imputa a la partida CP.7 o CP.07 de ESA obra (según cómo se llame en cada una); (3) en el parte de 2026 hay ya líneas de enero a octubre metidas a mano: fecha el último día del mes, titular con hora MDEL («DELEGADO ZONA») y sus vinculados (teléfono OTEL, gasóil OGAS, cajas CO, km KM), unidades = el % como fracción (0,20 = 20 %), centro = la obra, cuenta analítica obra.CIMO01/CICO13/… y descripción con el nombre del mes. Hoy el transfer escribe el reparto del delegado como el de cualquiera, a proyecto (en el parte de cada obra). Absorbe la F-082 que se dio de alta el 2026-11-30 («a generales y no a proyecto»): era la misma petición y se quitó del backlog antes de subirla. POR ACLARAR en la spec: cómo se identifica al delegado (hora MDEL del recurso, lista en configuración); qué pasa con lo metido a mano (idempotencia contra líneas sin synckey); quién crea el parte del año siguiente; qué hacer si la obra no tiene CP.7 ni CP.07; y si las unidades van como fracción (0,20) o como % (20). Sin datos personales ni precios en el repo.
 
