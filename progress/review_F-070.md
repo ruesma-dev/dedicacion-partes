@@ -1,15 +1,33 @@
 <!-- progress/review_F-070.md -->
-Revisión completa (pasada 1) · diff `0043f57..f703c34`
+Revisión incremental desde 61ec02e (pasada 2) · delta `61ec02e..836c5cf`; pasada 1 completa sobre `0043f57..f703c34`
 
 # F-070 · Review principal (`estandar`; sin capa e2e; mutación informativa)
 
-**Veredicto: CHANGES_REQUESTED** (solo por el rastro documental: el código, los tests y la fase RED están bien).
+**Veredicto: APPROVED.** Pasada 1 (`61ec02e`): CHANGES_REQUESTED solo por el rastro (M1 fuera de «⚠» de `current.md`;
+D3-D6 «pendientes» en la spec); código, tests y fase RED ya estaban bien. Ciclo 1 de 2.
 
 **Nivel de rigor:** `estandar`, declarado en `harness/features.json` (sin capa local `rigor.local.json`). Exige C1-C3,
 C3 bis/ter si aplican, C5, tests trazables (C4), **fase RED** de los requisitos centrales y **cobertura** de las líneas
 cambiadas; la mutación es informativa (`informativas: ["mutacion", "e2e"]`).
 
-## Lo verificado por mí (no copiado del informe)
+## Pasada 2: el delta `836c5cf` (solo rastro, ninguna línea de código ni de tests)
+
+- `git diff --stat 61ec02e..836c5cf`: `current.md`, `manual_F-070.md`, la spec (3 ficheros), `features.json` y
+  `BACKLOG.md` (regenerado). Nada de `services/`: lo aprobado del código sigue valiendo.
+- **Cambio 1 hecho.** «⚠ Lo que espera al humano» trae F-070 · M1 (T10): worktree, `python main.py` de api (8090),
+  front (8080) y transfer (8006), `curl -s http://localhost:8006/health` con `"modo_pruebas": true` (comprobado: la
+  clave existe en `interface_adapters/api/app.py` l. 444), Ctrl+F5, mes Abril 2028, pasos, «Cancelar, nunca
+  Registrar», «sin Traer» y destino del resultado. La l. 4 dice el estado real (pasada 1 rechazada, pasada 2 lanzada).
+- **Cambio 2 hecho.** `requirements.md` l. 10-12, título de `design.md` §5 (y §7 como «opciones no elegidas») y
+  `tasks.md` l. 3 dan D3-D6 por decididas el 2026-12-04, como §12. `grep -rn -i "pendiente de\|si el humano elige\|
+  pendientes)" specs/F-070-cabecera-fija/`: vacío.
+- **Observaciones con dueño** (en «⚠»): O1 N/A en el cierre; O2 aceptada; O3 arreglada (`manual_F-070.md`: Abril 2028
+  y el comando del transfer con su `curl`); O4 descartada con motivo; O5 arreglada (`features.json` sin «por aclarar»).
+- `python -m harness.tamano --feature F-070`: dentro de topes (requirements 150/150, review ≤ 140).
+- `ARNES_SIN_CACHE=1 bash harness/init.sh` (pasada 2, entero y sin caché): **exit 0, sin `[KO]`**, «ENTORNO LISTO»;
+  raíz 2344 passed / 47 skipped (961 s), api 1947, front 823, transfer 2119 passed; `PUERTA TAMAÑO` y `COBERTURA` en OK.
+
+## Pasada 1: lo verificado por mí (no copiado del informe)
 
 - `ARNES_SIN_CACHE=1 bash harness/init.sh` desde el worktree, sin caché: raíz 2344 passed / 47 skipped (1001 s); api
   1947, **front 823**, transfer 2119 passed; `PUERTA COBERTURA: N/A` con motivo; `CAPA E2E: N/A`. Su único `[KO]` fue
@@ -46,8 +64,8 @@ cambiadas; la mutación es informativa (`informativas: ["mutacion", "e2e"]`).
 
 ## Checkpoints
 
-**C1** [x] `init.sh` sin caché: todas las suites en verde sin caché; su exit 1 lo causó solo el tope de este informe,
-ya corregido (arriba). [x] Ficheros base presentes.
+**C1** [x] `init.sh` sin caché, exit 0 en la pasada 2 (arriba; en la pasada 1 su único `[KO]` fue el tope de este
+informe). [x] Ficheros base presentes.
 
 **C2** [x] Una sola activa (F-070 `in_review`; F-053 en `spec_ready`, no activa). [x] Por prioridad (`todo` comprometida
 por el humano el 2026-12-04). [x] Rama `feature/F-070-cabecera-fija`. [x] `current.md` l. 4 describe la sesión activa
@@ -59,17 +77,13 @@ en el fichero nuevo. [x] Sin `console.log`, `debugger`, `print`, TODO ni secreto
 el botón «Registrar» y su `onclick` no cambian).
 
 **C3 bis:** N/A, no toca `docs/referencia/`.
-**C3 ter** [ ] La spec atribuye decisiones al humano y **las deja como pendientes cuando ya las tomó**: `requirements.md`
-l. 10-12 («D3-D6 siguen la opción recomendada, **pendiente de confirmar**; si el humano elige otra…»), `design.md` l. 72
-(«## 5. Diseño (D1 y D2 decididas; D3-D6 en (a), **pendientes**)») y `tasks.md` l. 3 («si el humano elige otra opción,
-el líder las ajusta»), frente a `design.md` §12, que las da por decididas el 2026-12-04 («ok» del humano). Registro
-infiel de la conversación (cambio 2).
+**C3 ter** [x] Las decisiones del humano llevan fecha y cita, separadas de las recomendaciones; D3-D6 ya constan
+decididas en requirements, design y tasks (pasada 1: `[ ]`, arreglado en `836c5cf`).
 **C3 quater:** N/A, la spec dice «No» a cruzar la frontera (design §11); `azure-apps` no se toca.
 
 **C4** [x] R1-R21 con test trazable `test_f070_rN_*`, en verde (tabla). [x] Sin red ni BBDD: CSS estático, HTML y
-`node` sobre el `app.js` real. [ ] **La MANUAL M1 no está en `current.md` con su comando**: la l. 4 solo dice «MANUAL M1
-del humano en `progress/manual_F-070.md`», sin arranque ni pasos, y no aparece en «⚠ Lo que espera al humano», donde sí
-están las de F-079, F-046 y F-078 (F-081 se aprobó con su M1 ahí, «con pasos, arranque y destino»). Cambio 1.
+`node` sobre el `app.js` real. [x] M1 (T10) en «⚠» de `current.md` con arranque,
+`curl`, mes, pasos y destino (pasada 1: `[ ]`, arreglado en `836c5cf`).
 [x] Dobles: ninguna clase Python imitada; los dobles JS (`$`, `ResizeObserver`, `classList`) llaman a lo que llama el
 código real, que se ejecuta entero en `node`.
 
@@ -77,7 +91,7 @@ código real, que se ejecuta entero en `node`.
 reproducida por mí (arriba). [x] **Cobertura**: `PUERTA COBERTURA: N/A` con su motivo impreso por `init.sh` (no cambia
 líneas Python de producción; CSS y JS sin medidor en el arnés). [x] «Evidencias» con tests, cobertura, mutación y
 tiempos, y la fila «Capa e2e». Mutación: N/A por nivel (informativa) y, además, sin alcance Python que mutar; la pasada
-de campaña la decide el líder; si no se lanza, consta así (observación O1). Capa e2e: `CAPA E2E: N/A` (ningún servicio
+de campaña: el líder la da N/A en el cierre (O1). Capa e2e: `CAPA E2E: N/A` (ningún servicio
 la declara). RM1-RM7 y supervivientes: N/A por nivel (`estandar`, mutación informativa). [x] Ningún N/A sin motivo.
 
 **C4 ter:** N/A (sin `harness/rutas_sensibles.json` que señale rutas tocadas).
@@ -106,33 +120,9 @@ definición. [x] Sin artefactos: solo las tres *junctions* de entorno a los venv
 | R20 | `r20_la_arquitectura_lo_cuenta` |
 | R21 | el propio fichero (nombres, sin red ni BBDD, RED reproducida, 0 skips) |
 
-## Cambios requeridos (los dos son del líder: `current.md` y la spec son suyos)
+## Observaciones
 
-1. **`progress/current.md`, sección «⚠ Lo que espera al humano»:** añadir la entrada de **F-070 · MANUAL M1 (T10)**,
-   como la de F-081/F-046: rama/worktree `C:\Users\pgris\PycharmProjects\porcentajes-f070`; arranque con
-   `python main.py` desde `services/dedicacion-api` (8090), `services/dedicacion-front` (8080) y
-   `services/dedicacion-transfer` (8006, con `OBRA_PRUEBAS_FORZAR=true`) para el paso 7; `http://localhost:8080` con
-   Ctrl+F5; los 9 pasos de `progress/manual_F-070.md`; **«Cancelar, nunca Registrar»** y **«Sincronizar» sin «Traer»**;
-   resultado en `progress/manual_F-070.md`. La l. 4 puede seguir apuntando a ella.
-2. **Spec: D3-D6 ya decididas, en sus tres sitios.** `specs/F-070-cabecera-fija/requirements.md` l. 10-12 («pendiente
-   de confirmar»), `design.md` l. 72 (título de §5, «pendientes») y `tasks.md` l. 3 («si el humano elige otra opción…»):
-   reescribir como decididas el 2026-12-04 («ok» a la (a), design §12), sin añadir líneas (requirements: 150/150). Luego
-   `grep -rn -i "pendiente\|si el humano elige" specs/F-070-cabecera-fija/`.
-
-## Observaciones (no bloquean; cada una necesita dueño: arreglar, abrir feature o descartar con motivo)
-
-- **O1 · Mutación informativa.** Sin líneas Python de producción, `harness.mutacion` no tiene alcance. Si el líder no
-  lanza la pasada de campaña, que lo diga así en el cierre (N/A por nivel y por lenguaje), no «pendiente».
-- **O2 · R5 y la barra superior.** Con `body { height: 100vh }`, en el modo de respaldo la `.topbar` sticky solo sigue
-  arriba mientras la página no se desplace más que su propio alto (su bloque contenedor es `body`). Con el desborde
-  máximo posible (bloque + 240 px) solo se notaría en ventanas de menos de ~320 px de alto: aceptable; el impl ya lo
-  avisa. M1 paso 9 lo enseña.
-- **O3 · M1 sin mes concreto.** `manual_F-070.md` pide «un mes con 30 trabajadores o más, alguno con varias obras, una
-  incidencia y vinculados» sin nombrarlo. Lección de F-045: fijar el mes tras consultar la base local, para que el
-  humano no tenga que buscarlo. Y en «Preparación» falta el comando del transfer (`python main.py` en su carpeta).
-- **O4 · Comentario largo** en `montarAutocompletado` (`app.js` l. ~2386, > 120 columnas): cosmético, sin regla.
-- **O5 · Descripción de F-070 en `features.json`** sigue diciendo «por aclarar si se refiere también al bloque del
-  título y los botones»; la frase final ya dice que la spec lo aclara, pero conviene cerrar el «por aclarar» (D1 b).
+Las O1-O5 de la pasada 1 tienen dueño y resolución en «⚠» de `current.md` (arriba). Ninguna nueva.
 
 ## Automejora (propuesta, no aplicada)
 
