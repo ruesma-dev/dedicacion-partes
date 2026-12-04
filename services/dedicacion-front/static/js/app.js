@@ -910,6 +910,17 @@ function sincronizarAnchoTabla() {
   tabla.style.width = anchos.reduce((s, w) => s + w, 0) + "px";
 }
 
+// F-070 (R7, R8): el alto de la cabecera de la tabla, en la variable
+// `--alto-cabecera-tabla` (la usa el `scroll-padding-top` de la zona, para
+// que la fila del cursor o del editor quede bajo la cabecera fija). Sin nodo,
+// nada: la regla vale 0px.
+function medirCabeceraTabla() {
+  const cab = $("#cabecera-tabla");
+  if (!cab) return;
+  document.documentElement.style.setProperty(
+    "--alto-cabecera-tabla", `${cab.offsetHeight}px`);
+}
+
 function montarManijaAncho(th, clave) {
   const manija = document.createElement("span");
   manija.className = "col-resize";
@@ -2371,8 +2382,8 @@ function parsearDia(texto) {
 
 // ------------------------------------------- panel de sugerencias (F-042)
 // El panel cuelga de <body> y es `position: fixed` (styles.css): ni
-// `.panel { overflow: hidden }` ni `.panel-tabla { overflow-x: auto }` lo
-// recortan, también en la última fila. Hay uno solo a la vez; esta variable
+// `.panel { overflow: hidden }` ni `.panel-tabla { overflow: auto }` (la zona
+// de trabajadores con scroll propio, F-070) lo recortan, también en la última fila. Hay uno solo a la vez; esta variable
 // guarda cómo quitar el vivo (su nodo y sus escuchas de scroll y resize).
 let desmontarSugerencias = null;
 
@@ -3821,6 +3832,9 @@ function enlazarEventos() {
   // F-050 (M2, punto 1): la tabla se reajusta si cambia el sitio de su panel
   // (ventana, barra de scroll vertical que aparece al cargar el mes).
   new ResizeObserver(() => sincronizarAnchoTabla()).observe($("#tabla").parentElement);
+  // F-070 (R7): y su cabecera se vuelve a medir al cambiar de alto
+  // (primera pintura, repintado, filtros que pasan a otra línea).
+  new ResizeObserver(() => medirCabeceraTabla()).observe($("#cabecera-tabla"));
   window.addEventListener("beforeunload", () => {
     if (state.guardadoPendiente) guardarAhora();
   });
@@ -3894,7 +3908,27 @@ function teclas(ev) {
   } else if ((ev.key === "c" || ev.key === "C") &&
              !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
     if (abierto) abrirCompletar();
+  } else if (["PageDown", "PageUp", "Home", "End"].includes(ev.key) &&
+             $("#modal-registro").classList.contains("oculto")) {
+    // F-070 (R10, R11; D5): la página no se desplaza; las teclas de página
+    // mueven la zona de trabajadores, sin mover el cursor. Con un campo, el
+    // editor o una ventana abiertos (arriba ya han salido o aquí no entran),
+    // hacen lo de siempre.
+    ev.preventDefault();
+    paginarZona(ev.key);
   }
+}
+
+// F-070 (R10): AvPág/RePág, su alto visible menos el de la cabecera fija;
+// Inicio/Fin, al principio/al final (el navegador recorta el `scrollTop`).
+function paginarZona(tecla) {
+  const zona = $(".panel-tabla");
+  const cab = $("#cabecera-tabla");
+  const pagina = Math.max(0, zona.clientHeight - (cab ? cab.offsetHeight : 0));
+  if (tecla === "PageDown") zona.scrollTop += pagina;
+  else if (tecla === "PageUp") zona.scrollTop = Math.max(0, zona.scrollTop - pagina);
+  else if (tecla === "Home") zona.scrollTop = 0;
+  else if (tecla === "End") zona.scrollTop = zona.scrollHeight;
 }
 
 function moverSeleccion(delta) {
@@ -4110,7 +4144,13 @@ async function repreflightPartida(obraIde) {
     registro.cero = new Set([...document.querySelectorAll(".chk-cero:checked")]
       .map((c) => c.value));
     registro.pf = obraIde ? unirPreflight(registro.pf, pf, obraIde) : pf;
+    // F-070 (R17, D4): el repintado no vuelve arriba: la zona nueva se queda
+    // donde estaba la de antes.
+    const zona = $("#registro-zona");
+    const desplazada = zona ? zona.scrollTop : 0;
     pintarModalPreflight(registro.pf);
+    const zonaNueva = $("#registro-zona");
+    if (zonaNueva) zonaNueva.scrollTop = desplazada;
     const nuevo = $("#btn-ejecutar-registro");
     if (registro.analizando.size && nuevo) {
       nuevo.disabled = true; nuevo.textContent = "Analizando…";
@@ -4358,6 +4398,11 @@ function pintarModalPreflight(pf) {
     ? cabeceraPaquete(registro.paquete, registro.paquete.nombres || []) : null;
   let html = `<h2>Registrar en Sigrid · ${MESES[state.mes - 1]} ${state.anio}` +
     `${paq ? paq.titulo : ""}</h2>${paq ? paq.detalle : ""}`;
+  // F-070 (R16, D3): en tres zonas, como «Sincronizar Sigrid» (F-054 R48):
+  // arriba, quietos, el título y el detalle del paquete; en medio, la zona
+  // que se desplaza, con todo lo de las obras, «No coincide» y sobrantes;
+  // abajo, el pie. La zona va hija directa de `.modal` (`abrirModal`).
+  html += `<div class="zona-registro" id="registro-zona">`;
   (pf.obras || []).forEach((o) => {
     html += `<h3>Obra ${escapeHtml(o.obra.codigo || "")} · ` +
       `${escapeHtml(o.obra.nombre || "")}</h3>`;
@@ -4497,6 +4542,7 @@ function pintarModalPreflight(pf) {
   }
   // F-054 (R33): las sobrantes; sin ellas, como antes.
   if ((pf.sobrantes || []).length) html += pintarSobrantes(pf);
+  html += `</div>`;   // F-070: cierra la zona; el pie, fuera
   html += `<div class="pie-modal">` +
     `<button class="btn secondary" onclick="cerrarModal()">Cancelar</button>` +
     `<button class="btn primary" id="btn-ejecutar-registro">Registrar</button></div>`;

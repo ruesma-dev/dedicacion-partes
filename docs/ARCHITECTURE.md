@@ -136,6 +136,26 @@ resultado**, el número de siempre: la operación no se guarda. En el % un
 resultado fuera de (0, 100] se avisa y no se aplica; las cantidades las sigue
 validando la API. Los días de las incidencias no admiten operaciones.
 
+**Página quieta y cabecera fija (F-070).** La página no se desplaza: la
+barra superior, el título con sus botones, el aviso de periodo cerrado y el
+buscador con las fichas quedan siempre a la vista, y lo único que se
+desplaza es la **zona de trabajadores** (`.panel-tabla`), que ocupa el alto
+libre con una columna flexible de CSS (sin medir nada en JS) y lleva dentro
+el scroll vertical y el horizontal. La cabecera de la tabla (títulos y
+filtros) queda fija en lo alto de la zona y se desplaza en horizontal con sus
+columnas; `app.js` publica su alto en `--alto-cabecera-tabla` para que la
+fila del cursor o del editor quede siempre debajo de ella. Sin editor, sin
+el foco en un campo y sin ventana abierta, AvPág y RePág mueven la zona una
+página (su alto visible menos la cabecera) e Inicio y Fin la llevan al
+principio y al final, sin mover el cursor. Con la ventana de 800 px de alto o
+menos se oculta la línea de atajos y se aprietan los márgenes; si la zona no
+llega a 240 px, la página vuelve a desplazarse entera. La ventana
+«Registrar en Sigrid» va en tres zonas, como «Sincronizar Sigrid»: título y
+detalle del paquete arriba, quietos; en medio, `.zona-registro` con las
+obras, avisos, incidencias, rachas, «No coincide» y sobrantes, con las
+cabeceras de sus tablas fijas; y el pie con «Cancelar» y «Registrar» abajo.
+Al repintarla tras cambiar una partida conserva el desplazamiento.
+
 ### `dedicacion-transfer` — la única pluma
 
 Réplica del patrón validado en `partes-transfer`. Contrato de dos fases:
