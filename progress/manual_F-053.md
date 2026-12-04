@@ -31,6 +31,37 @@ Si sale más de un parte con la marca, o `PT26/00109` cerrado: **parar** y
 avisar al líder (las líneas de los delegados se omitirían por ambiguas o por
 `parte_cerrado`).
 
+**Tiempo de «traer de Sigrid» de 11/2026 (review O1, SOLO LECTURA).** Las dos
+lecturas de `existentes` llevan con F-053 un `OR` y un `LIKE` sobre `con.res`
+que pueden perder el índice de `hmo(ano, mes)`. Se miden con la consulta de
+`dev` (el mismo cliente sin la marca, que es exactamente el SQL de antes) y
+con la de F-053, alternadas, en PowerShell:
+
+```
+@'
+import time
+import prueba_escritura_porcentajes as s
+from config.settings import get_settings
+st = get_settings()
+for vuelta in (1, 2):
+    for nombre, con_marca in (("dev  ", False), ("F-053", True)):
+        c = s._cliente(st)
+        if not con_marca:
+            c._marca_deleg = None
+        t0 = time.perf_counter()
+        n = len(c.lineas_mensuales_del_periodo(1, 2026, 11))
+        v = len(c.lineas_por_synckey_del_periodo(1, 2026, 11, "porcentajes:vin:"))
+        print(vuelta, nombre, n, "mensuales", v, "vinculados",
+              round(time.perf_counter() - t0, 1), "s")
+'@ | .venv/Scripts/python.exe -
+```
+
+Esperado: F-053 con las mismas filas que `dev` (más las de los delegados que
+haya en el parte de delegación de noviembre, hoy ninguna) y un tiempo del
+mismo orden. Si F-053 pasa de 60 s o de tres veces el de `dev`: **parar** y
+avisar al líder antes de desplegar (`sigrid-api` corta a 230 s y esta lectura
+corre en cada «Traer de Sigrid» y en las sobrantes).
+
 ## M2 · R28 · Preflight en pruebas (no escribe)
 
 Requisito: `OBRA_PRUEBAS_FORZAR=true` en el `.env` local del transfer (lo
@@ -81,6 +112,15 @@ conformidad. Limpiar las líneas solo con el OK del humano:
 
 El primero es el dry-run. El parte de pruebas de la 0404 se queda para las
 pruebas siguientes (el script no borra cabeceras).
+
+**Lo que deja M3 en la 0404 (review O4).** El parte de delegación de pruebas
+vive en **12/2026 de la 0404** (`hmo.mes` 12). Mientras siga ahí y la 0404 no
+tenga otro parte En registro de diciembre, las pruebas normales (no de
+delegados) de 12/2026 en modo pruebas saldrán omitidas «sin mensual» (R22) y
+el transfer **no** creará el mensual de diciembre de la 0404 (no hay alta si
+el único En registro es el de delegación). Para probar diciembre en la 0404
+hay que crear antes su mensual de diciembre en Sigrid (Administración) o
+cerrar ese parte de pruebas; noviembre y los demás meses no se ven afectados.
 
 Conformidad de Administración: _pendiente_.
 
