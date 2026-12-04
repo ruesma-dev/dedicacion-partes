@@ -116,8 +116,9 @@ _CAMPOS_PROPUESTA_GUARDADA = ("propuesta_ide", "propuesta_cod",
 
 def es_metodo_de_propuesta(metodo: str | None) -> bool:
     """¿El método es de una PROPUESTA del transfer (parte anterior, último
-    parte o casamiento `auto_*`)? Solo esas se guardan (F-055, R14, R15)."""
-    return metodo in ("parte_anterior", "ultimo_parte") or \
+    parte, casamiento `auto_*` o, F-053 R14, la partida de delegación de un
+    delegado)? Solo esas se guardan (F-055, R14, R15)."""
+    return metodo in ("parte_anterior", "ultimo_parte", "delegacion") or \
         (metodo or "").startswith("auto_")
 
 
