@@ -162,9 +162,9 @@ Petición de negocio transmitida por el humano el 2026-11-22 (punto 7): «import
 
 ### F-070 · La cabecera del cuadrante se queda fija arriba al hacer scroll
 
-estado **to do (comprometida)** · prioridad 10 · rigor `estandar` · SDD no · rama `feature/F-070-cabecera-fija`
+estado **to do (comprometida)** · prioridad 10 · rigor `estandar` · SDD sí · rama `feature/F-070-cabecera-fija`
 
-Petición del humano del 2026-11-03: «añade otra feature que sea que la cabecera se mantenga arriba al hacer scroll». Títulos y fila de filtros del cuadrante (`.filterable`, `renderCabeceraTabla`) visibles al bajar; mirar también las tablas de las ventanas (Sincronizar Sigrid, registro). Solo front. CONFIRMADA por negocio el 2026-11-22 (punto 11): «dejar fija la cabecera del portal al hacer scroll». La barra superior ya es fija; por aclarar si se refiere también al bloque del título y los botones (Copiar, Exportar, Sincronizar, Registrar…) además de los títulos y filtros de la tabla.
+Petición del humano del 2026-11-03: «añade otra feature que sea que la cabecera se mantenga arriba al hacer scroll». Títulos y fila de filtros del cuadrante (`.filterable`, `renderCabeceraTabla`) visibles al bajar; mirar también las tablas de las ventanas (Sincronizar Sigrid, registro). Solo front. CONFIRMADA por negocio el 2026-11-22 (punto 11): «dejar fija la cabecera del portal al hacer scroll». La barra superior ya es fija; por aclarar si se refiere también al bloque del título y los botones (Copiar, Exportar, Sincronizar, Registrar…) además de los títulos y filtros de la tabla. 2026-12-04: el humano pide spec («lanza espec de f70 y 53»): pasa a `sdd: true` y la spec aclara qué bloques quedan fijos (título y botones, títulos y filtros de la tabla, tablas de las ventanas).
 
 ### F-058 · Un porcentaje que redondea a cantidad 0 no se registra en Sigrid
 
