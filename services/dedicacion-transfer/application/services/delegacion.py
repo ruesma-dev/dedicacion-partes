@@ -144,6 +144,13 @@ def ajustes_de(settings) -> AjustesDelegacion | None:
         subcuenta=(settings.delegacion_subcuenta or "").strip())
 
 
+def marca_de(settings) -> str | None:
+    """R23: la marca con la que el cliente lee las líneas mensuales del
+    parte de delegación; None con F-053 apagada (la lectura de siempre)."""
+    a = ajustes_de(settings)
+    return a.marca if a is not None else None
+
+
 # ----------------------------- delegado ----------------------------- #
 
 def tipo_de(horas: dict[int, list[HoraRecurso]], recurso) -> str | None:

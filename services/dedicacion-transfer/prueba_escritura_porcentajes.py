@@ -71,6 +71,7 @@ from datetime import date
 from config.settings import get_settings
 from application.pipelines.registro_lote import RegistroLote
 from application.pipelines.registro_pipeline import RegistroPipeline
+from application.services.delegacion import marca_de
 from application.services.reglas_incidencias import synckey_incidencia
 from application.services.reglas_vinculados import (
     PREFIJO_SYNCKEY_VINCULADO,
@@ -137,7 +138,8 @@ def _cliente(st) -> SigridWriteClient:
         timeout_s=st.sigrid_api_timeout_s,
         max_statements=st.sigrid_max_statements,
         max_rows=st.sigrid_max_rows,
-        tip_parte=st.tip_parte_trabajo, est_parte=st.est_parte_activo)
+        tip_parte=st.tip_parte_trabajo, est_parte=st.est_parte_activo,
+        marca_delegacion=marca_de(st))
 
 
 def _lineas(ano: int, mes: int) -> list[LineaEntrada]:

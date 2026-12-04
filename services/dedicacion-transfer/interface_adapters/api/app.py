@@ -36,6 +36,7 @@ from pydantic import BaseModel, Field
 from application.pipelines.poner_a_cero import PonerACero
 from application.pipelines.registro_lote import RegistroLote
 from application.pipelines.registro_pipeline import RegistroPipeline
+from application.services.delegacion import marca_de
 from application.services.porcentajes_existentes import (
     PorcentajesExistentes,
 )
@@ -395,6 +396,8 @@ def build_app(settings) -> FastAPI:
         max_rows=settings.sigrid_max_rows,
         tip_parte=settings.tip_parte_trabajo,
         est_parte=settings.est_parte_activo,
+        # F-053 (R23): el parte de delegación, por el mes de la línea.
+        marca_delegacion=marca_de(settings),
     )
     pipeline = RegistroPipeline(cliente=cliente, settings=settings)
     existentes = PorcentajesExistentes(cliente=cliente, settings=settings)
