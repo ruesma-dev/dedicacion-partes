@@ -905,7 +905,7 @@
         "Verificado en modo pruebas con Administración",
         "Veredicto APROBADO del reviewer contra CHECKPOINTS.md y bash harness/init.sh en verde"
       ],
-      "status": "in_progress",
+      "status": "in_review",
       "sdd": true,
       "rigor": "critico",
       "priority": 16,
