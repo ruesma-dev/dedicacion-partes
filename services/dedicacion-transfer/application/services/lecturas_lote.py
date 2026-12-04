@@ -361,6 +361,11 @@ class LecturasDelLote:
         vinculados = _ides(v["recurso_ide"] for p in peticiones
                            for l in p["lineas"]
                            for v in l.get("vinculados") or [])
+        # F-053 (R10): con F-053 encendida, y las de los recursos de las
+        # líneas (su tipo dice quién es delegado), en la misma lectura.
+        if ajustes_de(settings) is not None:
+            vinculados |= _ides(l["recurso_ide"] for p in peticiones
+                                for l in p["lineas"])
         if vinculados:
             tareas.append(lambda: self._cargar_horas(vinculados))
         self._ronda(tareas)

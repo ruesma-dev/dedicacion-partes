@@ -89,7 +89,8 @@ from application.services.delegacion import (
     AVISO_ALTA_DELEGACION, AVISO_SIN_PARTIDA_DELEG,
     MOTIVO_PARTIDA_NO_DELEGACION, MOTIVO_SIN_MENSUAL, MOTIVO_SIN_OBRA_DELEG,
     SYNCKEY_PARTE_DELEGACION, AjustesDelegacion, ajustes_de, es_delegado,
-    es_partida_de_delegacion, parte_de_delegacion, sin_partes_de_delegacion,
+    es_partida_de_delegacion, parte_de_delegacion, partida_de_delegacion,
+    sin_partes_de_delegacion,
     solo_delegacion_en_registro, tipo_de,
 )
 from application.services.estado_parte import (
@@ -1375,6 +1376,7 @@ class RegistroPipeline:
         nodos_pv: dict = {}
         partida_pv = None
         motivo_pv = None
+        catalogo_pv = None
         if len(normales) < len(lineas):
             # Postventa (R11): su propuesta es el casado de `#regla-p5`.
             catalogo_pv = cargar_catalogo_postventa(self._cli, self._st,
@@ -1383,12 +1385,26 @@ class RegistroPipeline:
                                                     origen.codigo,
                                                     origen.nombre)
             nodos_pv = catalogo_pv.nodos
+        delegacion = self._propuesta_delegacion(lineas, origen, nodos,
+                                                catalogo_pv)
         propuestas: dict = {}
         mayores: dict = {}
         objetos: dict = {}
         # F-074 (R9, D6 b): por qué no hay propuesta, de cada línea sin ella.
         motivos: dict = {}
         for l in lineas:
+            if l["recurso_ide"] and int(l["recurso_ide"]) in delegacion:
+                # F-053 (R10, R11, R15): el delegado, la partida de
+                # delegación de su obra de registro, o el motivo.
+                r = delegacion[int(l["recurso_ide"])](l["es_postventa"])
+                p = r if isinstance(r, Propuesta) else None
+                de = nodos_pv if l["es_postventa"] else nodos
+                objetos[l["clave"]] = p
+                propuestas[l["clave"]] = asdict(p) if p else None
+                mayores[l["clave"]] = mayor_inicial(p, de, l["categoria"])
+                if p is None:
+                    motivos[l["clave"]] = r
+                continue
             if l["es_postventa"]:
                 p = (Propuesta(partida_pv["ide"], partida_pv["cod"],
                                partida_pv["res"], "postventa")
@@ -1421,6 +1437,41 @@ class RegistroPipeline:
         if motivos_vin:
             salida["motivos_vinculados"] = motivos_vin
         return salida
+
+    # ------------------------------------------------------------- #
+    def _propuesta_delegacion(self, lineas: list[dict], origen: ObraEntrada,
+                              nodos: dict, catalogo_pv) -> dict:
+        """F-053 (R10, R11, R15; design §7.6): `{recurso: f(es_postventa) ->
+        Propuesta | motivo}` de los delegados de `lineas`. Con F-053
+        encendida, UNA lectura de horas (el tipo del recurso); las cuentas
+        del presupuesto, una por obra y solo si algún delegado las pide (la
+        de origen o, en postventa, la de postventa)."""
+        aj = ajustes_de(self._st)
+        recursos = sorted({int(l["recurso_ide"]) for l in lineas
+                           if l["recurso_ide"]})
+        if aj is None or not recursos:
+            return {}
+        horas = self._cli.horas_de_recursos(recursos)
+        cuentas: dict[int, dict] = {}
+
+        def de_obra(obra: ObraEntrada | None, de: dict, motivo: str | None):
+            if obra is None:
+                return motivo
+            if int(obra.ide) not in cuentas:
+                cuentas[int(obra.ide)] = self._cli.cuentas_del_presupuesto(
+                    int(obra.ide))
+            return partida_de_delegacion(
+                de, cuentas[int(obra.ide)], aj.partidas, aj.subcuenta,
+                obra=obra.codigo)
+
+        def propuesta(es_postventa: bool):
+            if es_postventa:
+                return de_obra(catalogo_pv.obra, catalogo_pv.nodos,
+                               catalogo_pv.motivo)
+            return de_obra(origen, nodos, None)
+
+        return {r: propuesta for r in recursos
+                if es_delegado(tipo_de(horas, r), aj.tipos)}
 
     # ------------------------------------------------------------- #
     def ejecutar(self, *, obra: ObraEntrada, lineas: list[LineaEntrada],
