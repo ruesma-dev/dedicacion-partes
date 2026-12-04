@@ -673,6 +673,18 @@ body.col-resizing { cursor: col-resize !important; user-select: none !important;
    las filas. Ninguna celda lleva borde arriba ni a la izquierda: no salen
    dobles. Va tras `.modal .tabla-reg`, que tiene la misma especificidad. */
 .zona-traer .tabla-reg { border-collapse: separate; border-spacing: 0; }
+/* F-070 (R16, D3): «Registrar en Sigrid» en las mismas tres zonas (solo
+   pintarModalPreflight pinta `.zona-registro`): título y detalle del paquete
+   arriba, obras, avisos y sobrantes en la zona, el pie abajo. Mismas reglas
+   que las de F-054 R48, con su nombre. */
+.modal:has(> .zona-registro) { display: flex; flex-direction: column;
+  overflow: hidden; }
+.modal:has(> .zona-registro) > * { flex: none; }
+.modal:has(> .zona-registro) > .zona-registro { flex: 0 1 auto; min-height: 0;
+  overflow: auto; }
+.zona-registro thead { position: sticky; top: 0; z-index: 2;
+  background: var(--paper); }
+.zona-registro .tabla-reg { border-collapse: separate; border-spacing: 0; }
 
 /* ---------- Diálogo «Completar al 100 %» (F-029) ---------- */
 .modal #completar-obra { width: 100%; }

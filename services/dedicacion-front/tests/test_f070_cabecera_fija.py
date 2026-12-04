@@ -505,7 +505,8 @@ def test_f070_r16_titulo_arriba_obras_en_la_zona_y_pie_abajo():
     assert antes == ("<h2>Registrar en Sigrid · sep 2026 · 3 trabajadores"
                      '</h2><p class="detalle-paquete">D</p>')
     assert dentro.startswith("<h3>Obra 0694 · Obra</h3>")
-    for texto in ("<h3>Obra 0700 · Obra</h3>", '<div class="aviso-pruebas">',
+    assert dentro.count("<h3>Obra 0700 · Obra</h3>") == 1
+    for texto in ('<div class="aviso-pruebas">',
                   '<table class="tabla-reg"><thead>', '<div class="conflicto">',
                   "<h4>INCIDENCIAS</h4>", "<h4>RACHAS</h4>",
                   "<h4>CIERRES</h4>"):

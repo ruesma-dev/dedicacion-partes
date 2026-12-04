@@ -4144,7 +4144,13 @@ async function repreflightPartida(obraIde) {
     registro.cero = new Set([...document.querySelectorAll(".chk-cero:checked")]
       .map((c) => c.value));
     registro.pf = obraIde ? unirPreflight(registro.pf, pf, obraIde) : pf;
+    // F-070 (R17, D4): el repintado no vuelve arriba: la zona nueva se queda
+    // donde estaba la de antes.
+    const zona = $("#registro-zona");
+    const desplazada = zona ? zona.scrollTop : 0;
     pintarModalPreflight(registro.pf);
+    const zonaNueva = $("#registro-zona");
+    if (zonaNueva) zonaNueva.scrollTop = desplazada;
     const nuevo = $("#btn-ejecutar-registro");
     if (registro.analizando.size && nuevo) {
       nuevo.disabled = true; nuevo.textContent = "Analizando…";
@@ -4392,6 +4398,11 @@ function pintarModalPreflight(pf) {
     ? cabeceraPaquete(registro.paquete, registro.paquete.nombres || []) : null;
   let html = `<h2>Registrar en Sigrid · ${MESES[state.mes - 1]} ${state.anio}` +
     `${paq ? paq.titulo : ""}</h2>${paq ? paq.detalle : ""}`;
+  // F-070 (R16, D3): en tres zonas, como «Sincronizar Sigrid» (F-054 R48):
+  // arriba, quietos, el título y el detalle del paquete; en medio, la zona
+  // que se desplaza, con todo lo de las obras, «No coincide» y sobrantes;
+  // abajo, el pie. La zona va hija directa de `.modal` (`abrirModal`).
+  html += `<div class="zona-registro" id="registro-zona">`;
   (pf.obras || []).forEach((o) => {
     html += `<h3>Obra ${escapeHtml(o.obra.codigo || "")} · ` +
       `${escapeHtml(o.obra.nombre || "")}</h3>`;
@@ -4531,6 +4542,7 @@ function pintarModalPreflight(pf) {
   }
   // F-054 (R33): las sobrantes; sin ellas, como antes.
   if ((pf.sobrantes || []).length) html += pintarSobrantes(pf);
+  html += `</div>`;   // F-070: cierra la zona; el pie, fuera
   html += `<div class="pie-modal">` +
     `<button class="btn secondary" onclick="cerrarModal()">Cancelar</button>` +
     `<button class="btn primary" id="btn-ejecutar-registro">Registrar</button></div>`;

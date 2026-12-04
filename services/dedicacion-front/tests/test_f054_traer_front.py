@@ -1178,7 +1178,11 @@ def test_f054_r48_solo_dos_reglas_sticky():
     `.modal`, `thead`, `.filterable` o `.filter-row` en general."""
     fijas = [(s, d) for s, d in _reglas_css()
              if "sticky" in d.get("position", "")]
-    assert [s for s, _ in fijas] == [[".topbar"], SELECTORES_R48["cabecera"]]
+    # Enmienda de F-070 (R19): la lista cerrada gana la cabecera de la zona
+    # de trabajadores y la de la ventana de registro.
+    assert [s for s, _ in fijas] == [[".topbar"], [".panel-tabla thead"],
+                                     SELECTORES_R48["cabecera"],
+                                     [".zona-registro thead"]]
     assert {k: fijas[0][1][k] for k in ("position", "top", "z-index")} == {
         "position": "sticky", "top": "0", "z-index": "20"}
 
