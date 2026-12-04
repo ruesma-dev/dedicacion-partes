@@ -14,10 +14,14 @@ que mirar en cada uno. Sin registrar nada en Sigrid.
    `python main.py` (puerto 8080). Abrir `http://localhost:8080` en Chrome o
    Edge actuales, con **recarga forzada** (Ctrl+F5) para no usar el CSS de
    caché.
-4. El transfer local, si se abre «Registrar en Sigrid», en modo pruebas
-   (`OBRA_PRUEBAS_FORZAR=true`, el de siempre en local).
-5. Elegir un mes con **30 trabajadores o más**, alguno con varias obras, una
-   incidencia y recursos vinculados (F-044).
+4. Transfer en local (desde `services/dedicacion-transfer`, con su `.env`):
+   `python main.py` (puerto 8006), en modo pruebas (`OBRA_PRUEBAS_FORZAR=true`,
+   el de siempre en local); antes, `curl -s http://localhost:8006/health` debe
+   dar `"modo_pruebas": true` (si no, PARA). Solo hace falta para el paso 7.
+5. Mes: **Abril 2028** de la base local (el de la prueba del humano del
+   2026-12-04: 166 trabajadores, un delegado al 60/40 en dos obras con sus
+   vinculados y caja). Si no tiene ninguna incidencia, añadir una a cualquier
+   trabajador antes del paso 6.
 
 ## Pasos
 

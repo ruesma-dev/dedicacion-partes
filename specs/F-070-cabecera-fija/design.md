@@ -69,7 +69,7 @@ No hay lógica de negocio: nada decide qué se registra (`docs/CONVENTIONS.md`,
   más se rompe, **PARA** y `blocked`.
 - `docs/ARCHITECTURE.md`, sección `dedicacion-front`: un párrafo (R20).
 
-## 5. Diseño (D1 y D2 decididas; D3-D6 en (a), pendientes)
+## 5. Diseño (D1-D6 decididas el 2026-12-04; D3-D6 en (a))
 
 ### 5.1 `styles.css`
 
@@ -163,7 +163,7 @@ vinculados (120-250 px) puede ocupar la zona entera. Con 1920×1080 (~950 px)
 quedan ~535 px (≈ 12). Por debajo de 240 px de zona, la página vuelve a
 desplazarse entera (R5).
 
-## 7. Si el humano elige otra opción
+## 7. Lo que cambiaría con las opciones no elegidas (descartadas el 2026-12-04)
 
 - **D3 (b)**: fuera R16, R17 y `.zona-registro` de R19. **D3 (c)**: descartada
   en F-054 (`c9611c3`): «se subía al borde».

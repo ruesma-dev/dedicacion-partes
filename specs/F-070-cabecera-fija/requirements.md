@@ -7,9 +7,9 @@ Spec pedida el 2026-12-04 y **rehecha el mismo día** con la respuesta del
 humano a D1: «f70 d1 todo el paquete superior. es poner un scroll dentro del
 paquete donde estan los nombres y que baje eso». Solo front (design §1).
 
-D1 y D2 están decididas (design §12). Los requisitos marcados `[Dn]` con D3-D6
-siguen la opción recomendada, **pendiente de confirmar**; si el humano elige
-otra, el líder los reescribe con el design §7 antes de `spec_aprobada`.
+D1-D6 decididas (design §12): D1 y D2 por el humano; D3-D6 en la (a), con su
+«ok» del 2026-12-04. Los requisitos marcados `[Dn]` siguen esas opciones;
+`spec_aprobada` 2026-12-04.
 
 Sin capa e2e (`harness/servicios.json` no la declara): lo que solo se ve en
 el navegador va con test estático **y** la MANUAL M1 (design §9).
