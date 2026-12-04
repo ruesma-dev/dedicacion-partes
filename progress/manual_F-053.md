@@ -23,7 +23,7 @@ la fase solo hace tres `SELECT` parametrizados (partes del año de GG, líneas
 del de la marca por mes y recurso, y cuántas `porcentajes:` de delegados).
 
 Esperado:
-- «de delegación (marca 'COSTE DELEGACI'): 1», y es `PT26/00109`, `est` En registro.
+- «de delegación (marca 'COSTE DELEGACI' o synckey del alta): 1», y es `PT26/00109`, `est` En registro.
 - «… en 2026, en cualquier parte: 0» (ninguna línea de delegado registrada
   por la plataforma).
 
@@ -103,11 +103,12 @@ Esperado:
 ## M4 · R28 · Revisión con Administración y limpieza
 
 Revisar M3 en la pantalla de Sigrid con Administración y anotar aquí su
-conformidad. Pedirles además (D2, design §9) que **no cambien la descripción**
-del parte de delegación del año («COSTE DELEGACI»): el transfer lo reconoce
-solo por ella y, si la cambian, la obra entera queda sin registrar
-(`docs/INTEGRACION.md` §7), salvo que el humano decida D2 bis (reconocer
-también por `hmo.synckey` el parte que crea el transfer). Limpiar las líneas solo con el OK del humano:
+conformidad. El parte que crea el transfer se reconoce también por su
+`hmo.synckey` (D2 bis): Administración puede cambiar su descripción. Pedirles
+solo (D2, design §9) que **no quiten «COSTE DELEGACI»** de la descripción de
+`PT26/00109`, que crearon a mano y no tiene `synckey`: sin la marca, el
+transfer dejaría de verlo y crearía otro parte de delegación de 2026
+(`docs/INTEGRACION.md` §7). Limpiar las líneas solo con el OK del humano:
 
 ```
 .venv/Scripts/python.exe prueba_escritura_porcentajes.py limpiar

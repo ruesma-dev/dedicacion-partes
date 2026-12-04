@@ -1499,10 +1499,15 @@ Réplica del patrón validado en `partes-transfer`. Contrato de dos fases:
     - **El parte de delegación del año A**: el parte de trabajo de obra (sin
       recurso) de la obra `DELEGACION_OBRA_COD` (`GG`) de la empresa, con
       `hmo.ano` = A y `DELEGACION_PARTE_MARCA` («COSTE DELEGACI», sin la
-      letra acentuada) en su descripción, **en cualquier mes**. Uno En
+      letra acentuada) en su descripción **o** la `hmo.synckey` del alta del
+      transfer de ese año (`porcentajes:delegacion:A`; la de otro año no
+      cuenta), **en cualquier mes**. El que crea el transfer se sigue
+      reconociendo aunque Administración lo renombre; uno creado a mano
+      (como `PT26/00109`, sin `synckey`) depende solo de su descripción. Uno En
       registro es el destino; cerrado, sus líneas se omiten
       (`parte_cerrado`) sin complementario; dos o más, se omiten por
-      ambiguo. **Nunca el primero.** Se lee una vez por petición o lote, y
+      ambiguo, también si uno se reconoce por la marca y otro por la
+      `synckey`. **Nunca el primero.** Se lee una vez por petición o lote, y
       ninguna sin delegados.
     - **Si el año no tiene ninguno, el transfer lo crea** (lo anuncia el
       preflight): cabecera como la de Administración (la obra y su centro,
