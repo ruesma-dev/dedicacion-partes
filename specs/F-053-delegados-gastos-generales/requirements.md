@@ -7,9 +7,9 @@ Pedido por Dir. Admón. (2026-10-08) y concretado por Administración
 (2026-12-01): las líneas de los dos delegados van a UN parte por año, cada
 una a su obra e imputada a la partida CP.7/CP.07 de esa obra. Absorbe F-082.
 
-**Decididas el 2026-12-04** D1 (b), D3 (b), D5 (b) y D4, D6-D16 (a).
-**Abierta: D2** (cómo se reconoce el parte; design §9). Los R con «(D2)»
-siguen la recomendación.
+**Decididas el 2026-12-04** D1 (b), D3 (b), D5 (b) y D2, D4, D6-D16 (a)
+(D2 con el «ok» del humano a la recomendación; design §9). Los R con «(D2)»
+siguen la (a).
 
 ## 0. Lo que hay (`progress/explore_F-053.md`)
 

@@ -203,8 +203,8 @@ Sus vinculados reciben la del titular por el paso `titular` de hoy.
 | D15 Lo metido a mano | (a) solo con pisado confirmado; (b) adoptarlo con nuestra `synckey` | (a) | 2026-12-04, «a lo demas» → (a) |
 | D16 Incidencias de un delegado | (a) como hoy; (b) al parte de delegación | (a) | 2026-12-04, «a lo demas» → (a) |
 
-Sigue abierta **D2**; con Administración solo queda confirmar que no
-cambiará la descripción del parte (de ella depende D2).
+Todas decididas. Pendiente con dueño (el humano, MANUAL M4 y «⚠»): que
+Administración confirme que no cambiará la descripción del parte (D2).
 
 ## 10. Frontera
 
