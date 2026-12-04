@@ -302,8 +302,8 @@ def fase_delegacion(cli: SigridWriteClient, st, ano: int,
         print(f"Líneas de los partes de delegación (parte, mes, recurso): "
               f"{len(filas)} grupos")
         for f in filas:
-            print("  ", json.dumps(_no_vacio(f), ensure_ascii=False,
-                                   default=str))
+            # Solo números (parte, mes, recurso, cuentas): sin texto.
+            print("  ", json.dumps(_no_vacio(f), default=str))
     tipos = sorted(aj.tipos)
     n = cli._read(
         "SELECT COUNT(*) AS n FROM hmores h JOIN res r ON r.ide = h.reside "
