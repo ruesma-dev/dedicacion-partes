@@ -3,7 +3,7 @@
  "criterio": "codigo_1",
  "fiable": true,
  "feature": "F-053",
- "sha": "58c04207c30aa06af4d2d1aef70468ad20365cc0",
+ "sha": "1deaa72c1513fe0c0959fa8e3e6a0e9cdbc64ada",
  "nivel": "critico",
  "regla": {
   "por_linea": true,
@@ -13,8 +13,8 @@
   "origen": "nivel"
  },
  "semilla": 20261030,
- "generados": 308,
- "candidatos": 191,
+ "generados": 307,
+ "candidatos": 190,
  "evaluados": [
   {
    "fichero": "services/dedicacion-api/application/registro_sigrid.py",
@@ -149,7 +149,7 @@
    "operador": "logico",
    "original": "[a for a in pendientes if a.delegado and clave(a) == clave_p],",
    "mutado": "[a for a in pendientes if a.delegado or clave(a) == clave_p],",
-   "veredicto": "superviviente"
+   "veredicto": "muerto"
   },
   {
    "fichero": "services/dedicacion-transfer/application/pipelines/registro_pipeline.py",
@@ -158,7 +158,7 @@
    "operador": "logico",
    "original": "if v.delegado and clave(v) == clave_p],",
    "mutado": "if v.delegado or clave(v) == clave_p],",
-   "veredicto": "superviviente"
+   "veredicto": "muerto"
   },
   {
    "fichero": "services/dedicacion-transfer/application/pipelines/registro_pipeline.py",
@@ -203,7 +203,7 @@
    "operador": "ternario",
    "original": "\"%s\", \"creado\" if p.creado else \"de otro, se usa\", p.cod,",
    "mutado": "\"%s\", \"creado\" if not p.creado else \"de otro, se usa\", p.cod,",
-   "veredicto": "superviviente"
+   "veredicto": "muerto"
   },
   {
    "fichero": "services/dedicacion-transfer/application/pipelines/registro_pipeline.py",
@@ -239,7 +239,7 @@
    "operador": "logico",
    "original": "a.partida_metodo = linea.propuesta_metodo or \"delegacion\"",
    "mutado": "a.partida_metodo = linea.propuesta_metodo and \"delegacion\"",
-   "veredicto": "superviviente"
+   "veredicto": "muerto"
   },
   {
    "fichero": "services/dedicacion-transfer/application/pipelines/registro_pipeline.py",
@@ -284,6 +284,15 @@
    "operador": "comparacion",
    "original": "if a.delegado and not (linea.var_paride is not None",
    "mutado": "if a.delegado and not (linea.var_paride is None",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/pipelines/registro_pipeline.py",
+   "linea": 934,
+   "col": 41,
+   "operador": "comparacion",
+   "original": "obra_pv if a.destino == \"postventa\" else origen, aj)",
+   "mutado": "obra_pv if a.destino != \"postventa\" else origen, aj)",
    "veredicto": "muerto"
   },
   {
@@ -392,7 +401,7 @@
    "operador": "ternario",
    "original": "de = nodos_pv if l[\"es_postventa\"] else nodos",
    "mutado": "de = nodos_pv if not l[\"es_postventa\"] else nodos",
-   "veredicto": "superviviente"
+   "veredicto": "muerto"
   },
   {
    "fichero": "services/dedicacion-transfer/application/pipelines/registro_pipeline.py",
@@ -419,6 +428,15 @@
    "operador": "comparacion",
    "original": "if int(obra.ide) not in cuentas:",
    "mutado": "if int(obra.ide) in cuentas:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/pipelines/registro_pipeline.py",
+   "linea": 1485,
+   "col": 15,
+   "operador": "negacion",
+   "original": "if es_postventa:",
+   "mutado": "if not es_postventa:",
    "veredicto": "muerto"
   },
   {
@@ -455,15 +473,6 @@
    "operador": "not",
    "original": "if not titular.paride:",
    "mutado": "if titular.paride:",
-   "veredicto": "superviviente"
-  },
-  {
-   "fichero": "services/dedicacion-transfer/application/pipelines/registro_vinculados.py",
-   "linea": 682,
-   "col": 15,
-   "operador": "negacion",
-   "original": "if av.delegado:",
-   "mutado": "if not av.delegado:",
    "veredicto": "muerto"
   },
   {
@@ -477,11 +486,11 @@
   },
   {
    "fichero": "services/dedicacion-transfer/application/services/delegacion.py",
-   "linea": 103,
-   "col": 43,
-   "operador": "logico",
-   "original": "return tuple(x.strip() for x in (texto or \"\").split(\",\") if x.strip())",
-   "mutado": "return tuple(x.strip() for x in (texto and \"\").split(\",\") if x.strip())",
+   "linea": 48,
+   "col": 23,
+   "operador": "entero",
+   "original": "MES_PARTE_DELEGACION = 12",
+   "mutado": "MES_PARTE_DELEGACION = 13",
    "veredicto": "muerto"
   },
   {
@@ -567,11 +576,11 @@
   },
   {
    "fichero": "services/dedicacion-transfer/application/services/delegacion.py",
-   "linea": 218,
-   "col": 7,
-   "operador": "not",
-   "original": "if not suyos:",
-   "mutado": "if suyos:",
+   "linea": 214,
+   "col": 18,
+   "operador": "comparacion",
+   "original": "if len(suyos) > 1:",
+   "mutado": "if len(suyos) >= 1:",
    "veredicto": "muerto"
   },
   {
@@ -612,6 +621,15 @@
   },
   {
    "fichero": "services/dedicacion-transfer/application/services/delegacion.py",
+   "linea": 228,
+   "col": 35,
+   "operador": "booleano",
+   "original": "delegacion=True)",
+   "mutado": "delegacion=False)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/delegacion.py",
    "linea": 239,
    "col": 25,
    "operador": "logico",
@@ -644,24 +662,6 @@
    "operador": "logico",
    "original": "if n.es_hoja and n.activa",
    "mutado": "if n.es_hoja or n.activa",
-   "veredicto": "muerto"
-  },
-  {
-   "fichero": "services/dedicacion-transfer/application/services/delegacion.py",
-   "linea": 263,
-   "col": 36,
-   "operador": "comparacion",
-   "original": "and (normalize_code(n.cod) in cods",
-   "mutado": "and (normalize_code(n.cod) not in cods",
-   "veredicto": "muerto"
-  },
-  {
-   "fichero": "services/dedicacion-transfer/application/services/delegacion.py",
-   "linea": 264,
-   "col": 14,
-   "operador": "logico",
-   "original": "or _por_cuenta(cuentas.get(int(n.ide)), sub))),",
-   "mutado": "and _por_cuenta(cuentas.get(int(n.ide)), sub))),",
    "veredicto": "muerto"
   },
   {
@@ -711,11 +711,20 @@
   },
   {
    "fichero": "services/dedicacion-transfer/application/services/lecturas_lote.py",
-   "linea": 559,
+   "linea": 313,
    "col": 11,
    "operador": "negacion",
-   "original": "if aj is None or self._horas is None:",
-   "mutado": "if not (aj is None or self._horas is None):",
+   "original": "if pares:",
+   "mutado": "if not pares:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/lecturas_lote.py",
+   "linea": 366,
+   "col": 32,
+   "operador": "comparacion",
+   "original": "if ajustes_de(settings) is not None:",
+   "mutado": "if ajustes_de(settings) is None:",
    "veredicto": "muerto"
   },
   {
@@ -746,13 +755,13 @@
    "veredicto": "muerto"
   },
   {
-   "fichero": "services/dedicacion-transfer/domain/models/registro_models.py",
-   "linea": 373,
-   "col": 21,
-   "operador": "booleano",
-   "original": "delegado: bool = False",
-   "mutado": "delegado: bool = True",
-   "veredicto": "superviviente"
+   "fichero": "services/dedicacion-transfer/infrastructure/sigrid/sigrid_write_client.py",
+   "linea": 215,
+   "col": 46,
+   "operador": "logico",
+   "original": "self._marca_deleg = (marca_delegacion or \"\").strip() or None",
+   "mutado": "self._marca_deleg = (marca_delegacion and \"\").strip() or None",
+   "veredicto": "muerto"
   },
   {
    "fichero": "services/dedicacion-transfer/infrastructure/sigrid/sigrid_write_client.py",
@@ -774,11 +783,11 @@
   },
   {
    "fichero": "services/dedicacion-transfer/infrastructure/sigrid/sigrid_write_client.py",
-   "linea": 616,
-   "col": 19,
+   "linea": 711,
+   "col": 48,
    "operador": "comparacion",
-   "original": "if resides is None:",
-   "mutado": "if resides is not None:",
+   "original": "est=None if f[\"est\"] is None else int(f[\"est\"]),",
+   "mutado": "est=None if f[\"est\"] is not None else int(f[\"est\"]),",
    "veredicto": "muerto"
   },
   {
@@ -792,11 +801,11 @@
   },
   {
    "fichero": "services/dedicacion-transfer/infrastructure/sigrid/sigrid_write_client.py",
-   "linea": 773,
-   "col": 21,
-   "operador": "comparacion",
-   "original": "if clave in out:",
-   "mutado": "if clave not in out:",
+   "linea": 770,
+   "col": 50,
+   "operador": "aritmetico",
+   "original": "\"ORDER BY hmo.ide DESC\", obras + anos + [self._tip])",
+   "mutado": "\"ORDER BY hmo.ide DESC\", obras + anos - [self._tip])",
    "veredicto": "muerto"
   },
   {
@@ -806,6 +815,15 @@
    "operador": "logico",
    "original": "paride=int(f[\"paride\"] or 0),",
    "mutado": "paride=int(f[\"paride\"] and 0),",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/infrastructure/sigrid/sigrid_write_client.py",
+   "linea": 1164,
+   "col": 11,
+   "operador": "not",
+   "original": "if not obra.empresa:",
+   "mutado": "if obra.empresa:",
    "veredicto": "muerto"
   },
   {
@@ -824,7 +842,7 @@
    "operador": "entero",
    "original": "cenide = int(getattr(obra, \"cenide\", 0) or 0)",
    "mutado": "cenide = int(getattr(obra, \"cenide\", 0) or 1)",
-   "veredicto": "superviviente"
+   "veredicto": "muerto"
   },
   {
    "fichero": "services/dedicacion-transfer/infrastructure/sigrid/sigrid_write_client.py",
@@ -837,11 +855,20 @@
   },
   {
    "fichero": "services/dedicacion-transfer/prueba_escritura_porcentajes.py",
-   "linea": 142,
-   "col": 19,
-   "operador": "entero",
-   "original": "REGISTRO_RECURSO = 993001",
-   "mutado": "REGISTRO_RECURSO = 993002",
+   "linea": 243,
+   "col": 33,
+   "operador": "booleano",
+   "original": "\"es_postventa\": False} for n, r in enumerate(recursos)])",
+   "mutado": "\"es_postventa\": True} for n, r in enumerate(recursos)])",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/prueba_escritura_porcentajes.py",
+   "linea": 248,
+   "col": 42,
+   "operador": "logico",
+   "original": "p = out[\"propuestas\"].get(str(n)) or {}",
+   "mutado": "p = out[\"propuestas\"].get(str(n)) and {}",
    "veredicto": "muerto"
   },
   {
@@ -855,21 +882,21 @@
   },
   {
    "fichero": "services/dedicacion-transfer/prueba_escritura_porcentajes.py",
-   "linea": 271,
-   "col": 26,
-   "operador": "ternario",
-   "original": "cod = (aj.obra_cod if real or not st.obra_pruebas_forzar",
-   "mutado": "cod = (aj.obra_cod if not (real or not st.obra_pruebas_forzar)",
+   "linea": 268,
+   "col": 10,
+   "operador": "comparacion",
+   "original": "if aj is None:",
+   "mutado": "if aj is not None:",
    "veredicto": "muerto"
   },
   {
    "fichero": "services/dedicacion-transfer/prueba_escritura_porcentajes.py",
-   "linea": 274,
-   "col": 7,
-   "operador": "veracidad",
-   "original": "if obra is None:",
-   "mutado": "if not obra:",
-   "veredicto": "superviviente"
+   "linea": 288,
+   "col": 36,
+   "operador": "comparacion",
+   "original": "marca = \"DELEGACIÓN \" if p in deleg else \"\"",
+   "mutado": "marca = \"DELEGACIÓN \" if p not in deleg else \"\"",
+   "veredicto": "muerto"
   },
   {
    "fichero": "services/dedicacion-transfer/prueba_escritura_porcentajes.py",
@@ -882,21 +909,12 @@
   },
   {
    "fichero": "services/dedicacion-transfer/prueba_escritura_porcentajes.py",
-   "linea": 305,
-   "col": 62,
-   "operador": "booleano",
-   "original": "print(\"  \", json.dumps(_no_vacio(f), ensure_ascii=False,",
-   "mutado": "print(\"  \", json.dumps(_no_vacio(f), ensure_ascii=True,",
-   "veredicto": "superviviente"
-  },
-  {
-   "fichero": "services/dedicacion-transfer/prueba_escritura_porcentajes.py",
    "linea": 316,
-   "col": 63,
-   "operador": "entero",
+   "col": 56,
+   "operador": "ternario",
    "original": "f\"en {ano}, en cualquier parte: {n[0]['n'] if n else 0}\")",
-   "mutado": "f\"en {ano}, en cualquier parte: {n[0]['n'] if n else 1}\")",
-   "veredicto": "superviviente"
+   "mutado": "f\"en {ano}, en cualquier parte: {n[0]['n'] if not n else 0}\")",
+   "veredicto": "muerto"
   },
   {
    "fichero": "services/dedicacion-transfer/prueba_escritura_porcentajes.py",
@@ -909,30 +927,12 @@
   },
   {
    "fichero": "services/dedicacion-transfer/prueba_escritura_porcentajes.py",
-   "linea": 418,
-   "col": 30,
-   "operador": "logico",
-   "original": "ano, mes, incidencias or [], cierres)))",
-   "mutado": "ano, mes, incidencias and [], cierres)))",
-   "veredicto": "muerto"
-  },
-  {
-   "fichero": "services/dedicacion-transfer/prueba_escritura_porcentajes.py",
-   "linea": 423,
-   "col": 14,
-   "operador": "aritmetico",
-   "original": "+ (f\" DELEGACIÓN obra={p.obra_cod} aviso={p.aviso}\"",
-   "mutado": "- (f\" DELEGACIÓN obra={p.obra_cod} aviso={p.aviso}\"",
-   "veredicto": "muerto"
-  },
-  {
-   "fichero": "services/dedicacion-transfer/prueba_escritura_porcentajes.py",
    "linea": 424,
    "col": 20,
    "operador": "ternario",
    "original": "if p.delegacion else \"\"))",
    "mutado": "if not p.delegacion else \"\"))",
-   "veredicto": "superviviente"
+   "veredicto": "muerto"
   },
   {
    "fichero": "services/dedicacion-transfer/prueba_escritura_porcentajes.py",
@@ -990,15 +990,6 @@
   },
   {
    "fichero": "services/dedicacion-transfer/prueba_escritura_porcentajes.py",
-   "linea": 751,
-   "col": 23,
-   "operador": "not",
-   "original": "if por_recurso and not 0.0 < args.porcentaje <= 1.0:",
-   "mutado": "if por_recurso and 0.0 < args.porcentaje <= 1.0:",
-   "veredicto": "muerto"
-  },
-  {
-   "fichero": "services/dedicacion-transfer/prueba_escritura_porcentajes.py",
    "linea": 782,
    "col": 40,
    "operador": "ternario",
@@ -1013,7 +1004,7 @@
    "operador": "entero",
    "original": "pipeline, args.obra[0], args.recurso,",
    "mutado": "pipeline, args.obra[1], args.recurso,",
-   "veredicto": "superviviente"
+   "veredicto": "muerto"
   },
   {
    "fichero": "services/dedicacion-transfer/prueba_escritura_porcentajes.py",
@@ -1031,7 +1022,7 @@
    "operador": "aritmetico",
    "original": "args.registro + n for n in range(len(args.recurso))]",
    "mutado": "args.registro - n for n in range(len(args.recurso))]",
-   "veredicto": "superviviente"
+   "veredicto": "muerto"
   },
   {
    "fichero": "services/dedicacion-transfer/prueba_escritura_porcentajes.py",
@@ -1040,7 +1031,7 @@
    "operador": "ternario",
    "original": "if por_recurso else None)",
    "mutado": "if not por_recurso else None)",
-   "veredicto": "superviviente"
+   "veredicto": "muerto"
   },
   {
    "fichero": "services/dedicacion-transfer/prueba_escritura_porcentajes.py",

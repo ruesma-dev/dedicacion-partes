@@ -254,3 +254,16 @@ def test_f053_r22_la_relectura_del_alta_normal_no_elige_el_de_delegacion():
     with pytest.raises(RuntimeError, match="En registro tras el alta"):
         pl.ejecutar(obra=OBRA, lineas=[l])
     assert cli.insertadas() == []
+
+
+# ------------- la propuesta del script, para la obra (no postventa) ---------- #
+def test_f053_t15_la_propuesta_del_script_es_de_obra():
+    """Superviviente de la 2.ª campaña (`"es_postventa": False` → `True`):
+    el script pide la propuesta de la obra, no la de postventa."""
+    class Pl:
+        def proponer(self, **kw):
+            self.pedido = kw
+            return {"ok": True, "propuestas": {}, "motivos": {}}
+    pl = Pl()
+    script._peticion_recursos(pl, "0694", [537, 538], 0.2, 993001, 2026, 11)
+    assert [l["es_postventa"] for l in pl.pedido["lineas"]] == [False, False]
