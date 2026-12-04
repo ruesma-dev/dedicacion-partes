@@ -173,8 +173,9 @@ def test_f053_t15_preflight_marca_el_parte_de_delegacion(capsys):
     assert script.fase_preflight(Pl(), SettingsF053(), 2026, 11,
                                  peticion={"obra": OBRA, "lineas": []}) is pf
     out = capsys.readouterr().out
-    assert "existe=False cod=PT26/00901 DELEGACIÓN obra=GG aviso=alta" in out
-    assert "cod=PT26/00394\n" in out
+    assert ("Parte 2026/12: existe=False cod=PT26/00901 DELEGACIÓN obra=GG "
+            "aviso=alta") in out
+    assert "Parte 2026/11: existe=True cod=PT26/00394\n" in out
 
 
 # ------------------------ 21, 22 y 23 · `main` ------------------------------- #
@@ -319,3 +320,84 @@ def test_f053_r15_postventa_sin_definida_omitida_cubre_sus_partidas():
         hora="MADM", can=0.2, fec=20261130, paride=7001)
     assert cubierta(m, coberturas_de(pf, lineas)[A], cod_pv=OBRA_POSTVENTA,
                     cod_var="VAR", modo_pruebas=False, reconocidas=set())
+
+
+# =============== campaña 5 (D2 bis, b36098a): sus supervivientes ============= #
+# ---- 1 · el cierre de racha de M−1 mira la `synckey` del año (no el mes) ---- #
+def test_f053_d2bis_el_cierre_de_racha_no_cae_en_el_renombrado():
+    """Superviviente 1 de la 5.ª campaña (`ano=k[1]` → `k[2]`): la clave de
+    los partes de M−1 es `(obride, ano, mes)`; con el mes, la `synckey` del
+    alta no casaría y el cierre elegiría el parte de delegación renombrado,
+    de `ide` mayor."""
+    from application.pipelines.registro_pipeline import RegistroPipeline
+    from domain.models.registro_models import ContextoRachas
+
+    from tests.conftest import linea_definida
+    from tests.test_f062_pipeline_rachas import OBRA as OBRA62
+    from tests.test_f062_pipeline_rachas import ClienteInc, _cli
+    from tests.test_f062_pipeline_rachas import _l as _l62
+
+    class ConRenombrado(ClienteInc):
+        def partes_de_periodos(self, obrides, periodos):
+            out = super().partes_de_periodos(obrides, periodos)
+            return {k: [*v, ParteSigrid(990, "PT26/00990", REG, "Parte GG",
+                                        "porcentajes:delegacion:2026")]
+                    for k, v in out.items()}
+
+    sep = [_l62(51, 20260915, sk="porcentajes:inc:3:ini", obride=555001,
+                cenide=555101, paride=0, caaide=0, parte_emp=1)]
+    cli = _cli(sep, ConRenombrado)
+    pf = RegistroPipeline(cliente=cli, settings=SettingsF053(),
+                          contexto=ContextoRachas(cierres_recursos=[200])
+                          ).preflight(obra=OBRA62, lineas=[linea_definida(
+                              registro_id=1, mes=11)], incidencias=[])
+    [c] = pf.cierres_racha
+    assert (c.accion, c.hmoide) == ("escribir", 777)
+
+
+# ----- 3 · el vinculado solo entra en el ámbito de su parte (obra y mes) ----- #
+def test_f053_r22_el_vinculado_no_choca_en_el_parte_de_otro_mes():
+    """Superviviente 3 de la 5.ª campaña (`not v.delegado and clave(v) ==
+    clave_p` → `or`): el vinculado de una línea de noviembre solo se mide en
+    el mensual de noviembre. La identidad no compara obra ni mes (son del
+    parte), así que, metido en el ámbito de octubre, chocaría con la línea
+    de ese vinculado en el parte de octubre."""
+    p10 = ParteSigrid(393, "PT26/00393", REG, "Parte OBRA 0694")
+
+    def conflictos(hmo):
+        cli = ClienteF053(_partes((694, 2026, 10, p10)), lineas={hmo: [_ml(
+            60, VIN, mes=10 if hmo == 393 else 11, can=0.9, paride=6947,
+            horide=13, hora="OTEL")]})
+        pf = _pl(cli).preflight(obra=OBRA, lineas=[
+            linea(1, OTRO, vinculados=[VinculadoEntrada(
+                recurso_ide=VIN, tipo="TF", cod="TF0014")]),
+            linea(2, OTRO, mes=10)])
+        return [(c.motivo, c.parte_cod) for c in pf.conflictos if c.vinculado]
+
+    assert conflictos(393) == []
+    assert conflictos(394) == [("pisado", "PT26/00394")]
+
+
+# ------- 5 · el motivo de una partida que no es de delegación la nombra ------ #
+def test_f053_r12_la_partida_ajena_se_nombra_por_su_codigo():
+    """Superviviente 5 de la 5.ª campaña (`or` → `and` en el `cod` de
+    `_partida_delegado`): una propuesta que no es hoja de la obra se omite
+    nombrándola por su código, no por su `ide`."""
+    cli = ClienteF053(_partes())
+    (a,) = _pl(cli).preflight(obra=OBRA, lineas=[linea(
+        1, A, propuesta_paride=99999, propuesta_cod="CP.9")]).acciones
+    assert a.accion == "omitir"
+    assert a.partida_no_valida == "CP.9"
+    assert a.motivo.startswith("la partida CP.9 no es la partida de")
+
+
+# -------------- 7 · los ajustes de F-053 no se cambian en marcha ------------- #
+def test_f053_r3_los_ajustes_de_delegacion_son_inmutables():
+    """Superviviente 7 de la 5.ª campaña (`frozen=True` → `False`): los
+    ajustes limpios no se pueden cambiar después de leerlos."""
+    import dataclasses
+
+    from application.services.delegacion import ajustes_de
+    aj = ajustes_de(SettingsF053())
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        aj.marca = "OTRA"
