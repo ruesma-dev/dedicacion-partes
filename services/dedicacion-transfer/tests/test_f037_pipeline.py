@@ -610,9 +610,10 @@ def test_f037_r15_el_contrato_http_de_partes_y_acciones_es_aditivo():
     parte = dataclasses.asdict(pf.partes[0])
     assert {"estado", "complementario", "cerrados", "del_periodo",
             "aviso", "obra_cod", "cod", "ide", "existe"} <= set(parte)
+    # F-053 (D2): `res` (la descripción del parte) entra en el contrato.
     assert parte["del_periodo"] == [
-        {"ide": 9, "cod": "PT26/00009", "est": CER},
-        {"ide": 7, "cod": "PT26/00007", "est": REG}]
+        {"ide": 9, "cod": "PT26/00009", "est": CER, "res": None},
+        {"ide": 7, "cod": "PT26/00007", "est": REG, "res": None}]
     accion = dataclasses.asdict(pf.acciones[0])
     assert {"caa_ide", "caa_cod", "caa_motivo", "caa_aviso", "caa_origen",
             "caa_nota", "aviso", "motivo"} <= set(accion)
