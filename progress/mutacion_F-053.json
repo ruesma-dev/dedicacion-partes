@@ -3,7 +3,7 @@
  "criterio": "codigo_1",
  "fiable": true,
  "feature": "F-053",
- "sha": "1deaa72c1513fe0c0959fa8e3e6a0e9cdbc64ada",
+ "sha": "4792ae62b2b6c496d733c0a926cd3ebe9edd64ac",
  "nivel": "critico",
  "regla": {
   "por_linea": true,
@@ -860,7 +860,7 @@
    "operador": "booleano",
    "original": "\"es_postventa\": False} for n, r in enumerate(recursos)])",
    "mutado": "\"es_postventa\": True} for n, r in enumerate(recursos)])",
-   "veredicto": "superviviente"
+   "veredicto": "muerto"
   },
   {
    "fichero": "services/dedicacion-transfer/prueba_escritura_porcentajes.py",

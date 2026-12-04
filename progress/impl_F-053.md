@@ -1,9 +1,9 @@
 # F-053 · Informe del implementer (`critico`) · 2026-12-04
 
-**Estado: T1-T16 hechas y, en la pasada 2, los cambios de la review 1 (B1, B2,
-B3, B5, O1, O2, O4, O5; B4 lo hizo el líder) en `feature/F-053-delegados-gastos-
-generales` (worktree `porcentajes-f053`). T17 (mutación) espera a la pasada de
-campaña; T18 es del líder; M1-M6 del humano (`progress/manual_F-053.md`).**
+**Estado: T1-T17 hechas en `feature/F-053-delegados-gastos-generales` (worktree
+`porcentajes-f053`). Pasada 2: los cambios de la review 1. Pasada 3: O8 y la campaña
+de mutación (T17), con **8 supervivientes equivalentes pendientes de la aceptación
+escrita del humano**. T18 es del líder; M1-M6, del humano (`progress/manual_F-053.md`).**
 Ninguna escritura en Sigrid, ni lectura: no hizo falta ninguna.
 
 ## Hecho
@@ -18,34 +18,19 @@ Propuesta `delegacion`; nadie más elige ese parte (R22). Sin tipos, como antes 
 ## Pasada 2 · cambios de la review 1 (`progress/review_F-053.md`)
 
 - **B1 (`7e00279`)**: el vinculado de un delegado cuyo año da motivo (cerrado,
-  ambiguo, sin obra) se omite en el paso 5 con ese motivo y sin cuenta, también si su
-  titular sale `ya_registrado` (D-n, el `KeyError` de `por_ano`); `_ambitos` no crea
-  ámbito para un año sin `ParteDestino`. Tests `test_f053_r8_con_vinculados_…` (3,
-  preflight y `ejecutar` con `cli.escrito == []`) y `…_titular_ya_registrado_…`.
-- **B2 (`2ff4eb0`)**: `INTEGRACION.md` §7 dice lo que hace el código: el parte se
-  reconoce **solo por la marca**; renombrado el que creó el transfer, el preflight
-  anuncia un alta cada vez y el registro falla con «no hay ninguno tras el alta»
-  (la obra entera sin registrar). Reconocer también por `hmo.synckey` espera la
-  decisión del humano: no hecho.
-- **B3 (`e15b7f0`)**: R23, opción 1. `lineas_por_synckey_del_periodo` (traer de
-  Sigrid, `vinculados_registrados`) con la marca lee las de un parte que la lleva
-  por `h.ano/h.mes` y su obra, como `_mensuales_con_delegacion`; sin ella, el SQL
-  de siempre. Tests `test_f053_r23_vinculados_registrados_…` (2). Regla 27,
-  remisión de `#regla-traer-sigrid` e `INTEGRACION` §1 al día.
+  ambiguo, sin obra) se omite en el paso 5 con ese motivo, también si su titular sale
+  `ya_registrado`; `_ambitos` no crea ámbito para un año sin `ParteDestino`.
+- **B2 (`2ff4eb0`)**: `INTEGRACION.md` §7: el parte se reconoce **solo por la marca**
+  (renombrado, la obra entera sin registrar). Por `hmo.synckey`: decisión del humano.
+- **B3 (`e15b7f0`)**: R23, opción 1. `lineas_por_synckey_del_periodo` con la marca lee
+  por `h.ano/h.mes` y su obra, como `_mensuales_con_delegacion`. Regla 27 al día.
 - **B5 (`23a4b46`)**: `config_incompleta` exige la marca en los primeros
-  `LARGO_RES_PARTE` (128) caracteres de la descripción; `test_f053_r7_…_recorta…`
-  usa una descripción válida y comprueba que la marca sobrevive al recorte.
-  `.env.example` e `INTEGRACION` §3 lo dicen.
-- **O1, O4 (`a98a532`)**: M1 mide las dos lecturas de traer de Sigrid de 11/2026
-  con el SQL de `dev` y el de F-053, alternados, con umbral para parar; M4 explica
-  que el parte de delegación de pruebas vive en 12/2026 de la 0404 y que allí las
-  pruebas normales de diciembre saldrán «sin mensual», sin alta.
-- **O2, no se mueve (`32bfec5`, motivo en el docstring)**: `config_incompleta`
-  usa `es_parte_de_delegacion` (normalización y recorte). Llevarla a `config/`
-  obliga a importar igual esa regla de `application` o a copiarla, y la copia es
-  la divergencia que enseñan B2 y B5. `infrastructure/` ya importa de
-  `application` (`cuenta_analitica`, `propuesta_partida`).
-- **O5 (`32bfec5`)**: fuera la línea en blanco final del test de la api. **O3**: sin cambios.
+  `LARGO_RES_PARTE` (128) caracteres; `.env.example` e `INTEGRACION` §3 lo dicen.
+- **O1, O4 (`a98a532`)**: M1 cronometra las dos lecturas con y sin marca (umbral
+  para parar); M4 explica el «sin mensual» de diciembre en la 0404.
+- **O2, no se mueve (`32bfec5`)**: `config_incompleta` usa `es_parte_de_delegacion`;
+  llevarla a `config/` obliga a importarla o copiarla (motivo en el docstring).
+- **O5 (`32bfec5`)**: fuera la línea en blanco final del test de la api.
 
 RED de la pasada 2 (desde `services/dedicacion-transfer`, test escrito antes):
 ```
@@ -62,13 +47,33 @@ FAILED tests/test_f053_reglas.py::test_f053_r3_la_marca_en_los_primeros_128_cara
 1 failed, 1 passed, 51 deselected in 2.03s
 ```
 
+## Pasada 3 · O8 y T17 (campaña de mutación)
+
+- **O8 (`58c0420`)**: el alta del parte de delegación recorta `desc` con
+  `delegacion.LARGO_RES_PARTE`, la constante de la regla de arranque.
+  `stmts_crear_parte` no se toca. RED (test escrito antes, con la constante a 40):
+  ```
+  $ … tests/test_f053_cliente.py -q --tb=line -p no:cacheprovider -k recorte_del_alta
+  E   AssertionError: assert 128 == 40
+  FAILED tests/test_f053_cliente.py::test_f053_r7_el_recorte_del_alta_es_el_de_la_regla_de_arranque
+  1 failed, 21 deselected in 0.66s
+  ```
+- **T17**: tres campañas (`58c0420` → `177a111` → `4792ae6`). 23 supervivientes → 8.
+  - `test_f053_campana.py` (16 tests: `35bfb4a`, `177a111`, `4792ae6`, `906c78f`) mata 13 de ellos.
+  - Cada muerte, comprobada reaplicando el mutante en una copia. Uno se elimina quitando un `ensure_ascii` inútil (`35bfb4a`).
+  - `906c78f` cubre `app.py`, que no tiene mutantes: borrando la línea, 2 failed.
+  - Los 8 que quedan son **equivalentes**, cada uno con su demostración ejecutable y reproducidos en serie con la suite entera. Están en `progress/mutacion_F-053.md`, **pendientes de la aceptación escrita del humano**.
+- **RM7 a mano**: 6/6 ROJO (texto exacto y tests en `mutacion_F-053.md`); b2 salió
+  VERDE la primera vez: lo caza el test de la relectura tras el alta (`177a111`).
+
 ## Commits (uno por tarea, `git log dev..HEAD`)
 
 `2590d92` T1 · `10b9133` T2 · `e435378` T3 · `9e5dbb4` T4 · `2717360` T5 · `ee9b5ee`
 T6 · `2ce18b6` T7 · `a8ea7e7` T8-T12 · `49b23ed` T13 · `0e6b0ae` T14 · `96e9702`
 T15 · `922bec4` T16 · `938e011` T9 (cierre de racha, ver D19) · `2dec1a8` MANUAL ·
 `afaf51e` ruff de lo nuevo · pasada 2: `7e00279` B1 · `23a4b46` B5 · `e15b7f0` B3 ·
-`2ff4eb0` B2 · `a98a532` O1, O4 · `32bfec5` O5, O2.
+`2ff4eb0` B2 · `a98a532` O1, O4 · `32bfec5` O5, O2 · pasada 3: `58c0420` O8 ·
+`35bfb4a`, `177a111`, `4792ae6`, `906c78f` T17 (tests y script) · informes de campaña.
 
 ## Ficheros
 
@@ -101,19 +106,15 @@ T15 · `922bec4` T16 · `938e011` T9 (cierre de racha, ver D19) · `2dec1a8` MAN
   falta para enrutar el vinculado al parte de su titular (R17).
 - **D-c T2 tocó `test_f037_pipeline.py`** («sin tocar ningún test»): su r15 compara
   `asdict` del parte; `ParteSigrid.res` (nulo) es aditivo: `"res": None` y nada más.
-- **D-d** El commit de T1 importa `delegacion`, que nace en T3: ese commit
-  intermedio no arranca solo. La rama sí; no se reescribe historia.
 - **D-e R22 solo con F-053 encendida** (R2): apagada, `elegir_parte` ve todo.
 - **D-f Sin obra `GG` en la empresa** ⇒ `MOTIVO_SIN_OBRA_DELEG` (omitida, sin alta).
 - **D-g `poner_a_cero` en pruebas** acepta los partes de delegación de la obra de
   pruebas (los que crea M3), filtrados por la marca.
-- **D-h `lineas_por_synckey_del_periodo`**: en la pasada 1 no se tocó con un
-  motivo falso (filtra por el periodo del parte, no es global). Corregido en B3.
-- **D-i Lote «actualizados tras un alta»**: N/A, el lote solo lee; el alta va por `ejecutar`.
+- **D-h `lineas_por_synckey_del_periodo`**: la pasada 1 no lo tocó; corregido en B3.
 - **D-j `ParteSigrid` sin `synckey`**: el reconocimiento es solo por la marca (D2
   a); la `synckey` entra solo en la condición del alta, que la mira en SQL.
-- **D-k T8-T12 en un commit**: comparten `_preflight`/`ejecutar` y sus tests se
-  escribieron juntos; el test de T7 (lote) vive en `test_f053_pipeline.py`.
+- **D-k T8-T12 en un commit** (comparten `_preflight`/`ejecutar`); el commit de T1
+  importa `delegacion`, que nace en T3: no arranca solo, la rama sí.
 - **D-l Vinculado de un delegado**: toma siempre la partida del titular (R17),
   aunque traiga elegida; sin partida del titular, `paride` 0 y el aviso.
 - **D-m Delegado de postventa sin definida**: Regla C como el resto (R13), no el
@@ -128,8 +129,6 @@ T15 · `922bec4` T16 · `938e011` T9 (cierre de racha, ver D19) · `2dec1a8` MAN
   registro de mayor `ide`, y en GG de diciembre podía ser el de delegación. R22
   pide descartarlo: `_cierres_racha` filtra con `sin_partes_de_delegacion`. Test
   primero (traza abajo).
-- **Entorno**: *junctions* no versionadas a los `.venv` de la copia principal; el
-  `init.sh` de partida de la pasada 1 se paró a medias (sin resultado de base).
 
 ## Fase RED (trazas reales; desde `services/dedicacion-transfer` salvo T14)
 
@@ -179,37 +178,32 @@ FAILED tests/test_f053_pipeline.py::test_f053_r22_el_cierre_de_racha_no_cae_en_e
 
 ## Salida de `bash harness/init.sh`
 
-Pasada 2, HEAD `32bfec5` (código final; después solo este informe), sin `[KO]`:
+Pasada 3, HEAD `__HEAD__` (código final; después solo este informe), sin `[KO]`:
 ```
-2344 passed, 47 skipped in 1229.70s (0:20:29)                 (suite raíz)
-1949 passed, 1 warning in 176.61s (0:02:56)                    (api)
-[OK] servicio front: pytest en verde (caché: sin cambios desde el verde de 17:20)
-2242 passed, 2 warnings in 45.73s                              (transfer)
-[OK] PUERTA COBERTURA: 98.1% de 486 líneas cambiadas cubiertas (477/486, umbral 90% (del nivel critico), nivel critico; diff desde 7229d404f8, merge-base con dev)
-[OK] PUERTA TAMAÑO: F-053 dentro de los topes (requirements 150/150, design 239/250, impl 206/220, review 133/140)
-[OK] PUERTA CARRIL: N/A · [OK] CAPA E2E: N/A (ningún servicio declara el bloque e2e)
-ENTORNO LISTO. Puedes trabajar.
+__SALIDA__
 ```
-Front por caché: no cambia desde la pasada 1 (824 passed, 128,56 s). Avisos: F-071
-`blocked` (ajena) y ruff 448 (441 en `dev`): +7 a propósito, 5 UP045 de
-`registro_models.py` (el fichero usa `Optional`), un B010 (`setattr` como sus cuatro
-vecinos) y un TRY004 (`RuntimeError`: es un motivo, no un tipo).
+Avisos: F-071 `blocked` (ajena) y ruff 448 (441 en `dev`), +7 a propósito: 5 UP045
+de `registro_models.py` (usa `Optional`), un B010 y un TRY004 (motivos en la pasada 2).
 
 ## Evidencias
 
 | Evidencia | Valor real |
 |---|---|
-| Tests F-053 | **124 passed**: transfer 121 (`test_f053_*.py`), api 2, front 1 |
+| Tests F-053 | **141 passed**: transfer 138 (`test_f053_*.py`, 16 de `campana`), api 2, front 1 |
 | Suites (`init.sh`) | transfer **2242**, 45,73 s · api 1949, 176,61 s · front 824 · raíz 2344 (+47 skipped), 1229,70 s |
 | Cobertura de las líneas cambiadas | **98,1 % (477/486)**, línea `PUERTA COBERTURA` |
-| Mutación | **PENDIENTE de la pasada de campaña** (tras el APPROVED, por encargo) |
+| Mutación, campaña final (`4792ae6`, incremental) | 307 generados, 190 candidatos, 114 en muestra (semilla `20261030`). 20 evaluados (9 supervivientes y 11 de control) + 94 reutilizados: **106 muertos, 8 supervivientes, 0 timeouts**. 4 workers, 359,1 s, base ~58 s, timeout 120 s |
+| Mutación, campañas previas | `58c0420`: 115 → 92 muertos / 23 vivos, 1262,6 s · `177a111`: 114 → 105 / 9, 1180,1 s |
+| Supervivientes | **8 equivalentes, pendientes de la aceptación escrita del humano** (`progress/mutacion_F-053.md`) |
+| RM7 a mano | 6/6 en rojo (a, b1, b2, b3, c, d) |
 | Capa e2e | N/A (`CAPA E2E: N/A`) |
 
 ## Pendiente
 
 - **B2, decisión del humano**: reconocer también por `hmo.synckey` (no hecho).
-- **T17, pasada de campaña** (tras el APPROVED): `python -m harness.mutacion
-  --feature F-053` y análisis de supervivientes. No lanzada (encargo).
+- **Aceptación escrita del humano de los 8 equivalentes** (`progress/mutacion_F-053.md`,
+  «Supervivientes»), o la orden de cambiar el código (p. ej. quitar el
+  `delegacion=True` del ámbito, n.º 2).
 - **MANUAL M1-M6 (humano)**: comandos exactos y lo esperado en
   `progress/manual_F-053.md`. M3 escribe en la 0404: autorización expresa.
 - **T18 (líder, al desplegar)**: `azure-apps/dedicacion.md` desde
