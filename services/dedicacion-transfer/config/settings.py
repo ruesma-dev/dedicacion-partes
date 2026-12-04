@@ -82,7 +82,9 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def _delegacion_completa(self) -> Settings:
         """F-053 (R3): con delegados, sin obra, marca o descripción, o con
-        una descripción que no contiene la marca, el transfer no arranca."""
+        una descripción que no contiene la marca en sus primeros 128
+        caracteres (review B5), el transfer no arranca. La regla vive en
+        `delegacion.py`, junto a la que reconoce el parte (review O2)."""
         problema = config_incompleta(
             self.delegado_tipos, self.delegacion_obra_cod,
             self.delegacion_parte_marca, self.delegacion_parte_descripcion)

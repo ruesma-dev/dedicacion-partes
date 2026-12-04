@@ -18,4 +18,3 @@ def test_f053_r14_los_de_antes_siguen_y_lo_demas_no():
     for otro in ("manual", "var", "postventa", "titular", "delegado", None,
                  ""):
         assert not es_metodo_de_propuesta(otro)
-
