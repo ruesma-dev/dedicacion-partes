@@ -14,12 +14,18 @@ from types import SimpleNamespace
 import prueba_escritura_porcentajes as script
 import pytest
 from application.services.delegacion import AVISO_SIN_PARTIDA_DELEG
-from domain.models.registro_models import ObraEntrada, VinculadoEntrada
+from domain.models.registro_models import (
+    ObraEntrada,
+    ParteSigrid,
+    VinculadoEntrada,
+)
 
 from tests.test_f053_cliente import _alta
 from tests.test_f053_pipeline import (
+    DELEG_RES,
     OBRA,
     OTRO,
+    REG,
     VIN,
     A,
     ClienteF053,
@@ -219,3 +225,32 @@ def test_f053_t15_main_verificar_registros_seguidos(monkeypatch):
     assert ll.pedidas["verificar"][1]["registros"] == [993101, 993102]
     _main(monkeypatch, "verificar", "--mes", "11")
     assert ll.pedidas["verificar"][1]["registros"] is None
+
+
+# ------- RM7 (b) · la relectura del alta normal tampoco elige el de delegación ------- #
+def test_f053_r22_la_relectura_del_alta_normal_no_elige_el_de_delegacion():
+    """RM7 (b), `_crear_parte`: entre el preflight y el registro aparece el
+    parte de delegación del periodo (en pruebas, el de la 0404 en
+    diciembre) y el alta del mensual no inserta (su condición ve un En
+    registro). La relectura no lo elige: el registro falla sin escribir
+    ninguna línea, en vez de meter la de un no delegado en él (R22)."""
+    class Carrera(ClienteF053):
+        def escribir(self, statements):
+            sql = statements[0]["sql"]
+            if sql.startswith("INSERT INTO con") and "LIKE" not in sql:
+                self.escrito.append(list(statements))
+                if not self.partes:
+                    self._ide += 1
+                    self.partes[self._ide] = (404, 2026, 12, ParteSigrid(
+                        self._ide, "PT26/00990", REG, DELEG_RES))
+                return len(statements)
+            return super().escribir(statements)
+
+    cli = Carrera({})
+    pl = _pl(cli, pruebas=True)
+    l = linea(1, OTRO, mes=12)
+    (a,) = pl.preflight(obra=OBRA, lineas=[l]).acciones
+    assert a.accion == "escribir"
+    with pytest.raises(RuntimeError, match="En registro tras el alta"):
+        pl.ejecutar(obra=OBRA, lineas=[l])
+    assert cli.insertadas() == []
