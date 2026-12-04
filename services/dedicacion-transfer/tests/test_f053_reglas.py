@@ -122,6 +122,18 @@ def test_f053_r3_config_incompleta_pura():
                                                          "x COSTE DELEGACI")
 
 
+def test_f053_r3_la_marca_en_los_primeros_128_caracteres():
+    """Review B5: el alta corta `con.res` a 128 (como `partes`); con la
+    marca más allá, el parte creado no se reconocería (R7). No arranca."""
+    larga = "X" * 200 + " (COSTE DELEGACION)"
+    motivo = dl.config_incompleta("99", "GG", MARCA, larga)
+    assert motivo and "128" in motivo
+    justa = "X" * (128 - len(MARCA)) + MARCA
+    assert dl.config_incompleta("99", "GG", MARCA, justa) is None
+    assert dl.config_incompleta("99", "GG", MARCA, justa + "Y" * 50) is None
+    assert dl.config_incompleta("99", "GG", MARCA, "Y" + justa) is not None
+
+
 def test_f053_r3_lista_parte_por_comas():
     assert dl.lista(" CP.7 , ,CP.07,") == ("CP.7", "CP.07")
     assert dl.lista(None) == ()

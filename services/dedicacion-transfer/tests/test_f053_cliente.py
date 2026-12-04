@@ -293,8 +293,11 @@ def test_f053_r6_alta_condicional_con_bloqueo_por_codigo_marca_y_synckey():
 
 
 def test_f053_r7_la_descripcion_del_alta_se_recorta_como_la_de_partes():
-    con, _ = _alta(desc="X" * 200 + " COSTE DELEGACION")
+    # Review B5: la configuración exige la marca en los primeros 128
+    # caracteres, así que el recorte nunca se la lleva.
+    con, _ = _alta(desc="Parte GG (COSTE DELEGACION) " + "X" * 200)
     assert len(con["parameters"][4]) == 128
+    assert MARCA in con["parameters"][4]
 
 
 def test_f053_r5_alta_sin_empresa_no_se_genera():

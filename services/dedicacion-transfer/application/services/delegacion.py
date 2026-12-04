@@ -38,6 +38,10 @@ from application.services.estado_parte import MOTIVO_PARTE_CERRADO
 from application.services.propuesta_partida import Propuesta
 from application.services.text_match import normalize_code
 
+#: Lo que cabe de la descripción en `con.res` del alta (`desc[:128]`,
+#: como el alta de `partes`): la marca tiene que caer dentro (review B5).
+LARGO_RES_PARTE = 128
+
 #: El método de la propuesta de un delegado (R10, R14).
 METODO_DELEGACION = "delegacion"
 #: Mes del `hmo` del parte de delegación que crea el transfer (D3).
@@ -129,6 +133,11 @@ def config_incompleta(tipos: str | None, obra: str | None,
     if not es_parte_de_delegacion(descripcion, marca):
         return ("F-053: DELEGACION_PARTE_DESCRIPCION no contiene la marca "
                 "DELEGACION_PARTE_MARCA: el parte creado no se reconocería")
+    if not es_parte_de_delegacion(descripcion[:LARGO_RES_PARTE], marca):
+        return ("F-053: la marca DELEGACION_PARTE_MARCA tiene que estar en "
+                f"los primeros {LARGO_RES_PARTE} caracteres de "
+                "DELEGACION_PARTE_DESCRIPCION: el alta la recorta y el parte "
+                "creado no se reconocería")
     return None
 
 
