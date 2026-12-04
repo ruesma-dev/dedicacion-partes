@@ -1179,12 +1179,14 @@
       "acceptance": [
         "Criterios en la spec o acceptance aprobados por el humano; `bash harness/init.sh` en verde; review APROBADA contra `CHECKPOINTS.md`."
       ],
-      "status": "human_review",
+      "status": "done",
       "sdd": true,
       "rigor": "estandar",
       "priority": 10,
       "branch": "feature/F-070-cabecera-fija",
-      "spec_aprobada": "2026-12-04"
+      "spec_aprobada": "2026-12-04",
+      "ok_humano": "2026-12-04",
+      "fecha_cierre": "2026-12-04"
     },
     {
       "id": "F-071",

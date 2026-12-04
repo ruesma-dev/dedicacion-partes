@@ -3343,3 +3343,13 @@ Rama `feature/F-079-orden-por-persona-en-sigrid` · `sdd: true` · rigor `critic
 - **Verificado.** `init.sh` en verde (transfer 2119, raíz 2344 + 47 skipped, cobertura 145/145). Review principal APROBADA (`da2ba39`, O1-O5 recogidas) y de evidencias APROBADA (`f828683`). Mutación: 42 de 49 muertos y 7 equivalentes; a mano 25 de 28 y 3 equivalentes; los 10, aceptados por escrito por el humano.
 - **Ecosistema.** `azure-apps/dedicacion.md` `5090748` (pendiente de push del humano; «sin desplegar» se quita al desplegar).
 - **Pendiente.** MANUAL T8-T10 (humano, modo pruebas, 0404, 05/2032; T10 confirma que la pantalla de Sigrid sigue la `pos`) y desplegar solo el transfer.
+
+## 2026-12-04 · F-070 · La cabecera del cuadrante se queda fija arriba al hacer scroll
+
+Rama `feature/F-070-cabecera-fija` · `sdd: true` (por petición del humano, «lanza espec de f70 y 53») · rigor `estandar` · spec aprobada el 2026-12-04 («ok») y OK del humano a la PARADA 2 el mismo día («ok»).
+
+- **Qué cambió.** Solo el front. La página queda quieta (columna flexible del alto de la ventana): barra, título y botones, buscador y cabecera de la tabla fijos; solo la zona de trabajadores (`.panel-tabla`) se desplaza, en los dos ejes, con el `thead` sticky. AvPág/RePág/Inicio/Fin mueven la zona sin mover el cursor; con ≤ 800 px de alto, sin línea de atajos y márgenes apretados; respaldo: con menos de 240 px de zona, la página vuelve a desplazarse. «Registrar en Sigrid» en tres zonas y su repintado conserva el scroll. `docs/ARCHITECTURE.md` al día.
+- **Decisiones.** D1 (todo el bloque superior fijo, scroll solo en la zona: «f70 d1 todo el paquete superior…») y D2 (scroll propio siempre) del humano; D3-D6 en la (a).
+- **Verificado.** 33 tests nuevos (`services/dedicacion-front/tests/test_f070_cabecera_fija.py`), fase RED reproducida por el reviewer (29 rojos, 4 que fijan lo de hoy); único test existente enmendado, `test_f054_r48_solo_dos_reglas_sticky`. `init.sh` sin caché en verde (raíz 2344 + 47 skipped; api 1947, front 823, transfer 2119). Review principal: pasada 1 CHANGES_REQUESTED solo por el rastro del líder, pasada 2 APROBADA (`e891f3c`). Cobertura, mutación y e2e: N/A (sin Python de producción; sin capa e2e).
+- **Ecosistema.** No cruza la frontera.
+- **Pendiente.** MANUAL M1 (T10) del humano en el navegador («⚠» de `current.md`, `progress/manual_F-070.md`) y desplegar solo el front (`infra/d.local.ps1 front`).

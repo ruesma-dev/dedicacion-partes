@@ -3,13 +3,11 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **81 features**, 31 abiertas y 50 terminadas. Por columna: 1 en Review, 1 en Blocked, 0 en In progress, 0 en Spec aprobada, 4 en To do, 25 en Backlog y 50 en Done.
+Resumen: **81 features**, 30 abiertas y 51 terminadas. Por columna: 0 en Review, 1 en Blocked, 0 en In progress, 0 en Spec aprobada, 4 en To do, 25 en Backlog y 51 en Done.
 
 ## Review
 
-| # | Feature | La tiene | Prioridad | Rigor | Rama |
-|---|---|---|---|---|---|
-| F-070 | La cabecera del cuadrante se queda fija arriba al hacer scroll | humano | 10 | estandar | `feature/F-070-cabecera-fija` |
+_Nada esperando revisión._
 
 ## Blocked
 
@@ -68,6 +66,7 @@ _Ninguna feature con la spec lista._
 
 | # | Feature | Cierre | OK humano | Prioridad | Rigor |
 |---|---|---|---|---|---|
+| F-070 | La cabecera del cuadrante se queda fija arriba al hacer scroll | 2026-12-04 | 2026-12-04 | 10 | estandar |
 | F-079 | En Sigrid, las líneas del parte se ven agrupadas por persona y no por concepto | 2026-12-03 | 2026-12-03 | 6 | critico |
 | F-046 | Cerrar y reabrir el periodo solo para ciertos usuarios | 2026-11-28 | 2026-11-28 | 5 | critico |
 | F-078 | Registrar en Sigrid solo los trabajadores seleccionados o visibles (por paquetes) | 2026-11-27 | 2026-11-27 | 7 | critico |
@@ -160,12 +159,6 @@ Petición del humano del 2026-11-10, tras registrar todo octubre de una vez: «a
 estado **to do (comprometida)** · prioridad 9 · rigor `critico` · SDD sí · rama `feature/F-077-importes-en-euros-por-persona`
 
 Petición de negocio transmitida por el humano el 2026-11-22 (punto 7): «importe en euros para km, viajes y gastos de obra. Total por persona y se reparte por %». CAMBIA lo que F-069 dejó desplegado el 2026-11-21 (D2 del 2026-11-11: caja en €, km en km y viaje en €): (a) el km se teclea en euros, no en km (fuera el `precio_km` como multiplicador, o se mantiene solo como ayuda: por decidir); (b) la caja de obra (gastos de obra) deja de ser una cantidad por obra (reparto `obra`, `can` 1) y pasa a ser un total del mes por persona que se reparte por el % de cada obra, como viajes. Por decidir en la spec: qué pasa con las cantidades ya tecleadas en km y en caja por obra (migración), con lo ya registrado en Sigrid y con el texto de las casillas; y si F-071 (mes parcial) debe tocar estos importes. Api (config `sync.vinculados.importes`, `importe_vinculado`), transfer (reglas de importe) y front (casillas). CONFIRMADO por el humano el 2026-11-22: «sí, cambia lo desplegado» (F-069 D2 queda sustituida). RECORTADA el 2026-11-25 (F-080 D7 a, «f80 ok» del humano): la parte (b), la caja como total del mes por persona repartido por %, la hace F-080; F-077 queda para el km en euros (y lo que dependa de él). Orden del 2026-11-28: el humano compromete F-078, F-046 y F-079 por delante («vamos con f78 y luego 46 y 79»); F-077 pasa de prioridad 6 a 9 y F-079 de 9 a 6. El humano preguntó si estaba hecha («la f77 no esta hecha ya?»): falta el km en euros; la caja ya la hizo F-080.
-
-### F-070 · La cabecera del cuadrante se queda fija arriba al hacer scroll
-
-estado **en revisión humana** · spec aprobada el 2026-12-04 · prioridad 10 · rigor `estandar` · SDD sí · rama `feature/F-070-cabecera-fija`
-
-Petición del humano del 2026-11-03: «añade otra feature que sea que la cabecera se mantenga arriba al hacer scroll». Títulos y fila de filtros del cuadrante (`.filterable`, `renderCabeceraTabla`) visibles al bajar; mirar también las tablas de las ventanas (Sincronizar Sigrid, registro). Solo front. CONFIRMADA por negocio el 2026-11-22 (punto 11): «dejar fija la cabecera del portal al hacer scroll». La barra superior ya es fija. ACLARADO en la spec (D1, humano 2026-12-04): queda fijo todo el bloque superior (título, botones, buscador y cabecera de la tabla) y solo se desplaza la zona de trabajadores. 2026-12-04: el humano pide spec («lanza espec de f70 y 53»): pasa a `sdd: true` y la spec aclara qué bloques quedan fijos (título y botones, títulos y filtros de la tabla, tablas de las ventanas).
 
 ### F-058 · Un porcentaje que redondea a cantidad 0 no se registra en Sigrid
 
@@ -310,6 +303,12 @@ Decision D5 de F-008, que se estaba cayendo por la rendija: viajaba dentro de T3
 estado **to do (comprometida)** · prioridad 34 · rigor `estandar` · SDD no · rama `feature/F-075-excel-cabecera-logo`
 
 Petición de negocio transmitida por el humano el 2026-11-22 (punto 3): «la cabecera excel con logo». El Excel de exportación (F-040, F-045) lleva una cabecera con el logo de Ruesma. Por decidir: qué logo y de dónde sale (fichero versionado en el repositorio, sin datos sensibles), qué más va en la cabecera (título, mes, empresa, fecha de generación) y en qué pestañas. Solo api (export a Excel). El 2026-11-24 el humano la baja al final del backlog («f75 bájala a la última de todo»).
+
+### F-070 · La cabecera del cuadrante se queda fija arriba al hacer scroll
+
+estado **terminada** · cerrada el 2026-12-04 · spec aprobada el 2026-12-04 · OK del humano el 2026-12-04 · prioridad 10 · rigor `estandar` · SDD sí · rama `feature/F-070-cabecera-fija`
+
+Petición del humano del 2026-11-03: «añade otra feature que sea que la cabecera se mantenga arriba al hacer scroll». Títulos y fila de filtros del cuadrante (`.filterable`, `renderCabeceraTabla`) visibles al bajar; mirar también las tablas de las ventanas (Sincronizar Sigrid, registro). Solo front. CONFIRMADA por negocio el 2026-11-22 (punto 11): «dejar fija la cabecera del portal al hacer scroll». La barra superior ya es fija. ACLARADO en la spec (D1, humano 2026-12-04): queda fijo todo el bloque superior (título, botones, buscador y cabecera de la tabla) y solo se desplaza la zona de trabajadores. 2026-12-04: el humano pide spec («lanza espec de f70 y 53»): pasa a `sdd: true` y la spec aclara qué bloques quedan fijos (título y botones, títulos y filtros de la tabla, tablas de las ventanas).
 
 ### F-079 · En Sigrid, las líneas del parte se ven agrupadas por persona y no por concepto
 
