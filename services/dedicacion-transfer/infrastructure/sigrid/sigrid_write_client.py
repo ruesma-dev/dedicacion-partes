@@ -82,6 +82,15 @@ LOTE_RECURSOS_HISTORIAL = 500
 #: F-055 (R20): parámetros por lectura de las consultas con `IN (?…)`
 #: agrupadas (`validar_partidas` y las de T5).
 LOTE_PARAMETROS = 500
+#: F-053 (R23, D2 bis): el parte `c`/`m` es el de delegación del año si su
+#: descripción lleva la marca o su `hmo.synckey` es la del alta del
+#: transfer de SU año. Dos parámetros: `_params_deleg`.
+_ES_DELEG = ("(ISNULL(c.res, '') LIKE ? OR ISNULL(m.synckey, '') = "
+             "? + CAST(m.ano AS VARCHAR(4)))")
+#: Sus líneas, por SU periodo (`hmores.ano`/`mes`); las demás, por el del
+#: parte.
+_PERIODO_DELEG = (f"((NOT {_ES_DELEG} AND m.ano = ? AND m.mes = ?) "
+                  f"OR ({_ES_DELEG} AND h.ano = ? AND h.mes = ?))")
 #: F-051 (R11): enlaces de una línea con otros documentos de Sigrid
 #: (albarán, factura, dedicación, nómina); una línea con alguno no se edita.
 _ENLACES = ("dvaproide", "dvfproide", "hdereside", "empdpreide",
@@ -591,10 +600,10 @@ class SigridWriteClient:
         resides: Iterable[int | None] | None, solo_m: bool,
     ) -> list[LineaMensualSigrid]:
         """F-053 (R23): `lineas_mensuales_del_periodo` con el parte de
-        delegación por el mes y la obra de la línea (design §6.5)."""
-        marca = f"%{self._marca_deleg}%"
-        es_deleg = "ISNULL(c.res, '') LIKE ?"
-        obra = f"CASE WHEN {es_deleg} THEN h.obride ELSE m.obride END"
+        delegación por el mes y la obra de la línea (design §6.5); el parte,
+        por la marca o por la `synckey` del alta (D2 bis, `_ES_DELEG`)."""
+        d = self._params_deleg()
+        obra = f"CASE WHEN {_ES_DELEG} THEN h.obride ELSE m.obride END"
         sql = (
             "SELECT h.ide AS ide, h.reside AS reside, "
             f"{obra} AS obride, "
@@ -607,11 +616,10 @@ class SigridWriteClient:
             "JOIN auxhor a ON a.ide = h.horide "
             "LEFT JOIN obrparpar p ON p.ide = h.paride "
             "WHERE c.tip = ? AND ISNULL(m.reside, 0) = 0 "
-            "AND ((ISNULL(c.res, '') NOT LIKE ? AND m.ano = ? AND m.mes = ?) "
-            "OR (ISNULL(c.res, '') LIKE ? AND h.ano = ? AND h.mes = ?)) "
+            f"AND {_PERIODO_DELEG} "
             "AND co.emp = ? AND ISNULL(h.can, 0) <> 0"
             + (" AND a.cod LIKE 'M%'" if solo_m else ""))
-        base = [marca, marca, self._tip, marca, int(ano), int(mes), marca,
+        base = [*d, *d, self._tip, *d, int(ano), int(mes), *d,
                 int(ano), int(mes), int(empresa)]
         if resides is None:
             consultas = [(f"{sql} ORDER BY h.ide", base)]
@@ -625,6 +633,12 @@ class SigridWriteClient:
             out.extend(self._linea_mensual(f) for f in self._lectura(
                 "lineas_mensuales_del_periodo", texto, params))
         return out
+
+    def _params_deleg(self) -> list[str]:
+        """Los dos parámetros de `_ES_DELEG`: la marca entre `%` y el prefijo
+        de la `synckey` del alta (`porcentajes:delegacion:`)."""
+        return [f"%{self._marca_deleg}%",
+                delegacion.SYNCKEY_PARTE_DELEGACION.format(ano="")]
 
     def _linea_mensual(self, f: dict) -> LineaMensualSigrid:
         est = _entero(f["parte_est"])
@@ -667,20 +681,17 @@ class SigridWriteClient:
             params = [self._tip, int(ano), int(mes), int(empresa),
                       f"{prefijo}%"]
         else:
-            marca = f"%{self._marca_deleg}%"
-            es_deleg = "ISNULL(c.res, '') LIKE ?"
+            d = self._params_deleg()
             sql = (
                 "SELECT h.ide AS ide, h.reside AS reside, "
                 "h.synckey AS synckey, CAST(h.tex AS NVARCHAR(400)) AS tex "
                 "FROM hmores h JOIN hmo m ON m.ide = h.hmoide "
                 "JOIN con c ON c.ide = m.ide JOIN con co ON co.ide = "
-                f"CASE WHEN {es_deleg} THEN h.obride ELSE m.obride END "
+                f"CASE WHEN {_ES_DELEG} THEN h.obride ELSE m.obride END "
                 "WHERE c.tip = ? AND ISNULL(m.reside, 0) = 0 "
-                "AND ((ISNULL(c.res, '') NOT LIKE ? AND m.ano = ? "
-                "AND m.mes = ?) OR (ISNULL(c.res, '') LIKE ? AND h.ano = ? "
-                "AND h.mes = ?)) AND co.emp = ? AND h.synckey LIKE ? "
+                f"AND {_PERIODO_DELEG} AND co.emp = ? AND h.synckey LIKE ? "
                 "ORDER BY h.ide")
-            params = [marca, self._tip, marca, int(ano), int(mes), marca,
+            params = [*d, self._tip, *d, int(ano), int(mes), *d,
                       int(ano), int(mes), int(empresa), f"{prefijo}%"]
         filas = self._lectura("lineas_por_synckey_del_periodo", sql, params)
         return [LineaVinculadoSigrid(
@@ -696,7 +707,7 @@ class SigridWriteClient:
         filas = self._lectura(
             "partes_del_periodo",
             "SELECT hmo.ide AS ide, con.cod AS cod, con.est AS est, "
-            "con.res AS res FROM hmo "
+            "con.res AS res, hmo.synckey AS synckey FROM hmo "
             "JOIN con ON con.ide = hmo.ide "
             "WHERE hmo.obride = ? AND hmo.ano = ? AND hmo.mes = ? "
             "AND ISNULL(hmo.reside, 0) = 0 AND con.tip = ? "
@@ -706,10 +717,12 @@ class SigridWriteClient:
 
     @staticmethod
     def _parte(f: dict) -> ParteSigrid:
-        """Un parte leído, con su descripción (F-053, D2)."""
+        """Un parte leído, con su descripción (F-053, D2) y su `synckey`
+        (D2 bis)."""
         return ParteSigrid(ide=int(f["ide"]), cod=f["cod"],
                            est=None if f["est"] is None else int(f["est"]),
-                           res=f.get("res"))
+                           res=f.get("res"),
+                           synckey=(f.get("synckey") or "").strip() or None)
 
     def partes_de_periodos(
         self, obrides: Iterable[int], periodos: Iterable[tuple[int, int]]
@@ -730,7 +743,7 @@ class SigridWriteClient:
             for f in self._lectura(
                     "partes_de_periodos",
                     "SELECT hmo.ide AS ide, con.cod AS cod, con.est AS est, "
-                    "con.res AS res, "
+                    "con.res AS res, hmo.synckey AS synckey, "
                     "hmo.obride AS obride, hmo.ano AS ano, hmo.mes AS mes "
                     "FROM hmo JOIN con ON con.ide = hmo.ide "
                     f"WHERE hmo.obride IN ({m_o}) AND (hmo.ano * 100 + "
@@ -747,9 +760,9 @@ class SigridWriteClient:
     ) -> dict[tuple[int, int], list[ParteSigrid]]:
         """F-053 (R9, design §6.3): los partes de trabajo de obra (sin
         recurso) de esas obras con `hmo.ano` en esos años, de TODOS los
-        meses y estados, con su descripción, por `(obride, ano)` e `ide`
-        descendente; cada par pedido sale, vacío si no tiene. UNA lectura
-        (`IN`); la marca del parte de delegación se mira en Python
+        meses y estados, con su descripción y su `synckey`, por `(obride,
+        ano)` e `ide` descendente; cada par pedido sale, vacío si no tiene.
+        UNA lectura (`IN`); la marca y la `synckey` se miran en Python
         (`delegacion.parte_de_delegacion`). Sin pares no se lee; un
         `truncated` sube como excepción."""
         pedidos = sorted({(int(o), int(a)) for o, a in pares})
@@ -762,7 +775,8 @@ class SigridWriteClient:
         filas = self._lectura(
             "partes_de_delegacion",
             "SELECT hmo.ide AS ide, con.cod AS cod, con.est AS est, "
-            "con.res AS res, hmo.obride AS obride, hmo.ano AS ano "
+            "con.res AS res, hmo.synckey AS synckey, "
+            "hmo.obride AS obride, hmo.ano AS ano "
             "FROM hmo JOIN con ON con.ide = hmo.ide "
             f"WHERE hmo.obride IN ({','.join('?' for _ in obras)}) "
             f"AND hmo.ano IN ({','.join('?' for _ in anos)}) "

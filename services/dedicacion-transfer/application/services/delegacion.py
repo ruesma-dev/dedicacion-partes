@@ -9,7 +9,8 @@ Módulo PURO: sin I/O, sin cliente. Los ajustes llegan como datos
   `DELEGADO_TIPOS` (D1): `es_delegado`, `tipo_de`.
 - El **parte de delegación del año** es el parte de trabajo de obra de la
   obra `DELEGACION_OBRA_COD` con `hmo.ano` del año y la marca en su
-  descripción, en cualquier mes (D2): `es_parte_de_delegacion`,
+  descripción, o la `hmo.synckey` del alta del transfer de ese año aunque
+  se haya renombrado, en cualquier mes (D2, D2 bis): `es_de_delegacion`,
   `parte_de_delegacion` (destino, alta o motivo, R5, R8). Los demás no lo
   ven (`sin_partes_de_delegacion`, R22).
 - La **partida de delegación** de una obra es su hoja activa con código en
@@ -118,6 +119,15 @@ def es_parte_de_delegacion(res: str | None, marca: str | None) -> bool:
     return bool(m) and m in _plano(res)
 
 
+def es_de_delegacion(p: ParteSigrid, marca: str | None, ano: int) -> bool:
+    """D2, D2 bis (R7): el parte, de `hmo.ano` = `ano`, es de delegación si
+    su descripción lleva la marca o si su `hmo.synckey` es la del alta del
+    transfer de ESE año (la de otro año no cuenta)."""
+    return (es_parte_de_delegacion(p.res, marca)
+            or (p.synckey or "").strip()
+            == SYNCKEY_PARTE_DELEGACION.format(ano=int(ano)))
+
+
 def config_incompleta(tipos: str | None, obra: str | None,
                       marca: str | None,
                       descripcion: str | None) -> str | None:
@@ -182,20 +192,20 @@ def es_delegado(tipo_cod: str | None, tipos: frozenset[str]) -> bool:
 
 # ------------------------------ el parte ------------------------------ #
 
-def sin_partes_de_delegacion(partes: Iterable[ParteSigrid],
-                             marca: str) -> list[ParteSigrid]:
-    """R22: los partes del periodo que puede elegir una línea que no es de
-    delegado (`elegir_parte`, que no cambia)."""
-    return [p for p in partes if not es_parte_de_delegacion(p.res, marca)]
+def sin_partes_de_delegacion(partes: Iterable[ParteSigrid], marca: str, *,
+                             ano: int) -> list[ParteSigrid]:
+    """R22: los partes del periodo (de `hmo.ano` = `ano`) que puede elegir
+    una línea que no es de delegado (`elegir_parte`, que no cambia)."""
+    return [p for p in partes if not es_de_delegacion(p, marca, ano)]
 
 
 def solo_delegacion_en_registro(partes: Iterable[ParteSigrid], marca: str,
-                                est_registro: int) -> bool:
+                                est_registro: int, *, ano: int) -> bool:
     """R22: el único En registro del periodo era el de delegación: las
     líneas que no son de delegado se omiten (`MOTIVO_SIN_MENSUAL`) sin
     alta."""
     abiertos = [p for p in partes if p.est == est_registro]
-    return bool(abiertos) and all(es_parte_de_delegacion(p.res, marca)
+    return bool(abiertos) and all(es_de_delegacion(p, marca, ano)
                                   for p in abiertos)
 
 
@@ -205,11 +215,12 @@ def parte_de_delegacion(
     nombre_estado: Callable[[int | None], str] = lambda e: f"estado {e}",
 ) -> ParteDestino | str:
     """R5, R8: el parte de delegación del año entre los partes del año de la
-    obra de delegación: el único con la marca, En registro, es el destino;
+    obra de delegación: el único con la marca o la `synckey` del alta de
+    ese año (D2 bis), En registro, es el destino;
     ninguno, uno nuevo (`existe=False`, se crea, R5); cerrado o varios, el
     motivo de omisión. Nunca «el primero»."""
     suyos = sorted((p for p in partes_del_ano
-                    if es_parte_de_delegacion(p.res, marca)),
+                    if es_de_delegacion(p, marca, ano)),
                    key=lambda p: p.ide)
     if len(suyos) > 1:
         return MOTIVO_PARTE_AMBIGUO.format(

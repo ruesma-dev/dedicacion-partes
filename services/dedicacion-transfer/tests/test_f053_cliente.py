@@ -23,6 +23,11 @@ from infrastructure.sigrid.sigrid_write_client import SigridWriteClient
 
 TIP, EST = 35, 1
 MARCA = "COSTE DELEGACI"
+#: F-053 (R23, D2 bis): «es el parte de delegación» en SQL, por la marca o
+#: por la `synckey` del alta de su año, y sus dos parámetros.
+ES_DELEG = ("(ISNULL(c.res, '') LIKE ? OR ISNULL(m.synckey, '') = "
+            "? + CAST(m.ano AS VARCHAR(4)))")
+D = ["%COSTE DELEGACI%", "porcentajes:delegacion:"]
 
 
 class ClienteSQL(SigridWriteClient):
@@ -213,14 +218,12 @@ def test_f053_r23_el_parte_de_delegacion_por_el_mes_y_la_obra_de_la_linea():
     (l,) = cli.lineas_mensuales_del_periodo(1, 2026, 11, resides=[5])
     sql, params = cli.llamadas[0]
     # La obra: la de la línea en el parte de delegación; si no, la del parte.
-    assert ("CASE WHEN ISNULL(c.res, '') LIKE ? THEN h.obride "
-            "ELSE m.obride END") in sql
-    assert ("((ISNULL(c.res, '') NOT LIKE ? AND m.ano = ? AND m.mes = ?) "
-            "OR (ISNULL(c.res, '') LIKE ? AND h.ano = ? AND h.mes = ?))") in sql
+    # El parte, por la marca o por la `synckey` del alta (D2 bis).
+    assert f"CASE WHEN {ES_DELEG} THEN h.obride ELSE m.obride END" in sql
+    assert (f"((NOT {ES_DELEG} AND m.ano = ? AND m.mes = ?) "
+            f"OR ({ES_DELEG} AND h.ano = ? AND h.mes = ?))") in sql
     assert "m.ano = ? AND m.mes = ? AND co.emp" not in sql
-    assert params == ["%COSTE DELEGACI%", "%COSTE DELEGACI%", TIP,
-                      "%COSTE DELEGACI%", 2026, 11, "%COSTE DELEGACI%", 2026,
-                      11, 1, 5]
+    assert params == [*D, *D, TIP, *D, 2026, 11, *D, 2026, 11, 1, 5]
     assert _marcas(sql) == len(params)
     assert (l.obra_ide, l.obra_cod, l.parte_cod) == (7, "0694", "PT26/00109")
 
@@ -229,7 +232,7 @@ def test_f053_r23_con_marca_sin_recursos_tambien():
     cli = ClienteSQL([], marca_delegacion=MARCA)
     cli.lineas_mensuales_del_periodo(1, 2026, 11, solo_m=False)
     sql, params = cli.llamadas[0]
-    assert _marcas(sql) == len(params) == 10
+    assert _marcas(sql) == len(params) == 14
     assert "a.cod LIKE 'M%'" not in sql
 
 
@@ -251,12 +254,12 @@ def test_f053_r23_vinculados_registrados_por_el_mes_de_la_linea():
     (l,) = cli.lineas_por_synckey_del_periodo(1, 2026, 11,
                                                "porcentajes:vin:")
     sql, params = cli.llamadas[0]
-    assert ("((ISNULL(c.res, '') NOT LIKE ? AND m.ano = ? AND m.mes = ?) "
-            "OR (ISNULL(c.res, '') LIKE ? AND h.ano = ? AND h.mes = ?))") in sql
-    assert ("JOIN con co ON co.ide = CASE WHEN ISNULL(c.res, '') LIKE ? "
+    assert (f"((NOT {ES_DELEG} AND m.ano = ? AND m.mes = ?) "
+            f"OR ({ES_DELEG} AND h.ano = ? AND h.mes = ?))") in sql
+    assert (f"JOIN con co ON co.ide = CASE WHEN {ES_DELEG} "
             "THEN h.obride ELSE m.obride END") in sql
-    assert params == ["%COSTE DELEGACI%", TIP, "%COSTE DELEGACI%", 2026, 11,
-                      "%COSTE DELEGACI%", 2026, 11, 1, "porcentajes:vin:%"]
+    assert params == [*D, TIP, *D, 2026, 11, *D, 2026, 11, 1,
+                      "porcentajes:vin:%"]
     assert _marcas(sql) == len(params)
     assert (l.hmores_ide, l.recurso_ide, l.synckey) == (
         70, 9, "porcentajes:vin:1:9")

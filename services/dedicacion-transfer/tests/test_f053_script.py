@@ -67,7 +67,7 @@ def test_f053_t15_delegacion_solo_lectura_y_parametrizada(
         assert sql.count("?") == len(params)
         assert not any(p in sql for p in ("2026", "537", "'99'"))
     out = capsys.readouterr().out
-    assert "de delegación (marca 'COSTE DELEGACI'): 1" in out
+    assert "de delegación (marca 'COSTE DELEGACI' o synckey del alta): 1" in out
     assert "DELEGACIÓN PT26/00109" in out
     assert "en 2026, en cualquier parte: 0" in out
 

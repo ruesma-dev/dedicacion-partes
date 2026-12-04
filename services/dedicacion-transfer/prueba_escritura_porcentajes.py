@@ -89,7 +89,7 @@ from config.settings import get_settings
 from application.pipelines.registro_lote import RegistroLote
 from application.pipelines.registro_pipeline import RegistroPipeline
 from application.services.delegacion import (
-    ajustes_de, es_parte_de_delegacion, marca_de,
+    ajustes_de, es_de_delegacion, marca_de,
 )
 from application.services.reglas_incidencias import synckey_incidencia
 from application.services.reglas_vinculados import (
@@ -97,6 +97,7 @@ from application.services.reglas_vinculados import (
 )
 from domain.models.registro_models import (
     ContextoRachas, IncidenciaEntrada, LineaEntrada, ObraEntrada,
+    ParteSigrid,
 )
 from infrastructure.sigrid.sigrid_write_client import (
     PREFIJO_SYNCKEY, SigridWriteClient, medir_lecturas,
@@ -281,9 +282,13 @@ def fase_delegacion(cli: SigridWriteClient, st, ano: int,
         "WHERE hmo.obride = ? AND hmo.ano = ? AND ISNULL(hmo.reside, 0) = 0 "
         "AND con.tip = ? ORDER BY hmo.mes, hmo.ide",
         [int(obra.ide), int(ano), int(st.tip_parte_trabajo)])
-    deleg = [p for p in partes if es_parte_de_delegacion(p["res"], aj.marca)]
+    # D2 bis: por la marca o por la `synckey` del alta de ese año.
+    deleg = [p for p in partes if es_de_delegacion(ParteSigrid(
+        int(p["ide"]), p["cod"], p["est"], p["res"], p["synckey"]),
+        aj.marca, ano)]
     print(f"Obra {obra.codigo} (ide={obra.ide}): {len(partes)} partes de "
-          f"{ano}; de delegación (marca '{aj.marca}'): {len(deleg)}")
+          f"{ano}; de delegación (marca '{aj.marca}' o synckey del alta): "
+          f"{len(deleg)}")
     for p in partes:
         marca = "DELEGACIÓN " if p in deleg else ""
         print(f"  {marca}{p['cod']} ide={p['ide']} mes={p['mes']} "

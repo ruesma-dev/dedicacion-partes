@@ -169,7 +169,7 @@ def test_f037_r9_partes_del_periodo_con_su_estado_en_una_lectura():
     [(sql, params)] = lectura.llamadas
     assert sql == (
         "SELECT hmo.ide AS ide, con.cod AS cod, con.est AS est, "
-        "con.res AS res FROM hmo "
+        "con.res AS res, hmo.synckey AS synckey FROM hmo "
         "JOIN con ON con.ide = hmo.ide WHERE hmo.obride = ? AND "
         "hmo.ano = ? AND hmo.mes = ? AND ISNULL(hmo.reside, 0) = 0 AND "
         "con.tip = ? ORDER BY hmo.ide DESC")

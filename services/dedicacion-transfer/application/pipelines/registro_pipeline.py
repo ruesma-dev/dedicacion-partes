@@ -438,11 +438,11 @@ class RegistroPipeline:
             return leidos, None
         est = int(self._st.est_parte_activo)
         motivo = None
-        if solo_delegacion_en_registro(leidos, aj.marca, est):
+        if solo_delegacion_en_registro(leidos, aj.marca, est, ano=ano):
             motivo = MOTIVO_SIN_MENSUAL.format(
                 obra=d.codigo, mes=int(mes), ano=int(ano),
                 cod=", ".join(str(p.cod) for p in leidos if p.est == est))
-        return sin_partes_de_delegacion(leidos, aj.marca), motivo
+        return sin_partes_de_delegacion(leidos, aj.marca, ano=ano), motivo
 
     # ------------------------------------------------------------- #
     def _parte_del_periodo(self, d: ObraEntrada, ano: int,
@@ -540,7 +540,7 @@ class RegistroPipeline:
         aj = ajustes_de(self._st)
         if aj is not None:
             # F-053 R22: el parte de delegación no lo elige un cierre.
-            partes_m1 = {k: sin_partes_de_delegacion(v, aj.marca)
+            partes_m1 = {k: sin_partes_de_delegacion(v, aj.marca, ano=k[1])
                          for k, v in partes_m1.items()}
         out = []
         for r, rs in rachas.items():

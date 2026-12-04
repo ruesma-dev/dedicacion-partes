@@ -255,13 +255,13 @@ class ClienteF053(SigridWriteClient):
             return
         if any(pp.cod == cod for *_x, pp in self.partes.values()):
             return
-        if any((o, a) == (obra, ano) and dl.es_parte_de_delegacion(
-                pp.res, "COSTE DELEGACI")
+        if any((o, a) == (obra, ano) and (dl.es_parte_de_delegacion(
+                pp.res, "COSTE DELEGACI") or pp.synckey == p[-1])
                for o, a, _m, pp in self.partes.values()):
             return
         self._ide += 1
         self.partes[self._ide] = (obra, ano, 12, ParteSigrid(
-            self._ide, cod, est, desc))
+            self._ide, cod, est, desc, p[-1]))
 
     def sentencias(self) -> list[dict]:
         return [st for lote in self.escrito for st in lote]

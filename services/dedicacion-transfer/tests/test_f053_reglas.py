@@ -210,19 +210,23 @@ def test_f053_r8_uno_cerrado_y_otro_abierto_es_ambiguo():
 def test_f053_r22_sin_partes_de_delegacion():
     normal = _parte(5, "Parte GASTOS GENERALES")
     deleg = _parte(9, "Parte (COSTE DELEGACION)")
-    assert dl.sin_partes_de_delegacion([normal, deleg], MARCA) == [normal]
+    assert dl.sin_partes_de_delegacion([normal, deleg], MARCA,
+                                       ano=2026) == [normal]
 
 
 def test_f053_r22_el_unico_en_registro_era_de_delegacion():
     deleg = _parte(9, "Parte (COSTE DELEGACION)")
     cerrado = _parte(5, "Parte GASTOS GENERALES", est=3)
     abierto = _parte(6, "Parte GASTOS GENERALES")
-    assert dl.solo_delegacion_en_registro([deleg, cerrado], MARCA, EST)
-    assert not dl.solo_delegacion_en_registro([deleg, abierto], MARCA, EST)
-    assert not dl.solo_delegacion_en_registro([cerrado], MARCA, EST)
+    assert dl.solo_delegacion_en_registro([deleg, cerrado], MARCA, EST,
+                                          ano=2026)
+    assert not dl.solo_delegacion_en_registro([deleg, abierto], MARCA, EST,
+                                              ano=2026)
+    assert not dl.solo_delegacion_en_registro([cerrado], MARCA, EST,
+                                              ano=2026)
     # El de delegación cerrado no deja «sin mensual»: se crea uno nuevo.
     assert not dl.solo_delegacion_en_registro(
-        [_parte(9, "Parte (COSTE DELEGACION)", est=3)], MARCA, EST)
+        [_parte(9, "Parte (COSTE DELEGACION)", est=3)], MARCA, EST, ano=2026)
 
 
 # --------------------------- R11, R12 ------------------------------ #

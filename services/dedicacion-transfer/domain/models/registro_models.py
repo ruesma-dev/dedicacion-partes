@@ -202,6 +202,9 @@ class ParteSigrid:
     # F-053 (D2): su descripción (`con.res`), que reconoce el parte de
     # delegación. Opcional: los `ParteSigrid(...)` de antes siguen valiendo.
     res: Optional[str] = None
+    # F-053 (D2 bis): su `hmo.synckey`; la del alta del transfer
+    # (`porcentajes:delegacion:A`) también lo reconoce, aunque se renombre.
+    synckey: Optional[str] = None
 
 
 @dataclass(frozen=True)

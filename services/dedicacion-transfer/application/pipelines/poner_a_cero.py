@@ -29,7 +29,7 @@ from infrastructure.sigrid.sigrid_write_client import PREFIJO_SYNCKEY
 from application.pipelines.registro_pipeline import _fila, _traza
 from application.services.delegacion import (
     ajustes_de,
-    es_parte_de_delegacion,
+    es_de_delegacion,
 )
 
 logger = logging.getLogger(__name__)
@@ -93,7 +93,7 @@ class PonerACero:
         if aj is not None:
             partes |= {int(p.ide) for p in self._cli.partes_de_delegacion(
                 [(int(obra.ide), int(ano))]).get((int(obra.ide), int(ano)), [])
-                       if es_parte_de_delegacion(p.res, aj.marca)}
+                       if es_de_delegacion(p, aj.marca, ano)}
         return partes
 
     def ejecutar(self, empresa: int, ano: int, mes: int,
