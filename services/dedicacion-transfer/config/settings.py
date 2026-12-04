@@ -5,10 +5,9 @@ from __future__ import annotations
 
 from functools import lru_cache
 
+from application.services.delegacion import config_incompleta
 from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
-
-from application.services.delegacion import config_incompleta
 
 
 class Settings(BaseSettings):
@@ -81,7 +80,7 @@ class Settings(BaseSettings):
     delegacion_subcuenta: str = Field("CP0007", alias="DELEGACION_SUBCUENTA")
 
     @model_validator(mode="after")
-    def _delegacion_completa(self) -> "Settings":
+    def _delegacion_completa(self) -> Settings:
         """F-053 (R3): con delegados, sin obra, marca o descripción, o con
         una descripción que no contiene la marca, el transfer no arranca."""
         problema = config_incompleta(

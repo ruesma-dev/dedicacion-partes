@@ -26,13 +26,17 @@ import unicodedata
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
+from domain.models.registro_models import (
+    HoraRecurso,
+    ParteDestino,
+    ParteSigrid,
+    PartidaValida,
+)
+
 from application.services.cuenta_analitica import subcuenta
 from application.services.estado_parte import MOTIVO_PARTE_CERRADO
 from application.services.propuesta_partida import Propuesta
 from application.services.text_match import normalize_code
-from domain.models.registro_models import (
-    HoraRecurso, ParteDestino, ParteSigrid, PartidaValida,
-)
 
 #: El método de la propuesta de un delegado (R10, R14).
 METODO_DELEGACION = "delegacion"

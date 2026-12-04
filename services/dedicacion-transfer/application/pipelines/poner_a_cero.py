@@ -28,7 +28,8 @@ from infrastructure.sigrid.sigrid_write_client import PREFIJO_SYNCKEY
 
 from application.pipelines.registro_pipeline import _fila, _traza
 from application.services.delegacion import (
-    ajustes_de, es_parte_de_delegacion,
+    ajustes_de,
+    es_parte_de_delegacion,
 )
 
 logger = logging.getLogger(__name__)

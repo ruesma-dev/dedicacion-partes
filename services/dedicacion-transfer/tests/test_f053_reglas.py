@@ -10,13 +10,12 @@ cuenta) sin ningún dato real más.
 from __future__ import annotations
 
 import pytest
-from pydantic import ValidationError
-
 from application.services import delegacion as dl
 from application.services.estado_parte import MOTIVO_PARTE_CERRADO
 from application.services.partida_catalog import PartidaNodo
 from config.settings import Settings
 from domain.models.registro_models import ParteSigrid, PartidaValida
+from pydantic import ValidationError
 
 MARCA = "COSTE DELEGACI"
 EST = 1

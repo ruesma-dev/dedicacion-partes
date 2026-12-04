@@ -17,7 +17,7 @@ from application.pipelines.registro_pipeline import RegistroPipeline
 from domain.models.registro_models import ObraEntrada
 
 from tests.conftest import _fila
-from tests.test_f053_pipeline import A, OTRO, ClienteF053, SettingsF053
+from tests.test_f053_pipeline import OTRO, A, ClienteF053, SettingsF053
 
 #: Presupuestos: la 0694 con `CP.7` (y una CI), la POSTV2 con la obra 0694
 #: como hoja y su `CP.7`, la GG sin partida de delegación y la VAR con dos.

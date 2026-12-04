@@ -17,18 +17,24 @@ import re
 from dataclasses import replace
 
 import pytest
-
 from application.pipelines.poner_a_cero import PonerACero
 from application.pipelines.registro_lote import RegistroLote
 from application.pipelines.registro_pipeline import RegistroPipeline
 from application.services import delegacion as dl
 from application.services.cuenta_analitica import indexar_cuentas
 from domain.models.registro_models import (
-    HoraRecurso, IncidenciaEntrada, LineaEntrada, LineaSigrid, ObraEntrada,
-    ParteSigrid, PartidaValida, VinculadoEntrada,
+    HoraRecurso,
+    IncidenciaEntrada,
+    LineaEntrada,
+    LineaSigrid,
+    ObraEntrada,
+    ParteSigrid,
+    PartidaValida,
+    VinculadoEntrada,
 )
 from infrastructure.sigrid.sigrid_write_client import (
-    SigridWriteClient, synckey_de,
+    SigridWriteClient,
+    synckey_de,
 )
 
 from tests.conftest import SettingsFalso
@@ -216,8 +222,8 @@ class ClienteF053(SigridWriteClient):
                 self.partes[self._ide] = (p[9], p[10], p[11], ParteSigrid(
                     self._ide, p[3], REG, p[4]))
             elif sql.startswith("INSERT INTO hmores"):
-                (hmoide, reside, cenide, obride, paride, pos, fec, horide,
-                 can, pre, tot, ano, mes, caaide, tex, sk) = p
+                (hmoide, reside, _cenide, obride, paride, _pos, fec, horide,
+                 can, _pre, tot, ano, mes, _caaide, _tex, sk) = p
                 self._ide += 1
                 self.lineas.setdefault(hmoide, []).append(LineaSigrid(
                     ide=self._ide, reside=reside, fecha_int=fec,
@@ -236,7 +242,8 @@ class ClienteF053(SigridWriteClient):
         return len(statements)
 
     def _alta_delegacion(self, p):
-        (emp, tip, est, cod, desc, fec, _c, _e, _t, obra, ano, *_resto) = p
+        (_emp, _tip, est, cod, desc, _fec, _c, _e, _t, obra, ano,
+         *_resto) = p
         if self.alta_falla:
             self.alta_falla -= 1
             return
@@ -293,11 +300,12 @@ def _partes(*extra) -> dict:
 
 
 def linea(registro_id: int = 1, recurso: int = A, **kw) -> LineaEntrada:
-    datos = dict(registro_id=registro_id, ano=2026, mes=11, porcentaje=0.2,
-                 recurso_ide=recurso, empresa=EMP, nombre=f"R{recurso}",
-                 propuesta_paride=6947, propuesta_cod="CP.7",
-                 propuesta_res="COSTES ESTRUCTURA. DELEGACIÓN",
-                 propuesta_metodo="delegacion", propuesta_origen="CP.7")
+    datos = {"registro_id": registro_id, "ano": 2026, "mes": 11,
+             "porcentaje": 0.2, "recurso_ide": recurso, "empresa": EMP,
+             "nombre": f"R{recurso}", "propuesta_paride": 6947,
+             "propuesta_cod": "CP.7",
+             "propuesta_res": "COSTES ESTRUCTURA. DELEGACIÓN",
+             "propuesta_metodo": "delegacion", "propuesta_origen": "CP.7"}
     datos.update(kw)
     return LineaEntrada(**datos)
 
@@ -625,7 +633,7 @@ def test_f053_r17_el_vinculado_va_con_su_titular():
     assert (v.accion, v.delegado, v.paride, v.partida_metodo, v.parte_cod) == (
         "escribir", True, 6947, "titular", "PT26/00109")
     pl.ejecutar(obra=OBRA, lineas=[l])
-    tit, vin = cli.insertadas()
+    _tit, vin = cli.insertadas()
     assert (vin[0], vin[1], vin[3], vin[4], vin[8], vin[11], vin[12]) == (
         109, VIN, 694, 6947, 0.2, 2026, 11)
     assert vin[15] == f"porcentajes:vin:1:{VIN}"

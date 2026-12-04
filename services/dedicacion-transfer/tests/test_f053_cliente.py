@@ -17,7 +17,6 @@ from __future__ import annotations
 import re
 
 import pytest
-
 from domain.models.registro_models import ObraEntrada, ParteSigrid
 from infrastructure.sigrid import sigrid_write_client as mod
 from infrastructure.sigrid.sigrid_write_client import SigridWriteClient
@@ -244,9 +243,9 @@ def _obra_gg() -> ObraEntrada:
 
 def _alta(**kw):
     cli = ClienteSQL()
-    datos = dict(obra=_obra_gg(), ano=2027, cod="PT27/00012",
-                 desc="Parte GASTOS GENERALES (COSTE DELEGACION)",
-                 marca=MARCA, synckey="porcentajes:delegacion:2027")
+    datos = {"obra": _obra_gg(), "ano": 2027, "cod": "PT27/00012",
+             "desc": "Parte GASTOS GENERALES (COSTE DELEGACION)",
+             "marca": MARCA, "synckey": "porcentajes:delegacion:2027"}
     datos.update(kw)
     return cli.stmts_crear_parte_delegacion(**datos)
 

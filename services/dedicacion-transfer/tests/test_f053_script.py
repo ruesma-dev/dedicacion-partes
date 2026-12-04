@@ -12,9 +12,8 @@ Sin red ni BBDD: cliente y pipeline falsos. `ide` inventados.
 """
 from __future__ import annotations
 
-import pytest
-
 import prueba_escritura_porcentajes as script
+import pytest
 from domain.models.registro_models import ObraEntrada
 
 from tests.test_f053_pipeline import SettingsF053
