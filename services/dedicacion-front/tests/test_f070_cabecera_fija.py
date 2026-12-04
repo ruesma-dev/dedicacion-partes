@@ -59,8 +59,8 @@ def _reglas(texto: str) -> list[tuple[list[str], dict[str, str]]]:
     """Las reglas de `texto` como (selectores, {propiedad: valor})."""
     reglas = []
     for sel, cuerpo in re.findall(r"([^{}]+)\{([^{}]*)\}", texto):
-        decl = dict((p.strip(), v.strip()) for p, v in (
-            d.split(":", 1) for d in cuerpo.split(";") if ":" in d))
+        decl = {p.strip(): v.strip() for p, v in (
+            d.split(":", 1) for d in cuerpo.split(";") if ":" in d)}
         reglas.append(([" ".join(s.split()) for s in sel.split(",")], decl))
     return reglas
 
