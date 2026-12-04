@@ -1,9 +1,9 @@
 # F-053 · Informe del implementer (`critico`) · 2026-12-04
 
 **Estado: T1-T17 hechas en `feature/F-053-delegados-gastos-generales` (worktree
-`porcentajes-f053`). Pasada 2: los cambios de la review 1. Pasada 3: O8 y la campaña
-de mutación (T17), con **8 supervivientes equivalentes pendientes de la aceptación
-escrita del humano**. T18 es del líder; M1-M6, del humano (`progress/manual_F-053.md`).**
+`porcentajes-f053`). Pasada 2: review 1. Pasada 3: O8 y la campaña (T17). Pasada 4:
+review de evidencias (n.º 3, O-a, O-c). Quedan **7 equivalentes, pendientes de la
+aceptación escrita del humano**. T18 es del líder; M1-M6, del humano (`progress/manual_F-053.md`).**
 Ninguna escritura en Sigrid, ni lectura: no hizo falta ninguna.
 
 ## Hecho
@@ -22,15 +22,10 @@ Propuesta `delegacion`; nadie más elige ese parte (R22). Sin tipos, como antes 
   `ya_registrado`; `_ambitos` no crea ámbito para un año sin `ParteDestino`.
 - **B2 (`2ff4eb0`)**: `INTEGRACION.md` §7: el parte se reconoce **solo por la marca**
   (renombrado, la obra entera sin registrar). Por `hmo.synckey`: decisión del humano.
-- **B3 (`e15b7f0`)**: R23, opción 1. `lineas_por_synckey_del_periodo` con la marca lee
-  por `h.ano/h.mes` y su obra, como `_mensuales_con_delegacion`. Regla 27 al día.
-- **B5 (`23a4b46`)**: `config_incompleta` exige la marca en los primeros
-  `LARGO_RES_PARTE` (128) caracteres; `.env.example` e `INTEGRACION` §3 lo dicen.
-- **O1, O4 (`a98a532`)**: M1 cronometra las dos lecturas con y sin marca (umbral
-  para parar); M4 explica el «sin mensual» de diciembre en la 0404.
-- **O2, no se mueve (`32bfec5`)**: `config_incompleta` usa `es_parte_de_delegacion`;
-  llevarla a `config/` obliga a importarla o copiarla (motivo en el docstring).
-- **O5 (`32bfec5`)**: fuera la línea en blanco final del test de la api.
+- **B3 (`e15b7f0`)**: R23, opción 1: `lineas_por_synckey_del_periodo` con la marca lee por `h.ano/h.mes` y su obra.
+- **B5 (`23a4b46`)**: `config_incompleta` exige la marca en los primeros `LARGO_RES_PARTE` (128) caracteres.
+- **O1, O4 (`a98a532`)**: M1 cronometra las lecturas con y sin marca; M4, el «sin mensual» de diciembre en la 0404.
+- **O2, no se mueve (`32bfec5`, motivo en el docstring)**. **O5 (`32bfec5`)**: fuera la línea en blanco del test de la api.
 
 RED de la pasada 2 (desde `services/dedicacion-transfer`, test escrito antes):
 ```
@@ -58,22 +53,28 @@ FAILED tests/test_f053_reglas.py::test_f053_r3_la_marca_en_los_primeros_128_cara
   FAILED tests/test_f053_cliente.py::test_f053_r7_el_recorte_del_alta_es_el_de_la_regla_de_arranque
   1 failed, 21 deselected in 0.66s
   ```
-- **T17**: tres campañas (`58c0420` → `177a111` → `4792ae6`). 23 supervivientes → 8.
-  - `test_f053_campana.py` (16 tests: `35bfb4a`, `177a111`, `4792ae6`, `906c78f`) mata 13 de ellos.
-  - Cada muerte, comprobada reaplicando el mutante en una copia. Uno se elimina quitando un `ensure_ascii` inútil (`35bfb4a`).
-  - `906c78f` cubre `app.py`, que no tiene mutantes: borrando la línea, 2 failed.
-  - Los 8 que quedan son **equivalentes**, cada uno con su demostración ejecutable y reproducidos en serie con la suite entera. Están en `progress/mutacion_F-053.md`, **pendientes de la aceptación escrita del humano**.
-- **RM7 a mano**: 6/6 ROJO (texto exacto y tests en `mutacion_F-053.md`); b2 salió
-  VERDE la primera vez: lo caza el test de la relectura tras el alta (`177a111`).
+- **T17**: `58c0420` → `177a111` → `4792ae6`, de 23 supervivientes a 8.
+  - `test_f053_campana.py` mata 13; cada muerte, comprobada en una copia.
+  - Un `ensure_ascii` inútil, fuera (`35bfb4a`). `906c78f` cubre `app.py`, que no tiene mutantes.
+  - RM7 a mano, 6/6 ROJO. b2 salió VERDE la primera vez: lo caza la relectura tras el alta (`177a111`).
+
+## Pasada 4 · review de evidencias (`progress/review_evidencias_F-053.md`)
+
+- **N.º 3 (`:879`, `{"ide": 0}` → `1`) no era equivalente.** La acción omitida tras resolver su destino lleva esa partida, y
+  `coberturas_de`/`cubierta` (F-054 D19) la leen. Lo mata `test_f053_r15_postventa_sin_definida_omitida_cubre_sus_partidas`
+  (`00ae4b6`): `("omitir", "postventa", 0)` y `cubierta` de otra partida del recurso en POSTV2. En la copia, con el mutante:
+  `assert ('omitir', 'postventa', 1) == (…, 0)`, 1 failed; con esa aserción relajada, `cubierta` da `assert False`.
+- **Campaña 4 (`00ae4b6`)**: completa, porque O-c borra líneas de test. **107 muertos, 7 supervivientes**, los 7 equivalentes
+  (1, 2 y 4-8 de antes), con su análisis releído (la producción no cambia desde `4792ae6`).
+- **O-a**: RM7 (e), quitar `_omitir_sin_cuenta(v, r)`, sale ROJO, 1 failed (`r8_titular_ya_registrado…`); fila en la tabla.
+- **O-c (`292b7a2`)**: el `SimpleNamespace` ya traía todo lo que lee `fase_preflight`. Se quita el `try/except`, y el test
+  exige que la fase devuelva el preflight. Sin código de producción en toda la pasada.
 
 ## Commits (uno por tarea, `git log dev..HEAD`)
 
-`2590d92` T1 · `10b9133` T2 · `e435378` T3 · `9e5dbb4` T4 · `2717360` T5 · `ee9b5ee`
-T6 · `2ce18b6` T7 · `a8ea7e7` T8-T12 · `49b23ed` T13 · `0e6b0ae` T14 · `96e9702`
-T15 · `922bec4` T16 · `938e011` T9 (cierre de racha, ver D19) · `2dec1a8` MANUAL ·
-`afaf51e` ruff de lo nuevo · pasada 2: `7e00279` B1 · `23a4b46` B5 · `e15b7f0` B3 ·
-`2ff4eb0` B2 · `a98a532` O1, O4 · `32bfec5` O5, O2 · pasada 3: `58c0420` O8 ·
-`35bfb4a`, `177a111`, `4792ae6`, `906c78f` T17 (tests y script) · informes de campaña.
+T1-T16: `2590d92` … `922bec4`, `938e011` (D19), `2dec1a8` MANUAL, `afaf51e` ruff · pasada 2: `7e00279` B1 ·
+`23a4b46` B5 · `e15b7f0` B3 · `2ff4eb0` B2 · `a98a532` O1, O4 · `32bfec5` O5, O2 · pasada 3: `58c0420` O8 · `35bfb4a`,
+`177a111`, `4792ae6`, `906c78f` T17 · pasada 4: `292b7a2` O-c · `00ae4b6` n.º 3 · más los informes.
 
 ## Ficheros
 
@@ -195,21 +196,20 @@ de `registro_models.py` (usa `Optional`), un B010 y un TRY004 (motivos en la pas
 
 | Evidencia | Valor real |
 |---|---|
-| Tests F-053 | **141 passed**: transfer 138 (`test_f053_*.py`, 16 de `campana`), api 2, front 1 |
+| Tests F-053 | **142 passed**: transfer 139 (`test_f053_*.py`, 17 de `campana`), api 2, front 1 |
 | Suites (`init.sh`, pasada 3) | transfer **2259**, 44,72 s · api 1949 y front 824 (caché, sin cambios) · raíz 2344 (+47 skipped), 1233,31 s |
 | Cobertura de las líneas cambiadas | **98,2 % (478/487)**, línea `PUERTA COBERTURA` |
-| Mutación, campaña final (`4792ae6`, incremental) | 307 generados, 190 candidatos, 114 en muestra (semilla `20261030`). 20 evaluados (9 supervivientes y 11 de control) + 94 reutilizados: **106 muertos, 8 supervivientes, 0 timeouts**. 4 workers, 359,1 s, base ~58 s, timeout 120 s |
-| Mutación, campañas previas | `58c0420`: 115 → 92 muertos / 23 vivos, 1262,6 s · `177a111`: 114 → 105 / 9, 1180,1 s |
-| Supervivientes | **8 equivalentes, pendientes de la aceptación escrita del humano** (`progress/mutacion_F-053.md`) |
-| RM7 a mano | 6/6 en rojo (a, b1, b2, b3, c, d) |
+| Mutación, campaña final (`00ae4b6`, completa) | 307 generados, 190 candidatos, 114 en muestra (semilla `20261030`): **107 muertos, 7 supervivientes, 0 timeouts**. 4 workers, 1096,5 s; base transfer 62-70 s, api 127,3 s; timeout 255 s |
+| Mutación, campañas previas | `58c0420`: 92 / 23 · `177a111`: 105 / 9 · `4792ae6` (incremental): 106 / 8, el n.º 3 mal juzgado equivalente |
+| Supervivientes | **7 equivalentes, pendientes de la aceptación escrita del humano** (`progress/mutacion_F-053.md`) |
+| RM7 a mano | 7/7 en rojo (a, b1, b2, b3, c, d, e) |
 | Capa e2e | N/A (`CAPA E2E: N/A`) |
 
 ## Pendiente
 
 - **B2, decisión del humano**: reconocer también por `hmo.synckey` (no hecho).
-- **Aceptación escrita del humano de los 8 equivalentes** (`progress/mutacion_F-053.md`,
-  «Supervivientes»), o la orden de cambiar el código (p. ej. quitar el
-  `delegacion=True` del ámbito, n.º 2).
+- **Aceptación escrita del humano de los 7 equivalentes** (`mutacion_F-053.md`, «Supervivientes»), o la
+  orden de cambiar el código (p. ej. quitar el `delegacion=True` del ámbito, n.º 2).
 - **MANUAL M1-M6 (humano)**: comandos exactos y lo esperado en
   `progress/manual_F-053.md`. M3 escribe en la 0404: autorización expresa.
 - **T18 (líder, al desplegar)**: `azure-apps/dedicacion.md` desde

@@ -1,7 +1,7 @@
 <!-- progress/mutacion_F-053.md -->
 # F-053 · Campaña de mutación
 
-Generado por `python -m harness.mutacion --feature F-053 --workers 4` el 2026-12-04 19:31.
+Generado por `python -m harness.mutacion --feature F-053 --workers 4` el 2026-12-04 20:59.
 
 ## Alcance
 
@@ -27,26 +27,26 @@ Origen del diff: **rama** (`7229d404f8b89d1c31fe8f10a8b3c51a6fcb4d85` .. `featur
 | Métrica | Valor |
 |---|---|
 | Mutantes generados | 307 |
-| Mutantes evaluados | 20 (+ 94 veredictos reutilizados) |
-| Muertos | 106 |
-| Supervivientes | 8 (todos medidos: sin mapa no se poda) |
+| Mutantes evaluados | 114 |
+| Muertos | 107 |
+| Supervivientes | 7 (todos medidos: sin mapa no se poda) |
 | Timeouts | 0 |
 | Indeterminados | 0 |
 | Timeouts repasados en serie | 0: ningún mutante agotó el reloj |
 | Sin veredicto (base rota) | 0 |
-| Tiempo total | 359.1 s |
-| SHA de HEAD medido | `4792ae62b2b6c496d733c0a926cd3ebe9edd64ac` |
-| Línea base (s) — `C:/Users/pgris/AppData/Local/Temp/mutacion_F-053_fz73mjmj/wk_0/services/dedicacion-transfer` | 57.7 |
-| Línea base (s) — `C:/Users/pgris/AppData/Local/Temp/mutacion_F-053_fz73mjmj/wk_1/services/dedicacion-transfer` | 59.2 |
-| Línea base (s) — `C:/Users/pgris/AppData/Local/Temp/mutacion_F-053_fz73mjmj/wk_2/services/dedicacion-transfer` | 57.6 |
-| Línea base (s) — `C:/Users/pgris/AppData/Local/Temp/mutacion_F-053_fz73mjmj/wk_3/services/dedicacion-transfer` | 57.7 |
-| Media por mutante evaluado (s) | 18.0 |
-| Timeout efectivo por mutante (s) | 120 — derivado de la línea base × 2.0 |
+| Tiempo total | 1096.5 s |
+| SHA de HEAD medido | `00ae4b69a1d95aab47d41c336aa3664322508eae` |
+| Línea base (s) — `C:/Users/pgris/AppData/Local/Temp/mutacion_F-053_dss84qwi/wk_0/services/dedicacion-api` | 127.3 |
+| Línea base (s) — `C:/Users/pgris/AppData/Local/Temp/mutacion_F-053_dss84qwi/wk_0/services/dedicacion-transfer` | 62.5 |
+| Línea base (s) — `C:/Users/pgris/AppData/Local/Temp/mutacion_F-053_dss84qwi/wk_1/services/dedicacion-transfer` | 62.0 |
+| Línea base (s) — `C:/Users/pgris/AppData/Local/Temp/mutacion_F-053_dss84qwi/wk_2/services/dedicacion-transfer` | 62.4 |
+| Línea base (s) — `C:/Users/pgris/AppData/Local/Temp/mutacion_F-053_dss84qwi/wk_3/services/dedicacion-transfer` | 70.0 |
+| Media por mutante evaluado (s) | 9.6 |
+| Timeout efectivo por mutante (s) | 255 — derivado de la línea base × 2.0 |
 | Suelo configurado (s) | 120 |
 | Workers | 4 |
 | Un mutante por línea | sí — 307 generados → 190 candidatos, uno por línea |
 | Muestreo | sí — 114 de 190 candidatos, semilla `20261030`, nivel `critico`; tope: 60 % de 190 candidatos, acotado a [100, 300] |
-| Modo | incremental desde `1deaa72c1513fe0c0959fa8e3e6a0e9cdbc64ada` — 94 reutilizados, 9 reevaluados, 11 de control |
 | Selección de tests | desactivada (por defecto): todo con la suite entera, como la 1.9.0 |
 | SHA del mapa | n/d |
 | Medición del mapa (s) | n/d |
@@ -56,7 +56,7 @@ Origen del diff: **rama** (`7229d404f8b89d1c31fe8f10a8b3c51a6fcb4d85` .. `featur
 | Subconjuntos descartados | n/d |
 | Podados (sin ejecutar) | n/d |
 | Tiempo ahorrado por la poda (s) — derivado: podados × línea base | n/d |
-| Media por mutante juzgado con la suite entera (s) | 39.6 (20 mutantes) |
+| Media por mutante juzgado con la suite entera (s) | 26.1 (114 mutantes) |
 
 ## Cómo se juzgó
 
@@ -80,6 +80,10 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 > Por qué ningún test lo caza: `od` es `destino_normal` (una `ObraEntrada`) o lo que devuelve `obra_por_codigo` (`ObraEntrada | None`). `ObraEntrada` es un dataclass sin `__bool__` ni `__len__`: siempre es verdadero, así que `not od` equivale a `od is None`. Demostración, desde `services/dedicacion-transfer`: `.venv/Scripts/python.exe -c "from domain.models.registro_models import ObraEntrada; print(bool(ObraEntrada(ide=0)))"` → `True`.
 > Decisión: **mutante equivalente**, sin test. Pendiente de la aceptación escrita del humano.
 
+> _Análisis traído de la campaña anterior de esta feature: el mutante volvió a sobrevivir con el mismo operador y el mismo texto. Reléelo si el código de alrededor ha cambiado._
+>
+> Releído el 2026-12-04: desde `4792ae6` no cambia código de producción (solo tests y `progress/`), y la campaña 4 (`00ae4b6`, completa, suite entera) lo vuelve a medir vivo.
+
 ### 2. `services/dedicacion-transfer/application/pipelines/registro_pipeline.py:674` [booleano]
 
 - Original: `del_periodo=[*normales, *pd.del_periodo], delegacion=True)`
@@ -93,20 +97,11 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 > Por qué ningún test lo caza: ese `ParteDestino` es el **ámbito** de conflictos de un delegado. Solo vive dentro del paso 7, que lee de él `cerrados`, `del_periodo` y `cod`, nunca `delegacion`. `delegacion` se lee únicamente sobre `pf.partes`: `registro_pipeline.py` l. 1634, 1640 y 1836, y `registro_vinculados.py` l. 689, que recibe `pf.partes`. El ámbito no entra en `pf.partes`, que se arma en la l. 1325 con los partes del paso 5 y los de `partes_deleg`. Demostración: `grep -n "\.delegacion\b" application/pipelines/*.py` → solo esas cuatro líneas (más dos imports).
 > Decisión: **mutante equivalente** (el `True` solo documenta qué parte es). Si el humano lo prefiere, se puede quitar el argumento. Pendiente de la aceptación escrita del humano.
 
-### 3. `services/dedicacion-transfer/application/pipelines/registro_pipeline.py:879` [entero]
-
-- Original: `partida, motivo = {"ide": 0, "cod": None}, None`
-- Mutado:   `partida, motivo = {"ide": 1, "cod": None}, None`
-- Juicio: MEDIDO
-
-#### Análisis (implementer, 2026-12-04)
-
-> Reproducido EN SERIE el 2026-12-04 en una copia de HEAD `4792ae6` (`git archive`; el mutante se aplica con el texto exacto del informe y se restaura), suite entera del transfer: código 0, «2253 passed, 4 skipped». Sigue vivo.
+> _Análisis traído de la campaña anterior de esta feature: el mutante volvió a sobrevivir con el mismo operador y el mismo texto. Reléelo si el código de alrededor ha cambiado._
 >
-> Por qué ningún test lo caza: el `{"ide": 0}` solo sirve para que `ReglasPorcentajes.decidir` no omita al delegado de postventa sin definida (R13). Después, `_partida_delegado` pisa la partida de esa acción (l. 736-737: `if not definida: a.paride, a.partida_cod = 0, None`), así que el `ide` que llevara no llega a ninguna salida. `test_f053_r15_postventa_sin_definida_va_a_la_regla_c` comprueba `paride == 0` y sigue en verde con el mutante.
-> Decisión: **mutante equivalente**, sin test. Pendiente de la aceptación escrita del humano.
+> Releído el 2026-12-04: desde `4792ae6` no cambia código de producción (solo tests y `progress/`), y la campaña 4 (`00ae4b6`, completa, suite entera) lo vuelve a medir vivo.
 
-### 4. `services/dedicacion-transfer/application/pipelines/registro_pipeline.py:1204` [veracidad]
+### 3. `services/dedicacion-transfer/application/pipelines/registro_pipeline.py:1204` [veracidad]
 
 - Original: `if dentro is None or dentro(ls):`
 - Mutado:   `if not dentro or dentro(ls):`
@@ -119,7 +114,11 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 > Por qué ningún test lo caza: `dentro` es `None` (partes del periodo) o la función `dentro` de `_ambitos` (parte de delegación). Una función siempre es verdadera, así que `not dentro` equivale a `dentro is None`. Demostración: `.venv/Scripts/python.exe -c "print(bool(lambda ls: False))"` → `True`.
 > Decisión: **mutante equivalente**, sin test. Pendiente de la aceptación escrita del humano.
 
-### 5. `services/dedicacion-transfer/application/pipelines/registro_pipeline.py:1422` [veracidad]
+> _Análisis traído de la campaña anterior de esta feature: el mutante volvió a sobrevivir con el mismo operador y el mismo texto. Reléelo si el código de alrededor ha cambiado._
+>
+> Releído el 2026-12-04: desde `4792ae6` no cambia código de producción (solo tests y `progress/`), y la campaña 4 (`00ae4b6`, completa, suite entera) lo vuelve a medir vivo.
+
+### 4. `services/dedicacion-transfer/application/pipelines/registro_pipeline.py:1422` [veracidad]
 
 - Original: `if p is None:`
 - Mutado:   `if not p:`
@@ -132,7 +131,11 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 > Por qué ningún test lo caza: `p` es `r if isinstance(r, Propuesta) else None` (l. 1417). `Propuesta` es un dataclass sin `__bool__` ni `__len__`, así que siempre es verdadero. Demostración: `.venv/Scripts/python.exe -c "from application.services.propuesta_partida import Propuesta; print(bool(Propuesta(0, None, None, '')))"` → `True`.
 > Decisión: **mutante equivalente**, sin test. Pendiente de la aceptación escrita del humano.
 
-### 6. `services/dedicacion-transfer/application/pipelines/registro_pipeline.py:1647` [logico]
+> _Análisis traído de la campaña anterior de esta feature: el mutante volvió a sobrevivir con el mismo operador y el mismo texto. Reléelo si el código de alrededor ha cambiado._
+>
+> Releído el 2026-12-04: desde `4792ae6` no cambia código de producción (solo tests y `progress/`), y la campaña 4 (`00ae4b6`, completa, suite entera) lo vuelve a medir vivo.
+
+### 5. `services/dedicacion-transfer/application/pipelines/registro_pipeline.py:1647` [logico]
 
 - Original: `if not (p.existe and p.ide):`
 - Mutado:   `if not (p.existe or p.ide):`
@@ -149,7 +152,11 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 > `_crear_parte_delegacion` pone los dos a la vez (l. 711). No hay estado intermedio. Es la misma guarda que la del parte normal (l. 1654).
 > Decisión: **mutante equivalente**, sin test. Pendiente de la aceptación escrita del humano.
 
-### 7. `services/dedicacion-transfer/application/pipelines/registro_vinculados.py:684` [logico]
+> _Análisis traído de la campaña anterior de esta feature: el mutante volvió a sobrevivir con el mismo operador y el mismo texto. Reléelo si el código de alrededor ha cambiado._
+>
+> Releído el 2026-12-04: desde `4792ae6` no cambia código de producción (solo tests y `progress/`), y la campaña 4 (`00ae4b6`, completa, suite entera) lo vuelve a medir vivo.
+
+### 6. `services/dedicacion-transfer/application/pipelines/registro_vinculados.py:684` [logico]
 
 - Original: `if not (p.existe and p.ide):`
 - Mutado:   `if not (p.existe or p.ide):`
@@ -159,10 +166,14 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 
 > Reproducido EN SERIE el 2026-12-04 en una copia de HEAD `4792ae6` (`git archive`; el mutante se aplica con el texto exacto del informe y se restaura), suite entera del transfer: código 0, «2253 passed, 4 skipped». Sigue vivo.
 >
-> Por qué ningún test lo caza: es el mismo invariante que el n.º 6 (`existe` ⇔ `ide`), sobre el parte de delegación que sale de `pf.partes`. Es la misma guarda que la del parte normal de la l. 691.
+> Por qué ningún test lo caza: es el mismo invariante que el n.º 5 (`registro_pipeline.py:1647`, `existe` ⇔ `ide`), sobre el parte de delegación que sale de `pf.partes`. Es la misma guarda que la del parte normal de la l. 691.
 > Decisión: **mutante equivalente**, sin test. Pendiente de la aceptación escrita del humano.
 
-### 8. `services/dedicacion-transfer/application/services/delegacion.py:164` [veracidad]
+> _Análisis traído de la campaña anterior de esta feature: el mutante volvió a sobrevivir con el mismo operador y el mismo texto. Reléelo si el código de alrededor ha cambiado._
+>
+> Releído el 2026-12-04: desde `4792ae6` no cambia código de producción (solo tests y `progress/`), y la campaña 4 (`00ae4b6`, completa, suite entera) lo vuelve a medir vivo.
+
+### 7. `services/dedicacion-transfer/application/services/delegacion.py:164` [veracidad]
 
 - Original: `return a.marca if a is not None else None`
 - Mutado:   `return a.marca if a else None`
@@ -174,6 +185,10 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 >
 > Por qué ningún test lo caza: `a` es `ajustes_de(settings)` (`AjustesDelegacion | None`). `AjustesDelegacion` es un dataclass sin `__bool__` ni `__len__`, así que siempre es verdadero, aunque sus campos estén vacíos. Demostración: `.venv/Scripts/python.exe -c "from application.services.delegacion import AjustesDelegacion as A; print(bool(A(frozenset(), '', '', '', (), '')))"` → `True`.
 > Decisión: **mutante equivalente**, sin test. Pendiente de la aceptación escrita del humano.
+
+> _Análisis traído de la campaña anterior de esta feature: el mutante volvió a sobrevivir con el mismo operador y el mismo texto. Reléelo si el código de alrededor ha cambiado._
+>
+> Releído el 2026-12-04: desde `4792ae6` no cambia código de producción (solo tests y `progress/`), y la campaña 4 (`00ae4b6`, completa, suite entera) lo vuelve a medir vivo.
 
 ## Historia de la campaña (T17, implementer)
 
@@ -187,7 +202,15 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
    - 4 workers, 1180,1 s.
    - 114 evaluados, 105 muertos, **9 supervivientes**: los 8 de arriba y `prueba_escritura_porcentajes.py:243` (`"es_postventa": False` → `True`).
    - Ese último lo mata `test_f053_t15_la_propuesta_del_script_es_de_obra` (`4792ae6`).
-3. **`4792ae6`**: incremental, esta campaña. Quedan 8 supervivientes, todos equivalentes razonados arriba y **pendientes de aceptación escrita del humano**.
+3. **`4792ae6`**: campaña incremental.
+   - 4 workers, 359,1 s.
+   - 20 evaluados (9 supervivientes y 11 de control) más 94 reutilizados: 106 muertos, 8 supervivientes.
+   - La review de evidencias (`progress/review_evidencias_F-053.md`) demostró que **el n.º 3 (`registro_pipeline.py:879`, `{"ide": 0}` → `{"ide": 1}`) no era equivalente**. Se lee de la acción omitida tras resolver su destino, y `coberturas_de`/`cubierta` (F-054 D19) lo usan.
+   - Lo mata `test_f053_r15_postventa_sin_definida_omitida_cubre_sus_partidas` (`00ae4b6`). En la copia, con el mutante, salen 1 failed (`('omitir', 'postventa', 1) == (…, 0)`). Con esa primera aserción relajada, falla `cubierta` (`assert False`): el efecto D19 también se ve.
+4. **`00ae4b6`**: esta campaña, completa. La herramienta no hizo la incremental porque `292b7a2` (O-c) borra líneas de un test.
+   - 4 workers, 1096,5 s; base del transfer de 62 a 70 s, api 127,3 s.
+   - 114 evaluados: **107 muertos, 7 supervivientes**, 0 timeouts. El n.º 3 de antes sale muerto.
+   - Los 7 son los equivalentes razonados arriba, **pendientes de la aceptación escrita del humano**.
 
 ## RM7: mutantes a mano (copia de HEAD, suite entera del transfer)
 
@@ -201,6 +224,7 @@ Cada mutante se aplica con el texto exacto y se restaura. La base, antes y despu
 | (b3) sin filtrar en `_cierres_racha` | `if aj is not None:` → `if aj is not None and False:` | ROJO, 1 failed (`r22_el_cierre_de_racha…`) |
 | (c) R8 sin la omisión tras buscar parte y cuenta | `_omitir_sin_cuenta(a, r)` → `a.accion, a.motivo = "omitir", r` | ROJO, 1 failed (`r8_cerrado_se_omite_nombrandolo_sin_alta`) |
 | (d) vinculado del delegado al parte de su obra | `registro_vinculados._insertar`: `if av.delegado:` → `if av.delegado and False:` | ROJO, 2 failed (`r17_el_vinculado_va_con_su_titular`, `r17_vinculado_del_delegado_crea_el_parte_si_falta`) |
+| (e) R8 del vinculado (B1) sin omitir | paso 5, vinculado de un delegado con año con motivo: se quita `_omitir_sin_cuenta(v, r)` (queda `v.linea_cero = None`) | ROJO, 1 failed (`r8_titular_ya_registrado_vinculado_nuevo_y_parte_cerrado`); base 2256 passed antes y después |
 
 ## No muertos: código de salida
 
@@ -208,7 +232,6 @@ Cada mutante se aplica con el texto exacto y se restaura. La base, antes y despu
 |---|---|---|---|
 | `services/dedicacion-transfer/application/pipelines/registro_pipeline.py:612` | veracidad | superviviente | 0 |
 | `services/dedicacion-transfer/application/pipelines/registro_pipeline.py:674` | booleano | superviviente | 0 |
-| `services/dedicacion-transfer/application/pipelines/registro_pipeline.py:879` | entero | superviviente | 0 |
 | `services/dedicacion-transfer/application/pipelines/registro_pipeline.py:1204` | veracidad | superviviente | 0 |
 | `services/dedicacion-transfer/application/pipelines/registro_pipeline.py:1422` | veracidad | superviviente | 0 |
 | `services/dedicacion-transfer/application/pipelines/registro_pipeline.py:1647` | logico | superviviente | 0 |
@@ -223,7 +246,7 @@ Cada uno tiene líneas en alcance y el generador no ha sacado de ellas ni un mut
 
 #### Declaración (implementer, 2026-12-04)
 
-> Las tres líneas son un `import`, un comentario y el argumento con nombre `marca_delegacion=marca_de(settings)` del `SigridWriteClient`: ningún operador del generador tiene qué mutar en ellas. El cableado lo cubre `test_f053_r23_build_app_le_da_la_marca_al_cliente` (`test_f053_campana.py`, añadido tras esta campaña: solo test, sin código de producción).
+> Las tres líneas son un `import`, un comentario y el argumento con nombre `marca_delegacion=marca_de(settings)` del `SigridWriteClient`: ningún operador del generador tiene qué mutar en ellas. El cableado lo cubre `test_f053_r23_build_app_le_da_la_marca_al_cliente` (`test_f053_campana.py`, `906c78f`: solo test, sin código de producción).
 >
 > Probado a mano en la copia, borrando la línea: 2 failed, `KeyError: 'marca_delegacion'`. Restaurada la línea: 2 passed.
 

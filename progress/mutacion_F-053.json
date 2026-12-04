@@ -3,7 +3,7 @@
  "criterio": "codigo_1",
  "fiable": true,
  "feature": "F-053",
- "sha": "4792ae62b2b6c496d733c0a926cd3ebe9edd64ac",
+ "sha": "00ae4b69a1d95aab47d41c336aa3664322508eae",
  "nivel": "critico",
  "regla": {
   "por_linea": true,
@@ -275,7 +275,7 @@
    "operador": "entero",
    "original": "partida, motivo = {\"ide\": 0, \"cod\": None}, None",
    "mutado": "partida, motivo = {\"ide\": 1, \"cod\": None}, None",
-   "veredicto": "superviviente"
+   "veredicto": "muerto"
   },
   {
    "fichero": "services/dedicacion-transfer/application/pipelines/registro_pipeline.py",
