@@ -29,8 +29,8 @@ siguen la (a).
   en `DELEGADO_TIPOS` (hoy `99`) (D1).
 - **Parte de delegación del año A**: parte de trabajo de obra (`con.tip` del
   ajuste, sin recurso) de la obra `DELEGACION_OBRA_COD` (`GG`) en la empresa
-  de la línea, con `hmo.ano` = A y `DELEGACION_PARTE_MARCA` en su `con.res`,
-  sea cual sea el mes (D2). En modo pruebas, la obra es la de pruebas.
+  de la línea, con `hmo.ano` = A y `DELEGACION_PARTE_MARCA` en su `con.res`
+  o la `hmo.synckey` del alta del transfer, sea cual sea el mes (D2, D2 bis). En modo pruebas, la obra es la de pruebas.
 - **Partida de delegación de la obra X**: hoja activa del presupuesto de X con
   código en `DELEGACION_PARTIDAS` (`CP.7`, `CP.07`) **o** cuenta de subcuenta
   `DELEGACION_SUBCUENTA` (`CP0007`); ha de ser **única** (D4).
@@ -63,8 +63,8 @@ siguen la (a).
   ocupado o si ya hay un parte de delegación de esa empresa, obra y año (en
   cualquier estado); después relee, usa el que haya y, si no hay ninguno,
   reintenta UNA vez con otro código y, si no, falla sin insertar líneas.
-- R7. El parte creado debe reconocerse después con la misma regla que el de
-  Administración (marca en la descripción) (D2).
+- R7. El parte creado debe reconocerse después por la marca **o** por su
+  `hmo.synckey`, aunque se renombre (D2 bis).
 - R8. SI el parte de delegación del año está cerrado, ENTONCES la línea se
   omite (`parte_cerrado`) nombrándolo, sin alta ni complementario; SI hay
   dos o más, ENTONCES se omite por ambiguo. Nunca «el primero».
