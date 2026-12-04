@@ -3,7 +3,7 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **81 features**, 31 abiertas y 50 terminadas. Por columna: 0 en Review, 1 en Blocked, 0 en In progress, 1 en Spec aprobada, 4 en To do, 25 en Backlog y 50 en Done.
+Resumen: **81 features**, 31 abiertas y 50 terminadas. Por columna: 0 en Review, 1 en Blocked, 1 en In progress, 0 en Spec aprobada, 4 en To do, 25 en Backlog y 50 en Done.
 
 ## Review
 
@@ -17,13 +17,13 @@ _Nada esperando revisión._
 
 ## In progress
 
-_Ninguna feature en implementación._
+| # | Feature | La tiene | Prioridad | Rigor | Rama |
+|---|---|---|---|---|---|
+| F-070 | La cabecera del cuadrante se queda fija arriba al hacer scroll | implementer | 10 | estandar | `feature/F-070-cabecera-fija` |
 
 ## Spec aprobada
 
-| # | Feature | Spec aprobada | Prioridad | Rigor | Rama |
-|---|---|---|---|---|---|
-| F-070 | La cabecera del cuadrante se queda fija arriba al hacer scroll | pendiente de tu aprobación | 10 | estandar | `feature/F-070-cabecera-fija` |
+_Ninguna feature con la spec lista._
 
 ## To do
 
@@ -163,7 +163,7 @@ Petición de negocio transmitida por el humano el 2026-11-22 (punto 7): «import
 
 ### F-070 · La cabecera del cuadrante se queda fija arriba al hacer scroll
 
-estado **spec lista** · prioridad 10 · rigor `estandar` · SDD sí · rama `feature/F-070-cabecera-fija`
+estado **en curso** · spec aprobada el 2026-12-04 · prioridad 10 · rigor `estandar` · SDD sí · rama `feature/F-070-cabecera-fija`
 
 Petición del humano del 2026-11-03: «añade otra feature que sea que la cabecera se mantenga arriba al hacer scroll». Títulos y fila de filtros del cuadrante (`.filterable`, `renderCabeceraTabla`) visibles al bajar; mirar también las tablas de las ventanas (Sincronizar Sigrid, registro). Solo front. CONFIRMADA por negocio el 2026-11-22 (punto 11): «dejar fija la cabecera del portal al hacer scroll». La barra superior ya es fija; por aclarar si se refiere también al bloque del título y los botones (Copiar, Exportar, Sincronizar, Registrar…) además de los títulos y filtros de la tabla. 2026-12-04: el humano pide spec («lanza espec de f70 y 53»): pasa a `sdd: true` y la spec aclara qué bloques quedan fijos (título y botones, títulos y filtros de la tabla, tablas de las ventanas).
 
