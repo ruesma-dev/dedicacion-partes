@@ -103,7 +103,11 @@ Esperado:
 ## M4 · R28 · Revisión con Administración y limpieza
 
 Revisar M3 en la pantalla de Sigrid con Administración y anotar aquí su
-conformidad. Limpiar las líneas solo con el OK del humano:
+conformidad. Pedirles además (D2, design §9) que **no cambien la descripción**
+del parte de delegación del año («COSTE DELEGACI»): el transfer lo reconoce
+solo por ella y, si la cambian, la obra entera queda sin registrar
+(`docs/INTEGRACION.md` §7), salvo que el humano decida D2 bis (reconocer
+también por `hmo.synckey` el parte que crea el transfer). Limpiar las líneas solo con el OK del humano:
 
 ```
 .venv/Scripts/python.exe prueba_escritura_porcentajes.py limpiar
