@@ -909,7 +909,8 @@
       "sdd": true,
       "rigor": "critico",
       "priority": 16,
-      "branch": "feature/F-053-delegados-gastos-generales"
+      "branch": "feature/F-053-delegados-gastos-generales",
+      "spec_aprobada": "2026-12-04"
     },
     {
       "id": "F-054",
