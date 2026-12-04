@@ -27,6 +27,9 @@ import logging
 from infrastructure.sigrid.sigrid_write_client import PREFIJO_SYNCKEY
 
 from application.pipelines.registro_pipeline import _fila, _traza
+from application.services.delegacion import (
+    ajustes_de, es_parte_de_delegacion,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -80,8 +83,17 @@ class PonerACero:
         obra = self._cli.obra_por_codigo(self._st.obra_pruebas_cod, empresa)
         if obra is None or not obra.ide:
             return set()
-        return {int(p.ide) for p in
-                self._cli.partes_del_periodo(int(obra.ide), ano, mes)}
+        partes = {int(p.ide) for p in
+                  self._cli.partes_del_periodo(int(obra.ide), ano, mes)}
+        # F-053 (R22, R25): en pruebas, las líneas de los delegados viven en
+        # el parte de delegación de la obra de pruebas (`hmo.mes` 12): sus
+        # sobrantes del mes también se pueden poner a 0.
+        aj = ajustes_de(self._st)
+        if aj is not None:
+            partes |= {int(p.ide) for p in self._cli.partes_de_delegacion(
+                [(int(obra.ide), int(ano))]).get((int(obra.ide), int(ano)), [])
+                       if es_parte_de_delegacion(p.res, aj.marca)}
+        return partes
 
     def ejecutar(self, empresa: int, ano: int, mes: int,
                  lineas: list[dict]) -> dict:

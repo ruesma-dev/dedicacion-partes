@@ -48,6 +48,7 @@ from domain.models.registro_models import (
 )
 
 from application.services.cuenta_analitica import subcuenta_de_linea
+from application.services.delegacion import AVISO_SIN_PARTIDA_DELEG
 from application.services.estado_parte import motivo_choque
 from application.services.posiciones import (
     Bloque,
@@ -265,7 +266,12 @@ class PasoVinculados:
                              decidir_vinculados(a, linea, horas, obra),
                              strict=True):
                 self._entradas[clave_de(av)] = v
-                if av.accion == "escribir":
+                # F-053 (R17): el de un delegado va con su titular: su
+                # parte, su obra y su partida (la de delegación o ninguna).
+                av.delegado = bool(a.delegado)
+                if av.accion == "escribir" and av.delegado:
+                    self._partida_del_titular(av, titular)
+                elif av.accion == "escribir":
                     self._partida(av, v, titular, obra_de_validar, validas)
                 out.append(av)
         return out
@@ -279,6 +285,18 @@ class PasoVinculados:
         v = validas.get(int(paride))
         return (v is not None and obra_ide is not None
                 and v.vale_en(obra_ide), v.res if v else None)
+
+    @staticmethod
+    def _partida_del_titular(av: AccionVinculado,
+                             titular: PartidaTitular) -> None:
+        """F-053 (R17): el vinculado de un delegado lleva la partida de su
+        titular (método `titular`), ya validada como de delegación; si el
+        titular va sin partida, él también, con su aviso a confirmar."""
+        av.paride, av.partida_cod = titular.paride, titular.cod
+        av.partida_res, av.partida_metodo = titular.res, "titular"
+        av.partida_origen = titular.cod
+        if not titular.paride:
+            _sumar_aviso(av, AVISO_SIN_PARTIDA_DELEG)
 
     def _partida(self, av: AccionVinculado, v: VinculadoEntrada,
                  titular: PartidaTitular, obra_ide: int | None,
@@ -544,6 +562,8 @@ class EscrituraVinculados:
                  comentarios: dict[tuple[int, int], str | None] | None = None,
                  orden_persona: dict[int, tuple] | None = None,
                  titular_ide: dict[int, int] | None = None,
+                 parte_delegacion: Callable | None = None,
+                 crear_parte_delegacion: Callable | None = None,
                  ) -> None:
         self._cli = cliente
         self._est = int(est)
@@ -560,6 +580,10 @@ class EscrituraVinculados:
         self._obra_de = obra_de
         self._crear_parte = crear_parte
         self._traza = traza
+        # F-053 (R17): el parte de delegación de un vinculado de delegado
+        # (por su año) y su alta, si aún no existe.
+        self._parte_deleg = parte_delegacion
+        self._crear_deleg = crear_parte_delegacion
 
     def _tex_de(self, av: AccionVinculado) -> str | None:
         """F-069 (R23): el `tex` de la línea de `av`."""
@@ -655,7 +679,14 @@ class EscrituraVinculados:
         destinos = []
         for av in nuevas:
             d: ObraEntrada = self._obra_de(av)
+            if av.delegado:
+                p = self._parte_deleg(av)
+                if not (p.existe and p.ide):
+                    self._crear_deleg(p)
+                destinos.append((av, d, p))
+                continue
             p = next(x for x in partes if x.obra_cod == d.codigo
+                     and not x.delegacion
                      and (x.ano, x.mes) == (av.ano, av.mes))
             if not (p.existe and p.ide):
                 self._crear_parte(p, d)
