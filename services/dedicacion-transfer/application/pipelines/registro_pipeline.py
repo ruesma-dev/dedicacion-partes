@@ -535,6 +535,11 @@ class RegistroPipeline:
         m1 = mes_anterior(int(ano) * 100 + int(mes))
         partes_m1 = (self._cli.partes_de_periodos(
             sorted(obras), [(m1 // 100, m1 % 100)]) if obras else {})
+        aj = ajustes_de(self._st)
+        if aj is not None:
+            # F-053 R22: el parte de delegación no lo elige un cierre.
+            partes_m1 = {k: sin_partes_de_delegacion(v, aj.marca)
+                         for k, v in partes_m1.items()}
         out = []
         for r, rs in rachas.items():
             ciz = next((h for h in horas.get(r, [])

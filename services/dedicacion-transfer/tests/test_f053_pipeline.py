@@ -819,3 +819,33 @@ def test_f053_r25_pruebas_crea_y_usa_el_parte_de_la_obra_de_pruebas():
     assert (ins[2], ins[3], ins[14]) == (4040, 404, "PRUEBA-PORC")
     assert cli.partes[ins[0]][0] == 404
     assert cli.partes[109] == (496, 2026, 12, DELEG26)       # GG intacto
+
+
+# ------------- R22 · el cierre de racha de M−1 tampoco lo elige ------------- #
+def test_f053_r22_el_cierre_de_racha_no_cae_en_el_parte_de_delegacion():
+    """R22/R24: el parte de M−1 donde se cierra una racha (F-062 D14) es el
+    En registro de mayor `ide` de la obra del inicio; el de delegación, aun
+    con `ide` mayor, no lo elige (en GG, el mensual de diciembre)."""
+    from application.pipelines.registro_pipeline import RegistroPipeline
+    from domain.models.registro_models import ContextoRachas
+
+    from tests.conftest import linea_definida as linea
+    from tests.test_f062_pipeline_rachas import OBRA, ClienteInc, _cli, _l
+
+    class ConDelegacion(ClienteInc):
+        def partes_de_periodos(self, obrides, periodos):
+            out = super().partes_de_periodos(obrides, periodos)
+            return {k: [*v, ParteSigrid(990, "PT26/00990", REG, DELEG_RES)]
+                    for k, v in out.items()}
+
+    sep = [_l(51, 20260915, sk="porcentajes:inc:3:ini", obride=555001,
+              cenide=555101, paride=0, caaide=0, parte_emp=1)]
+    cli = _cli(sep, ConDelegacion)
+    for st in (SettingsF053(), SettingsF053(tipos="")):
+        pf = RegistroPipeline(cliente=cli, settings=st, contexto=ContextoRachas(
+            cierres_recursos=[200])).preflight(
+                obra=OBRA, lineas=[linea(registro_id=1, mes=11)],
+                incidencias=[])
+        [c] = pf.cierres_racha
+        esperado = 777 if st.delegado_tipos else 990       # R2: apagada, igual
+        assert (c.accion, c.hmoide) == ("escribir", esperado)
