@@ -168,11 +168,8 @@ def test_f053_t15_preflight_marca_el_parte_de_delegacion(capsys):
     class Pl:
         def preflight(self, **kw):
             return pf
-    try:
-        script.fase_preflight(Pl(), SettingsF053(), 2026, 11,
-                              peticion={"obra": OBRA, "lineas": []})
-    except (AttributeError, TypeError):
-        pass                    # el resto del volcado no interesa aquí
+    assert script.fase_preflight(Pl(), SettingsF053(), 2026, 11,
+                                 peticion={"obra": OBRA, "lineas": []}) is pf
     out = capsys.readouterr().out
     assert "existe=False cod=PT26/00901 DELEGACIÓN obra=GG aviso=alta" in out
     assert "cod=PT26/00394\n" in out
