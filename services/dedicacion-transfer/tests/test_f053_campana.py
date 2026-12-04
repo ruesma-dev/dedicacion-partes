@@ -14,14 +14,16 @@ from types import SimpleNamespace
 import prueba_escritura_porcentajes as script
 import pytest
 from application.services.delegacion import AVISO_SIN_PARTIDA_DELEG
+from application.services.reglas_obra_cero import coberturas_de, cubierta
 from domain.models.registro_models import (
+    LineaMensualSigrid,
     ObraEntrada,
     ParteSigrid,
     VinculadoEntrada,
 )
 from interface_adapters.api import app as modulo_app
 
-from tests.conftest import SettingsFalso
+from tests.conftest import OBRA_POSTVENTA, SettingsFalso
 from tests.test_f053_cliente import _alta
 from tests.test_f053_pipeline import (
     DELEG_RES,
@@ -294,3 +296,26 @@ def test_f053_r23_build_app_le_da_la_marca_al_cliente(monkeypatch, ajustes,
             setattr(st, k, v)
     modulo_app.build_app(st)
     assert pedido["marca_delegacion"] == marca
+
+
+# ------ 3 (campaña 3) · el delegado de postventa omitido sigue en la 0 ------- #
+def test_f053_r15_postventa_sin_definida_omitida_cubre_sus_partidas():
+    """Superviviente 3 de la 3.ª campaña (`{"ide": 0}` → `{"ide": 1}`), que
+    cazó la review de evidencias. El delegado de postventa sin definida que
+    se omite DESPUÉS de resolver su destino (aquí, porcentaje fuera de
+    rango) lleva la partida 0 de la Regla C: `_partida_delegado` solo pisa
+    las que se escriben. Y con partida 0 cubre cualquier partida de ese
+    recurso en la obra de postventa (F-054 D19): con otra, esas líneas
+    saldrían como sobrantes al traer de Sigrid."""
+    cli = ClienteF053(_partes())
+    lineas = [linea(1, A, es_postventa=True, propuesta_paride=None,
+                    porcentaje=1.5)]
+    pf = _pl(cli).preflight(obra=OBRA, lineas=lineas)
+    (a,) = pf.acciones
+    assert (a.accion, a.destino, a.paride) == ("omitir", "postventa", 0)
+    m = LineaMensualSigrid(
+        hmores_ide=1, recurso_ide=A, obra_ide=900, obra_cod=OBRA_POSTVENTA,
+        parte_ide=1, parte_cod="PT26/00001", parte_est=REG, en_registro=True,
+        hora="MADM", can=0.2, fec=20261130, paride=7001)
+    assert cubierta(m, coberturas_de(pf, lineas)[A], cod_pv=OBRA_POSTVENTA,
+                    cod_var="VAR", modo_pruebas=False, reconocidas=set())
