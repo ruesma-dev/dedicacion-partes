@@ -5,8 +5,10 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from application.services.delegacion import config_incompleta
 
 
 class Settings(BaseSettings):
@@ -59,6 +61,35 @@ class Settings(BaseSettings):
     # se leen las rachas de incidencia (`CI*`/`CIZ`); al menos 1 (M−1).
     incidencias_meses_atras: int = Field(12, alias="INCIDENCIAS_MESES_ATRAS",
                                          ge=1)
+
+    # --- F-053: delegados (ARCHITECTURE.md#regla-delegacion) --- #
+    # Códigos de `auxrestip` (tipo de recurso) de los delegados, por comas.
+    # Vacía = F-053 apagada: el registro decide como antes (R2).
+    delegado_tipos: str = Field("99", alias="DELEGADO_TIPOS")
+    # Obra del parte de delegación del año, en la empresa de la línea.
+    delegacion_obra_cod: str = Field("GG", alias="DELEGACION_OBRA_COD")
+    # Lo que reconoce el parte de delegación en `con.res` (D2), sin la letra
+    # acentuada; y la descripción del que crea el transfer (la contiene, R3).
+    delegacion_parte_marca: str = Field("COSTE DELEGACI",
+                                        alias="DELEGACION_PARTE_MARCA")
+    delegacion_parte_descripcion: str = Field(
+        "Parte GASTOS GENERALES (COSTE DELEGACION)",
+        alias="DELEGACION_PARTE_DESCRIPCION")
+    # La partida de delegación de cada obra: su código o la subcuenta de su
+    # cuenta (`obrparpar.caaide`) (D4).
+    delegacion_partidas: str = Field("CP.7,CP.07", alias="DELEGACION_PARTIDAS")
+    delegacion_subcuenta: str = Field("CP0007", alias="DELEGACION_SUBCUENTA")
+
+    @model_validator(mode="after")
+    def _delegacion_completa(self) -> "Settings":
+        """F-053 (R3): con delegados, sin obra, marca o descripción, o con
+        una descripción que no contiene la marca, el transfer no arranca."""
+        problema = config_incompleta(
+            self.delegado_tipos, self.delegacion_obra_cod,
+            self.delegacion_parte_marca, self.delegacion_parte_descripcion)
+        if problema:
+            raise ValueError(problema)
+        return self
 
     # --- Constantes del modelo Sigrid (confirmadas con datos reales) --- #
     tip_parte_trabajo: int = Field(35, alias="TIP_PARTE_TRABAJO")
