@@ -178,9 +178,15 @@ FAILED tests/test_f053_pipeline.py::test_f053_r22_el_cierre_de_racha_no_cae_en_e
 
 ## Salida de `bash harness/init.sh`
 
-Pasada 3, HEAD `__HEAD__` (código final; después solo este informe), sin `[KO]`:
+Pasada 3, HEAD `f857866` (código final; después solo este informe), sin `[KO]`:
 ```
-__SALIDA__
+2344 passed, 47 skipped in 1233.31s (0:20:33)                 (suite raíz)
+[OK] servicio api / front: pytest en verde (caché: sin cambios desde el verde de 18:22 / 18:25)
+2259 passed, 2 warnings in 44.72s                              (transfer)
+[OK] PUERTA COBERTURA: 98.2% de 487 líneas cambiadas cubiertas (478/487, umbral 90% (del nivel critico), nivel critico; diff desde 7229d404f8, merge-base con dev)
+[OK] PUERTA TAMAÑO: F-053 dentro de los topes (requirements 150/150, design 239/250, impl 214/220, review 139/140)
+[OK] PUERTA CARRIL: N/A · [OK] CAPA E2E: N/A (ningún servicio declara el bloque e2e)
+ENTORNO LISTO. Puedes trabajar.
 ```
 Avisos: F-071 `blocked` (ajena) y ruff 448 (441 en `dev`), +7 a propósito: 5 UP045
 de `registro_models.py` (usa `Optional`), un B010 y un TRY004 (motivos en la pasada 2).
@@ -190,8 +196,8 @@ de `registro_models.py` (usa `Optional`), un B010 y un TRY004 (motivos en la pas
 | Evidencia | Valor real |
 |---|---|
 | Tests F-053 | **141 passed**: transfer 138 (`test_f053_*.py`, 16 de `campana`), api 2, front 1 |
-| Suites (`init.sh`) | transfer **2242**, 45,73 s · api 1949, 176,61 s · front 824 · raíz 2344 (+47 skipped), 1229,70 s |
-| Cobertura de las líneas cambiadas | **98,1 % (477/486)**, línea `PUERTA COBERTURA` |
+| Suites (`init.sh`, pasada 3) | transfer **2259**, 44,72 s · api 1949 y front 824 (caché, sin cambios) · raíz 2344 (+47 skipped), 1233,31 s |
+| Cobertura de las líneas cambiadas | **98,2 % (478/487)**, línea `PUERTA COBERTURA` |
 | Mutación, campaña final (`4792ae6`, incremental) | 307 generados, 190 candidatos, 114 en muestra (semilla `20261030`). 20 evaluados (9 supervivientes y 11 de control) + 94 reutilizados: **106 muertos, 8 supervivientes, 0 timeouts**. 4 workers, 359,1 s, base ~58 s, timeout 120 s |
 | Mutación, campañas previas | `58c0420`: 115 → 92 muertos / 23 vivos, 1262,6 s · `177a111`: 114 → 105 / 9, 1180,1 s |
 | Supervivientes | **8 equivalentes, pendientes de la aceptación escrita del humano** (`progress/mutacion_F-053.md`) |
