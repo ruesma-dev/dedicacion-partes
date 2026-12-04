@@ -649,17 +649,39 @@ class SigridWriteClient:
         empieza por `prefijo` (los vinculados nuestros,
         `porcentajes:vin:`), con su `tex`, por `hmores.ide`. UNA lectura,
         parametrizada (el prefijo va como `?`); un `truncated` sube como
-        excepción. Solo lectura."""
-        filas = self._lectura(
-            "lineas_por_synckey_del_periodo",
-            "SELECT h.ide AS ide, h.reside AS reside, h.synckey AS synckey, "
-            "CAST(h.tex AS NVARCHAR(400)) AS tex "
-            "FROM hmores h JOIN hmo m ON m.ide = h.hmoide "
-            "JOIN con c ON c.ide = m.ide JOIN con co ON co.ide = m.obride "
-            "WHERE c.tip = ? AND ISNULL(m.reside, 0) = 0 AND m.ano = ? "
-            "AND m.mes = ? AND co.emp = ? AND h.synckey LIKE ? "
-            "ORDER BY h.ide",
-            [self._tip, int(ano), int(mes), int(empresa), f"{prefijo}%"])
+        excepción. Solo lectura.
+
+        F-053 (R23, review B3): con la marca del parte de delegación, las
+        de un parte que la lleva se toman por SU periodo (`hmores.ano`/
+        `mes`) y con SU obra, como `_mensuales_con_delegacion`."""
+        if self._marca_deleg is None:
+            sql = (
+                "SELECT h.ide AS ide, h.reside AS reside, "
+                "h.synckey AS synckey, CAST(h.tex AS NVARCHAR(400)) AS tex "
+                "FROM hmores h JOIN hmo m ON m.ide = h.hmoide "
+                "JOIN con c ON c.ide = m.ide JOIN con co ON co.ide = m.obride "
+                "WHERE c.tip = ? AND ISNULL(m.reside, 0) = 0 AND m.ano = ? "
+                "AND m.mes = ? AND co.emp = ? AND h.synckey LIKE ? "
+                "ORDER BY h.ide")
+            params = [self._tip, int(ano), int(mes), int(empresa),
+                      f"{prefijo}%"]
+        else:
+            marca = f"%{self._marca_deleg}%"
+            es_deleg = "ISNULL(c.res, '') LIKE ?"
+            sql = (
+                "SELECT h.ide AS ide, h.reside AS reside, "
+                "h.synckey AS synckey, CAST(h.tex AS NVARCHAR(400)) AS tex "
+                "FROM hmores h JOIN hmo m ON m.ide = h.hmoide "
+                "JOIN con c ON c.ide = m.ide JOIN con co ON co.ide = "
+                f"CASE WHEN {es_deleg} THEN h.obride ELSE m.obride END "
+                "WHERE c.tip = ? AND ISNULL(m.reside, 0) = 0 "
+                "AND ((ISNULL(c.res, '') NOT LIKE ? AND m.ano = ? "
+                "AND m.mes = ?) OR (ISNULL(c.res, '') LIKE ? AND h.ano = ? "
+                "AND h.mes = ?)) AND co.emp = ? AND h.synckey LIKE ? "
+                "ORDER BY h.ide")
+            params = [marca, self._tip, marca, int(ano), int(mes), marca,
+                      int(ano), int(mes), int(empresa), f"{prefijo}%"]
+        filas = self._lectura("lineas_por_synckey_del_periodo", sql, params)
         return [LineaVinculadoSigrid(
             hmores_ide=int(f["ide"]), recurso_ide=int(f["reside"]),
             synckey=(f["synckey"] or "").strip() or None,

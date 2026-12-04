@@ -1336,8 +1336,9 @@ Réplica del patrón validado en `partes-transfer`. Contrato de dos fases:
       partida de postventa que no es hoja nombran la partida (y la obra)
       por su código; para ello la api manda en la línea VAR el
       `partida_cod` de su entrada, que no decide nada. Sin lecturas nuevas.
-    - **Las líneas del parte de delegación** se leen por el mes y la obra
-      de la línea, no por los del parte
+    - **Las líneas del parte de delegación** (también las de los
+      vinculados) se leen por el mes y la obra de la línea, no por los del
+      parte
       ([`#regla-delegacion`](#regla-delegacion)).
 
     *Decidido por Pablo Gris el 2026-10-24 («al sincronizar, puedo querer
@@ -1545,8 +1546,9 @@ Réplica del patrón validado en `partes-transfer`. Contrato de dos fases:
     - **Que no contamine lo demás.** Las líneas que no son de delegado no
       eligen nunca un parte de delegación; si era el único En registro de
       su obra y mes (GG en diciembre), se omiten con un motivo que pide el
-      mensual a Administración, sin alta. Traer de Sigrid y las sobrantes
-      leen las líneas del parte de delegación por el mes y la obra **de la
+      mensual a Administración, sin alta. Traer de Sigrid (las mensuales y
+      los vinculados ya registrados con su comentario) y las sobrantes leen
+      las líneas del parte de delegación por el mes y la obra **de la
       línea** ([`#regla-traer-sigrid`](#regla-traer-sigrid),
       [`#regla-obra-cero`](#regla-obra-cero)).
     - **Modo pruebas** ([`#regla-pruebas`](#regla-pruebas)): el parte de

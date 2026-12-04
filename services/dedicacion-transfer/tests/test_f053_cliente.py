@@ -233,6 +233,35 @@ def test_f053_r23_con_marca_sin_recursos_tambien():
     assert "a.cod LIKE 'M%'" not in sql
 
 
+def test_f053_r23_vinculados_registrados_sin_marca_la_consulta_de_siempre():
+    cli = ClienteSQL([])
+    cli.lineas_por_synckey_del_periodo(1, 2026, 11, "porcentajes:vin:")
+    sql, params = cli.llamadas[0]
+    assert "m.ano = ? AND m.mes = ?" in sql and "c.res" not in sql
+    assert params == [TIP, 2026, 11, 1, "porcentajes:vin:%"]
+
+
+def test_f053_r23_vinculados_registrados_por_el_mes_de_la_linea():
+    """Review B3: los vinculados de un delegado viven en el parte de
+    delegación (mes 12): se leen por `h.ano/h.mes` en los partes con la
+    marca, como `lineas_mensuales_del_periodo`; los demás, por el parte."""
+    cli = ClienteSQL([{"ide": 70, "reside": 9, "tex": None,
+                       "synckey": "porcentajes:vin:1:9"}],
+                     marca_delegacion=MARCA)
+    (l,) = cli.lineas_por_synckey_del_periodo(1, 2026, 11,
+                                               "porcentajes:vin:")
+    sql, params = cli.llamadas[0]
+    assert ("((ISNULL(c.res, '') NOT LIKE ? AND m.ano = ? AND m.mes = ?) "
+            "OR (ISNULL(c.res, '') LIKE ? AND h.ano = ? AND h.mes = ?))") in sql
+    assert ("JOIN con co ON co.ide = CASE WHEN ISNULL(c.res, '') LIKE ? "
+            "THEN h.obride ELSE m.obride END") in sql
+    assert params == ["%COSTE DELEGACI%", TIP, "%COSTE DELEGACI%", 2026, 11,
+                      "%COSTE DELEGACI%", 2026, 11, 1, "porcentajes:vin:%"]
+    assert _marcas(sql) == len(params)
+    assert (l.hmores_ide, l.recurso_ide, l.synckey) == (
+        70, 9, "porcentajes:vin:1:9")
+
+
 # ----------------------------- R5, R6, R7 ----------------------------- #
 
 def _obra_gg() -> ObraEntrada:
