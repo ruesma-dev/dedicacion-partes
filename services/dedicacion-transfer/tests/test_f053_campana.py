@@ -19,7 +19,9 @@ from domain.models.registro_models import (
     ParteSigrid,
     VinculadoEntrada,
 )
+from interface_adapters.api import app as modulo_app
 
+from tests.conftest import SettingsFalso
 from tests.test_f053_cliente import _alta
 from tests.test_f053_pipeline import (
     DELEG_RES,
@@ -267,3 +269,31 @@ def test_f053_t15_la_propuesta_del_script_es_de_obra():
     pl = Pl()
     script._peticion_recursos(pl, "0694", [537, 538], 0.2, 993001, 2026, 11)
     assert [l["es_postventa"] for l in pl.pedido["lineas"]] == [False, False]
+
+
+# --------- el arranque del transfer le pasa la marca al cliente (R23) -------- #
+@pytest.mark.parametrize(("ajustes", "marca"), [
+    (SettingsF053, "COSTE DELEGACI"), (SettingsFalso, None)])
+def test_f053_r23_build_app_le_da_la_marca_al_cliente(monkeypatch, ajustes,
+                                                      marca):
+    """`app.py` (sin mutantes en la campaña): `build_app` construye el
+    cliente de Sigrid con la marca de los ajustes, y sin ella con F-053
+    apagada. Sin esa línea, el cliente lee las líneas mensuales del parte de
+    delegación por el mes del parte y no por el de la línea (R23)."""
+    pedido = {}
+
+    def cliente(**kw):
+        pedido.update(kw)
+        return SimpleNamespace()
+    monkeypatch.setattr(modulo_app, "SigridWriteClient", cliente)
+    st = ajustes()
+    for k, v in {"sigrid_api_base_url": "http://sigrid.invalid",
+                 "sigrid_api_function_key": "sin-clave",
+                 "sigrid_api_database": "ruesma",
+                 "sigrid_api_timeout_s": 1.0, "sigrid_max_statements": 15,
+                 "sigrid_max_rows": 1000, "tip_parte_trabajo": 35,
+                 "est_parte_activo": 1}.items():
+        if not hasattr(st, k):
+            setattr(st, k, v)
+    modulo_app.build_app(st)
+    assert pedido["marca_delegacion"] == marca
