@@ -609,7 +609,7 @@ def test_f070_r19_lista_cerrada_de_reglas_sticky():
 def test_f070_r20_la_arquitectura_lo_cuenta():
     seccion = ARQUITECTURA.split("### `dedicacion-front`")[1].split("\n### ")[0]
     texto = _plano(seccion)
-    for frase in ("F-070", "la página no se desplaza",
+    for frase in ("F-070", "La página no se desplaza",
                   "zona de trabajadores", "cabecera", "fija",
                   "horizontal", "AvPág", "RePág", "Inicio", "Fin",
                   "Registrar en Sigrid", "zona-registro"):
