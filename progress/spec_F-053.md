@@ -3,56 +3,71 @@
 
 Spec en `specs/F-053-delegados-gastos-generales/` (rama
 `feature/F-053-delegados-gastos-generales`, worktree `porcentajes-f053`):
-`requirements.md` R1-R28 (150 líneas), `design.md` (246), `tasks.md` T1-T18
-y M1-M7. Exploración en `progress/explore_F-053.md` (primer criterio de
-aceptación). **16 decisiones abiertas** (design §9); no se ha tocado
-`features.json` ni `current.md`, ni se ha ejecutado `init.sh`.
+`requirements.md` R1-R29 (150 líneas), `design.md` (239), `tasks.md` T1-T19
+y M1-M6. Exploración en `progress/explore_F-053.md` (§1-§5 primera pasada,
+§6 segunda, tras la respuesta del humano). No se ha tocado `features.json`
+ni `current.md`, ni se ha ejecutado `init.sh`.
 
-## Lo que dice la exploración (solo lectura en Sigrid, 2026-12-04)
+## Segunda versión (2026-12-04): decisiones del humano aplicadas
 
-- `PT26/00109` (obra GG, `hmo` 12/2026, En registro): 822 líneas de enero a
-  octubre, todas a mano y sin `synckey`, de los dos delegados y sus ocho
-  vinculados. Cada línea: obra y centro de su obra, partida «COSTES
-  ESTRUCTURA. DELEGACIÓN» de esa obra, cuenta **del recurso** (F-037),
-  `ano`/`mes`/`fec` de su mes, `can` = % sobre 1 y `pre` = `reshor.pre`.
-- Delegados = los dos únicos recursos con hora `MDEL` (y los dos únicos de
-  tipo «DELEGADO»). La plataforma nunca los ha registrado.
-- Partida: `CP.7` (46 obras), `CP.07` (6); dos rarezas: la 0654-B tiene
-  `CP.7` sin cuenta y la 0699 la llama `03.07` con cuenta `CP0007`. Por eso
-  D4 propone «código o cuenta».
-- **Fallo de hoy, independiente de F-053**: la plataforma ya registra en la
-  obra GG cada mes; en diciembre de 2026 el único parte En registro de GG es
-  `PT26/00109`, así que las líneas normales de GG de diciembre caerían ahí.
-  También traer de Sigrid y las sobrantes verían en diciembre todas las
-  líneas del año como de GG. Lo cubren R21-R22; mientras no se despliegue,
-  M7 (que Administración cree antes el mensual de diciembre).
+Respuesta del humano: «f53 d1, el empleado tiene categoria delegado. d2
+investiga en sigrid. d3 b. d5 b. a lo demas».
 
-## Decisiones abiertas para el humano (recomendación entre paréntesis)
+- **D1 (b)**: delegado = recurso con tipo de `auxrestip` en `DELEGADO_TIPOS`
+  (hoy `99`, «DELEGADO», exactamente los dos). Se usa el **código** y no la
+  `categoria` que manda la api: el código es único (40 de 40), la
+  descripción es editable y la api la manda tal como quedó en el último
+  sync; el transfer ya lee `res` en `horas_de_recursos`, así que el código
+  entra en esa lectura sin petición nueva. Configurable.
+- **D3 (b)**: el transfer crea el parte de delegación del año si falta. Alta
+  nueva (`stmts_crear_parte_delegacion`, design §6.7), distinta de la de
+  `partes`, que no se toca: cabecera como `PT26/00109` (obra GG y su centro,
+  `hmo.mes` 12, `con.fec` 31/12, En registro, descripción del ajuste),
+  código `PT<AA>/NNNNN` de `siguiente_cod_pt`, `hmo.synckey`
+  `porcentajes:delegacion:A`; condición con bloqueo (código libre y ningún
+  parte de delegación de esa obra y año, por marca o `synckey`, en cualquier
+  estado y mes), relectura, un reintento y «varios ⇒ ambiguo, no escribir».
+  En pruebas lo crea en la 0404. Está en Frontera y Riesgos.
+- **D5 (b)**: sin partida de delegación, Regla C (aviso «sin partida» a
+  confirmar) y `paride = 0` en el parte de delegación.
+- **D4, D6-D16 (a)**, con D13 ajustada: la prueba crea el parte de la 0404
+  (ya no hace falta crearlo a mano; desaparece la antigua M1).
+- Tabla §9 con «Decidido» = 2026-12-04 y la cita en todas menos D2.
 
-- D1 cómo se reconoce a un delegado (a: hora `MDEL` configurable).
-- D2 cómo se reconoce el parte (a: obra GG + año + «(COSTE DELEGACION)» en la descripción).
-- D3 quién crea el parte del año siguiente (a: Administración; sin él, se omite con motivo).
-- D4 qué es la partida de delegación (a: código CP.7/CP.07 o cuenta CP0007, única).
-- D5 obra sin esa partida (a: omitir con motivo).
-- D6 propuesta o fija (a: propuesta `delegacion`, validada al registrar).
-- D7 unidades (a: fracción, 0,20).
-- D8 `tex` (a: el de siempre; b sería el nombre del mes, como Administración).
-- D9 alcance de pisado y capacidad (a: partes de la obra + parte de delegación de esa obra y mes).
-- D10 VAR y postventa (a: la partida de delegación de la obra de registro).
-- D11 GG en diciembre para los demás (a: descartar el parte de delegación; sin mensual, omitir).
-- D12 traer y sobrantes (a: leer el parte de delegación por mes y obra de la línea).
-- D13 cómo se prueba (a: parte de delegación en la 0404 creado a mano una vez).
-- D14 lo registrado antes de F-053 (a: no se mueve; hoy no hay nada).
-- D15 lo metido a mano (a: solo se edita con pisado confirmado).
-- D16 incidencias de delegados (a: como hoy).
+## Decisión que sigue abierta: D2 (cómo se reconoce el parte)
 
-Necesitan a Administración (la spec no se cierra sin ella): D2, D3, D5, D8,
-D10 y D16.
+Lo que dice Sigrid (exploración §6.2): en toda la base solo un parte de
+trabajo lleva «DELEGACI» en la descripción, `PT26/00109`; no lo hubo en 2024
+ni en 2025. Comparada columna a columna con los mensuales de GG, su
+cabecera **solo** difiere en la descripción, el color `con.ico` (puesto a
+mano) y la fecha de modificación: el mes 12 y la fecha 31/12 los tienen
+también los mensuales de diciembre, y un parte recién creado no tiene
+líneas de otras obras.
+
+- (a) **recomendada**: obra GG + `hmo.ano` + marca `COSTE DELEGACI` en
+  `con.res`, en cualquier mes; y la `hmo.synckey` del alta también en la
+  condición de no duplicar.
+- (b) (a) más mes 12 y fecha 31/12: no distingue más y, si Administración lo
+  crea en otro mes, el transfer haría un segundo.
+- (c) solo la `synckey` del alta: no reconoce `PT26/00109`.
+- (d) por tener líneas de otras obras: no reconoce uno recién creado.
+- (e) el color: puesto a mano.
+
+Con Administración solo queda confirmar que **no cambiará la descripción**
+del parte del año (si la cambia, el transfer crearía otro).
 
 ## Frontera
 
-Sí: escribe en el parte anual de GG que mantiene Administración y añade
-variables al transfer. Documento a actualizar:
+Sí: el transfer **crea** una cabecera de parte al año en la obra GG (escritura
+nueva de cabeceras en producción) y escribe y edita líneas en el parte de
+delegación; añade variables al transfer. Documento:
 `azure-apps/dedicacion.md` (§1, §3, §7, §8), en commit aparte al desplegar.
-Aviso a `partes` (lo da el humano): su copia de `estado_parte.py` tiene el
-mismo riesgo de diciembre en GG, aunque hoy no escribe allí.
+Aviso a `partes` (lo da el humano): un alta de parte nueva que no es la suya,
+y su copia de `estado_parte.py` tendría el riesgo de diciembre en GG si
+alguna vez escribe allí (hoy no).
+
+## Fallo de hoy, independiente de F-053
+
+En diciembre de 2026 el único parte En registro de GG es `PT26/00109`: las
+líneas normales de GG de diciembre caerían ahí. Lo cubre R22; mientras no se
+despliegue, M6 (que Administración cree antes el mensual de diciembre).

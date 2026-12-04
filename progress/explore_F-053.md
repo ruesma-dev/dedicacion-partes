@@ -109,9 +109,50 @@ Obras de la empresa 1 con algún parte de trabajo en 2026: **55**.
 - `stmt_insert_linea` ya escribe `hmoide` aparte de `obride`/`cenide` y
   `ano`/`mes` de la línea: sirve tal cual.
 
-## 6. Lo que esta exploración no ve (verificación MANUAL)
+## 6. Segunda pasada (2026-12-04, tras la respuesta del humano)
+
+### 6.1 D1: el delegado por su categoría
+
+- `auxrestip` («Clasificación de recursos») tiene 40 filas y **40 códigos
+  distintos**; `cod` `99` = «DELEGADO» (`ide` 38), con **2** personas
+  (`res.cla` 1): A y B. Ningún otro tipo contiene «DELEG».
+- La api ya la sincroniza: `sync.empleados.sql` de `config.yaml` hace
+  `LEFT JOIN auxrestip AS tip ON tip.ide = res.restipide` y guarda
+  `tip.res AS categoria` (la **descripción**, no el código) en
+  `trabajador.categoria`; `registro_sigrid.py` la manda en cada línea
+  (`LineaEntrada.categoria`, hoy solo para casar la partida).
+- `horas_de_recursos` del transfer ya hace `LEFT JOIN res`: el código del
+  tipo (`auxrestip.cod`) cabe en la **misma** lectura, sin petición nueva.
+
+### 6.2 D2: cómo se distingue el parte de delegación
+
+- Partes de trabajo de la obra GG desde 2022 (52, todos de la empresa 1):
+  uno por mes «Parte GASTOS GENERALES» (en 2023 solo marzo, julio y
+  diciembre); «Parte GASTOS GENERALES RETENCIONES» en 12/2023 (con líneas
+  de 12 meses, todas de la obra GG) y en 1-2/2024; y `PT26/00109`. **No hubo
+  parte de delegación en 2024 ni en 2025.**
+- **En todo Sigrid** solo un parte de trabajo lleva «DELEGACI» en la
+  descripción: `PT26/00109`.
+- Comparadas columna a columna las cabeceras de `PT26/00109` y de los
+  mensuales de GG (12/2024, 12/2025, 10/2026, 11/2026): `con` coincide en
+  `emp`, `tip` 35, `serie`, `subtip`, `tex`, `doc`, `obr`… (vacíos o 0) y
+  `hmo` en `cenide` (GG), `obride`, `reside` 0, `cenmul` 0, `cla` 0,
+  `synckey` vacía. **Solo difieren** `con.res` (la descripción), `con.ico`
+  (`#0000FF.0`, un color puesto a mano), `con.fec`/`hmo.mes` (12, igual que
+  el mensual de diciembre) y `tiemod` (se creó en abril de 2026, de ahí su
+  número bajo).
+- El mes 12 y la fecha 31/12 **no** lo distinguen (los mensuales de
+  diciembre y el de retenciones de 2023 también la tienen). Lo único fiable
+  es la **descripción**; un parte recién creado no tiene líneas, así que la
+  marca «líneas de otras obras» (820/822) no sirve para reconocerlo.
+- Intercalación de `con.res`: `Modern_Spanish_CI_AS` (sin mayúsculas, **con
+  acentos**): `LIKE '%COSTE DELEGACI%'` casa «DELEGACION» y «DELEGACIÓN».
+- Numeración: el alta del transfer usa `PT<AA>/NNNNN`, correlativo por
+  empresa (`siguiente_cod_pt`), el mismo de `PT26/00109`.
+
+## 7. Lo que esta exploración no ve (verificación MANUAL)
 
 - Si los delegados tienen asignaciones en la BBDD `dedicacion` (local hoy).
-- Si Administración piensa crear el parte de 2027 igual (D3).
+- Que Administración no cambie la descripción del parte del año (D2).
 - Si `PT26/00109` es la forma definitiva o «solo informativa» (correo de
   Dir. Admón. del 2026-10-08: «este coste se está asumiendo en CP»).
