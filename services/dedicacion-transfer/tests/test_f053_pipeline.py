@@ -275,6 +275,7 @@ class SettingsF053(SettingsFalso):
         self.delegacion_subcuenta = "CP0007"
         self.var_obra_cod = "VAR"
         self.var_partida_desde = 29
+        self.tip_parte_trabajo = TIP
 
 
 #: El parte de delegación de 2026 (como `PT26/00109`) y los mensuales de la
