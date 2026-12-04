@@ -329,6 +329,17 @@ def test_f053_r7_la_descripcion_del_alta_se_recorta_como_la_de_partes():
     assert MARCA in con["parameters"][4]
 
 
+def test_f053_r7_el_recorte_del_alta_es_el_de_la_regla_de_arranque(
+        monkeypatch):
+    """Review O8: el alta corta con `delegacion.LARGO_RES_PARTE`, la misma
+    constante con la que `config_incompleta` exige la marca: si cambia una,
+    cambia la otra."""
+    from application.services import delegacion
+    monkeypatch.setattr(delegacion, "LARGO_RES_PARTE", 40)
+    con, _ = _alta(desc="Parte GG (COSTE DELEGACION) " + "X" * 200)
+    assert len(con["parameters"][4]) == 40
+
+
 def test_f053_r5_alta_sin_empresa_no_se_genera():
     o = _obra_gg()
     o.empresa = None

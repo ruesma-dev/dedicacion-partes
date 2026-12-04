@@ -59,6 +59,7 @@ from typing import Any, Iterable, Iterator
 
 import httpx
 
+from application.services import delegacion
 from application.services.cuenta_analitica import indexar_cuentas
 from application.services.propuesta_partida import LineaHistorial
 from domain.errores import ObraAmbigua
@@ -1183,7 +1184,8 @@ class SigridWriteClient:
                      "AND ISNULL(h.reside, 0) = 0 AND r.tip = ? "
                      "AND r.emp = ? AND (ISNULL(r.res, '') LIKE ? "
                      "OR ISNULL(h.synckey, '') = ?))"),
-             "parameters": [empresa, self._tip, self._est, cod, desc[:128],
+             "parameters": [empresa, self._tip, self._est, cod,
+                            desc[:delegacion.LARGO_RES_PARTE],
                             int(f"{int(ano)}1231"),
                             cod, empresa, self._tip,
                             int(obra.ide), int(ano), self._tip, empresa,
