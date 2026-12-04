@@ -394,7 +394,7 @@ def test_f070_r14_lo_que_no_cambia_de_la_tabla():
         _funcion("enlazarEventos"))
     # El cursor, el editor y los paneles siguen como estaban.
     assert _funcion("moverSeleccion").count("scrollIntoView") == 1
-    assert "scroll-padding" not in JS
+    assert "scrollPadding" not in JS
     for nombre in ("renderCabeceraTabla", "construirFila", "abrirEditor",
                    "colocarSugerencias", "posicionSugerencias"):
         cuerpo = _funcion(nombre)
