@@ -50,9 +50,14 @@
 
 * { box-sizing: border-box; }
 
+/* F-070 (R1, R3): la página es una columna del alto de la ventana; el
+   bloque superior toma su alto natural y la zona de trabajadores, el resto.
+   El navegador recalcula solo (ventana, aviso, fichas, fuentes): ningún alto
+   se mide en JS. Si no cabe (R5), `body` desborda y la página se desplaza. */
 body {
   margin: 0;
   min-height: 100vh;
+  display: flex; flex-direction: column; height: 100vh;
   font-family: var(--font-body);
   color: var(--ink);
   background-color: var(--canvas);
@@ -110,7 +115,13 @@ img { display: block; max-width: 100%; }
 .topbar__ver { font-size: 0.72rem; color: var(--steel-300); }
 
 /* ---------- Layout ---------- */
-.page-shell { padding: clamp(22px, 3vw, 34px) 0 48px; }
+.page-shell { padding: clamp(22px, 3vw, 34px) 0 16px; flex: 1 1 auto;
+  display: flex; flex-direction: column; }
+/* F-070 (R1, R2, R5): sin `min-height: 0` a propósito: el mínimo de la
+   columna es su contenido (bloque superior + 240 px de zona). */
+.page-shell > .container { flex: 1 1 auto; display: flex; flex-direction: column; }
+.page-shell > .container > * { flex: none; }
+.page-shell > .container > .panel-tabla { flex: 1 1 0; min-height: 240px; }
 .page-header {
   display: flex; justify-content: space-between; align-items: flex-end;
   gap: 24px; margin-bottom: 20px; flex-wrap: wrap;
@@ -234,7 +245,14 @@ h1 {
   border-radius: var(--radius); box-shadow: var(--shadow-sm);
   overflow: hidden; margin-bottom: 14px;
 }
-.panel-tabla { overflow-x: auto; }
+/* F-070 (R2, R4, R9): la zona de trabajadores, lo único que se desplaza (en
+   los dos ejes). Su cabecera queda fija en lo alto, opaca y por debajo de
+   los paneles flotantes (20, 30, 70); `scroll-padding-top` deja la fila del
+   cursor o del editor bajo ella (app.js publica su alto). */
+.panel-tabla { overflow: auto;
+  scroll-padding-top: var(--alto-cabecera-tabla, 0px); }
+.panel-tabla thead { position: sticky; top: 0; z-index: 10;
+  background: var(--paper); }
 .table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 .table thead th {
   text-align: left; padding: 12px 14px; font-size: 0.72rem;
@@ -271,6 +289,12 @@ tr.fila.multi.seleccionada td.col-primera {
 tr.fila.inactivo td { opacity: 0.55; }
 /* F-050 (R22): subfilas por obra; las celdas del trabajador ocupan todas. */
 tr.fila.subfila td { border-top: 1px dashed var(--line); }
+/* F-070 (R4, R13): bordes separados, que viajan con la cabecera fija (con
+   `collapse` se veían pasar filas entre títulos y filtros). Entre subfilas
+   saldría raya doble: la fila que precede a una subfila no pone la suya en
+   las celdas por línea; las del trabajador (`rowspan`) bajan hasta el final. */
+#tabla { border-collapse: separate; border-spacing: 0; }
+#cuerpo tr:has(+ tr.subfila) > td:not([rowspan]) { border-bottom: none; }
 #cuerpo td[rowspan] { vertical-align: top; }
 .celda-partida { font-size: 0.84rem; }
 .celda-partida.editable { cursor: pointer; }
@@ -519,6 +543,14 @@ tr.fila-inc td { font-style: italic; }
   .col-categoria, .celda-categoria { display: none; }
   .action-bar { margin-left: 0; }
   .pie-ayuda { display: none; }
+}
+
+/* F-070 (R15, D6): ventanas bajas (el portátil): más alto para la zona. */
+@media (max-height: 800px) {
+  .pie-ayuda { display: none; }
+  .page-shell { padding-top: 12px; }
+  .page-header { margin-bottom: 10px; }
+  .toolbar { margin-bottom: 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
