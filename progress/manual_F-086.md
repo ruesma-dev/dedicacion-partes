@@ -121,3 +121,6 @@ verificación.
   Mediana de la mensual: rama 1,01 s frente a `dev` 0,90 s, **1,12 veces**
   (umbral 1,5; F-053 daba 3,9-4,5 s). Vinculados, anotado: mediana 1,24 s
   frente a 0,85 s (1,46 veces; F-053 rondaba 1,2-1,7 s).
+- **M2 repetida por el reviewer de evidencias** (2026-12-05, SOLO LECTURA, mismo script): mediana de la mensual
+  1,35 s frente a 1,16 s de `dev`, **1,16 veces: CUMPLE**, con las mismas filas (`progress/review_evidencias_F-086.md`).
+- **M1 repetida por el reviewer principal**, idéntica (`progress/review_F-086.md`).

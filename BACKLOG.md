@@ -9,7 +9,7 @@ Resumen: **82 features**, 30 abiertas y 52 terminadas. Por columna: 1 en Review,
 
 | # | Feature | La tiene | Prioridad | Rigor | Rama |
 |---|---|---|---|---|---|
-| F-086 | Lectura de líneas del mes más rápida con el parte de delegación: que no pierda el índice del periodo (F-053, M1: unas 3,5 veces más lenta) | reviewer | 4 | critico | `feature/F-086-lectura-mes-delegacion` |
+| F-086 | Lectura de líneas del mes más rápida con el parte de delegación: que no pierda el índice del periodo (F-053, M1: unas 3,5 veces más lenta) | humano | 4 | critico | `feature/F-086-lectura-mes-delegacion` |
 
 ## Blocked
 
@@ -130,7 +130,7 @@ Petición del humano del 2026-11-05: «añade feature de como tratar a alguien q
 
 ### F-086 · Lectura de líneas del mes más rápida con el parte de delegación: que no pierda el índice del periodo (F-053, M1: unas 3,5 veces más lenta)
 
-estado **en QA / revisión** · spec aprobada el 2026-12-05 · prioridad 4 · rigor `critico` · SDD sí · rama `feature/F-086-lectura-mes-delegacion`
+estado **en revisión humana** · spec aprobada el 2026-12-05 · prioridad 4 · rigor `critico` · SDD sí · rama `feature/F-086-lectura-mes-delegacion`
 
 Petición del humano el 2026-12-05 («abre mejora»), tras la prueba de humo de F-053 (M1, SOLO LECTURA, hecha por el líder ese día a petición del humano). La lectura de líneas existentes del mes con el parte de delegación (`SigridWriteClient._mensuales_con_delegacion`, F-053 R23 y D2 bis) devuelve las mismas filas que la de antes (20 mensuales y 23 vinculados en 11/2026, empresa 1) pero tarda unas 3,5 veces más: 1,0-1,3 s antes y 3,9-4,5 s con F-053, en tres vueltas alternadas; el par de lecturas de «Traer de Sigrid» pasa de unos 2,2 s a unos 6 s (2,7 veces). El umbral de M1 era «más de 60 s o más de tres veces»: el total queda por debajo y la lectura mensual sola lo supera. Lejos del corte de 230 s de `sigrid-api`, pero corre en cada «Traer de Sigrid», en las sobrantes y en cada preflight.
 CAUSA PROBABLE (sin medir aún): el predicado `_PERIODO_DELEG` mete `_ES_DELEG` (un `LIKE` sobre `con.res` `OR` la `synckey` concatenada con `CAST(m.ano AS VARCHAR(4))`) dentro de un `OR` con el periodo del parte, y además el `JOIN` de la obra va por un `CASE`; el motor deja de usar el índice de `hmo(ano, mes)` y recorre más de lo necesario.
