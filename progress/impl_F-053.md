@@ -1,9 +1,9 @@
-# F-053 · Informe del implementer (`critico`) · 2026-12-04
+# F-053 · Informe del implementer (`critico`) · 2026-12-05
 
 **Estado: T1-T17 hechas en `feature/F-053-delegados-gastos-generales` (worktree
-`porcentajes-f053`). Pasada 2: review 1. Pasada 3: O8 y la campaña (T17). Pasada 4:
-review de evidencias (n.º 3, O-a, O-c). Quedan **7 equivalentes, pendientes de la
-aceptación escrita del humano**. T18 es del líder; M1-M6, del humano (`progress/manual_F-053.md`).**
+`porcentajes-f053`). Pasadas: 2, review 1; 3, O8 y campaña (T17); 4, review de evidencias; 5, **D2 bis**
+(reconocer también por `hmo.synckey`). Quedan **4 equivalentes, pendientes de la aceptación escrita
+del humano**. T18 es del líder; M1-M6, del humano (`progress/manual_F-053.md`).**
 Ninguna escritura en Sigrid, ni lectura: no hizo falta ninguna.
 
 ## Hecho
@@ -17,15 +17,10 @@ Propuesta `delegacion`; nadie más elige ese parte (R22). Sin tipos, como antes 
 
 ## Pasada 2 · cambios de la review 1 (`progress/review_F-053.md`)
 
-- **B1 (`7e00279`)**: el vinculado de un delegado cuyo año da motivo (cerrado,
-  ambiguo, sin obra) se omite en el paso 5 con ese motivo, también si su titular sale
-  `ya_registrado`; `_ambitos` no crea ámbito para un año sin `ParteDestino`.
-- **B2 (`2ff4eb0`)**: `INTEGRACION.md` §7: el parte se reconoce **solo por la marca**
-  (renombrado, la obra entera sin registrar). Por `hmo.synckey`: decisión del humano.
-- **B3 (`e15b7f0`)**: R23, opción 1: `lineas_por_synckey_del_periodo` con la marca lee por `h.ano/h.mes` y su obra.
-- **B5 (`23a4b46`)**: `config_incompleta` exige la marca en los primeros `LARGO_RES_PARTE` (128) caracteres.
-- **O1, O4 (`a98a532`)**: M1 cronometra las lecturas con y sin marca; M4, el «sin mensual» de diciembre en la 0404.
-- **O2, no se mueve (`32bfec5`, motivo en el docstring)**. **O5 (`32bfec5`)**: fuera la línea en blanco del test de la api.
+- **B1 (`7e00279`)**: el vinculado de un delegado cuyo año da motivo se omite en el paso 5, también con su titular
+  `ya_registrado`. **B2 (`2ff4eb0`)**: `INTEGRACION` §7 (superado por D2 bis, pasada 5). **B3 (`e15b7f0`)**: R23 para
+  los vinculados ya registrados. **B5 (`23a4b46`)**: la marca, en los primeros 128 caracteres. **O1, O4 (`a98a532`)**:
+  M1 cronometra; M4 explica diciembre en la 0404. **O2** no se mueve, **O5** hecho (`32bfec5`).
 
 RED de la pasada 2 (desde `services/dedicacion-transfer`, test escrito antes):
 ```
@@ -53,51 +48,61 @@ FAILED tests/test_f053_reglas.py::test_f053_r3_la_marca_en_los_primeros_128_cara
   FAILED tests/test_f053_cliente.py::test_f053_r7_el_recorte_del_alta_es_el_de_la_regla_de_arranque
   1 failed, 21 deselected in 0.66s
   ```
-- **T17**: `58c0420` → `177a111` → `4792ae6`, de 23 supervivientes a 8.
-  - `test_f053_campana.py` mata 13; cada muerte, comprobada en una copia.
-  - Un `ensure_ascii` inútil, fuera (`35bfb4a`). `906c78f` cubre `app.py`, que no tiene mutantes.
-  - RM7 a mano, 6/6 ROJO. b2 salió VERDE la primera vez: lo caza la relectura tras el alta (`177a111`).
+- **T17**: `58c0420` → `177a111` → `4792ae6`, de 23 supervivientes a 8; `test_f053_campana.py` mata 13 (cada
+  muerte, comprobada en una copia). RM7 6/6 ROJO; b2 salió VERDE la 1.ª vez: lo caza la relectura tras el alta.
 
 ## Pasada 4 · review de evidencias (`progress/review_evidencias_F-053.md`)
 
-- **N.º 3 (`:879`, `{"ide": 0}` → `1`) no era equivalente.** La acción omitida tras resolver su destino lleva esa partida, y
-  `coberturas_de`/`cubierta` (F-054 D19) la leen. Lo mata `test_f053_r15_postventa_sin_definida_omitida_cubre_sus_partidas`
-  (`00ae4b6`): `("omitir", "postventa", 0)` y `cubierta` de otra partida del recurso en POSTV2. En la copia, con el mutante:
-  `assert ('omitir', 'postventa', 1) == (…, 0)`, 1 failed; con esa aserción relajada, `cubierta` da `assert False`.
-- **Campaña 4 (`00ae4b6`)**: completa, porque O-c borra líneas de test. **107 muertos, 7 supervivientes**, los 7 equivalentes
-  (1, 2 y 4-8 de antes), con su análisis releído (la producción no cambia desde `4792ae6`).
-- **O-a**: RM7 (e), quitar `_omitir_sin_cuenta(v, r)`, sale ROJO, 1 failed (`r8_titular_ya_registrado…`); fila en la tabla.
-- **O-c (`292b7a2`)**: el `SimpleNamespace` ya traía todo lo que lee `fase_preflight`. Se quita el `try/except`, y el test
-  exige que la fase devuelva el preflight. Sin código de producción en toda la pasada.
+- **N.º 3 (`:879`) no era equivalente** (D19 de F-054: lo lee `cubierta` de la acción omitida): lo mata
+  `…postventa_sin_definida_omitida_cubre_sus_partidas` (`00ae4b6`). Campaña 4 (`00ae4b6`): 107 / 7.
+  **O-a**: RM7 (e) ROJO. **O-c (`292b7a2`)**: fuera el `try/except` del test del preflight del script.
+
+## Pasada 5 · D2 bis (humano, 2026-12-05: opción a; spec en `bc28b1f`)
+
+- **`c065819`**: `delegacion.es_de_delegacion(p, marca, ano)`: marca en `con.res` **o** `hmo.synckey` ==
+  `porcentajes:delegacion:{ano}` (la de otro año no cuenta). La usan `parte_de_delegacion`,
+  `sin_partes_de_delegacion` y `solo_delegacion_en_registro` (estas dos, con `ano`), `poner_a_cero` y la fase
+  `delegacion` del script. `ParteSigrid.synckey` (opcional) y `hmo.synckey AS synckey` en `partes_del_periodo`,
+  `partes_de_periodos` y `partes_de_delegacion`. R23: `_ES_DELEG` (marca **o** `m.synckey = ? + CAST(m.ano …)`),
+  parametrizado, en `_mensuales_con_delegacion` y `lineas_por_synckey_del_periodo`. La relectura tras el alta y la
+  condición de no duplicar (ya miraba la `synckey`) salen solas. `stmts_crear_parte` y las copias, intactas.
+- **Contrato**: `del_periodo` del preflight lleva `synckey` además de `res` (aditivo, como `res` en D2).
+- **Tests**: `test_f053_d2bis.py` (13) primero; el doble del alta pone la `synckey`; ajustados los de SQL y firmas.
+- **`b36098a`**: regla 27, `INTEGRACION` §1 y §7, M4 (solo pide no quitar la marca a `PT26/00109`).
+- **Campaña 5 (`b36098a`)**: 108 / 9. `fb56b73` mata 5 (`:543`, `:649`, `:742`, `delegacion.py:91`,
+  `script:427`), comprobados en una copia. **Campaña 6 (`57f9c56`, SHA final)**: **113 / 4**, los 4 equivalentes.
+  RM7 a-e repetidos sobre el código final: 7/7 ROJO.
+
+RED (test escrito antes; con solo el campo del modelo, para que los tests importen):
+```
+$ .venv/Scripts/python.exe -m pytest tests/test_f053_d2bis.py -q --tb=line -p no:cacheprovider
+E   AssertionError: assert (False, None,...e las líneas') == (True, 990, '.../00990', None)   (renombrado: anuncia alta)
+E   AssertionError: assert ('PT26/00902', True) == ('PT26/00901', True)    (relectura tras el alta no lo ve)
+E   TypeError: sin_partes_de_delegacion() got an unexpected keyword argument 'ano'
+11 failed, 1 passed in 0.88s                                     (+ el del script: 1 failed, aparte)
+```
+Sin el campo, la colección fallaba: `TypeError: ParteSigrid.__init__() takes from 4 to 5 positional arguments`.
 
 ## Commits (uno por tarea, `git log dev..HEAD`)
 
 T1-T16: `2590d92` … `922bec4`, `938e011` (D19), `2dec1a8` MANUAL, `afaf51e` ruff · pasada 2: `7e00279` B1 ·
 `23a4b46` B5 · `e15b7f0` B3 · `2ff4eb0` B2 · `a98a532` O1, O4 · `32bfec5` O5, O2 · pasada 3: `58c0420` O8 · `35bfb4a`,
-`177a111`, `4792ae6`, `906c78f` T17 · pasada 4: `292b7a2` O-c · `00ae4b6` n.º 3 · más los informes.
+`177a111`, `4792ae6`, `906c78f` T17 · pasada 4: `292b7a2` O-c · `00ae4b6` n.º 3 · pasada 5: `c065819` D2 bis ·
+`b36098a` docs · `fb56b73` T17 · más los informes.
 
 ## Ficheros
 
-- transfer `config/settings.py`, `.env.example`: los seis ajustes y su validación.
-- `domain/models/registro_models.py`: `HoraRecurso.tipo_cod`, `ParteSigrid.res`,
-  `PartidaValida.caa_cod`, `LineaSigrid.obride/ano/mes`, `AccionLinea.delegado`,
-  `AccionVinculado.delegado`, `destino "delegacion"` en `ParteDestino`.
-- `application/services/delegacion.py` (nuevo, puro): tipo, parte, partida, motivos.
-- `infrastructure/sigrid/sigrid_write_client.py`: `tipocod`, `res`, `caacod`,
-  `obride/ano/mes` de línea, `partes_de_delegacion`, mensuales por la obra y el mes
-  de la línea, `stmts_crear_parte_delegacion`. `stmts_crear_parte` intacta.
-- `application/pipelines/registro_pipeline.py`: preflight (marca, partida, parte,
-  ámbitos de identidad/capacidad, R22), `ejecutar` (alta y enrutado), `proponer`.
-- `registro_vinculados.py`, `poner_a_cero.py`, `services/lecturas_lote.py`, `api/app.py`,
-  `prueba_escritura_porcentajes.py` (fase `delegacion`, `--obra/--recurso/…`).
-- api `application/registro_sigrid.py` (`delegacion` es método de propuesta);
-  front `static/js/app.js` (rótulo «partida de delegación»).
-- Docs: `docs/ARCHITECTURE.md` (regla 27 `#regla-delegacion` y 6 remisiones),
-  `docs/INTEGRACION.md` (§1, §3, §7, §8), `README.md` del transfer.
-- Tests nuevos: transfer `test_f053_{reglas,cliente,pipeline,propuesta,script}.py`,
-  api `test_f053_metodo.py`, front `test_f053_rotulo.py`. Tocados: `test_f037_cliente_
-  sigrid.py`, `test_f055_cliente_agrupado.py` (`con.res AS res`), `test_f037_pipeline.py`
-  (`"res": None`), `test_f002_fuente_unica.py` (ancla).
+- transfer: `config/settings.py` y `.env.example` (los seis ajustes); `domain/models/registro_models.py`
+  (`HoraRecurso.tipo_cod`, `ParteSigrid.res/synckey`, `PartidaValida.caa_cod`, `LineaSigrid.obride/ano/mes`,
+  `AccionLinea/AccionVinculado.delegado`, `ParteDestino.delegacion`); `application/services/delegacion.py`
+  (nuevo, puro); `sigrid_write_client.py` (lecturas, R23, `stmts_crear_parte_delegacion`; `stmts_crear_parte`
+  intacta); `registro_pipeline.py`, `registro_vinculados.py`, `poner_a_cero.py`, `lecturas_lote.py`,
+  `api/app.py`, `prueba_escritura_porcentajes.py`.
+- api `application/registro_sigrid.py` (método `delegacion`); front `static/js/app.js` (rótulo).
+- Docs: `ARCHITECTURE.md` (regla 27 y 6 remisiones), `INTEGRACION.md` (§1, §3, §7, §8), `README.md` del transfer.
+- Tests nuevos: transfer `test_f053_{reglas,cliente,pipeline,propuesta,script,campana,d2bis}.py`, api
+  `test_f053_metodo.py`, front `test_f053_rotulo.py`. Tocados: `test_f037_cliente_sigrid.py`,
+  `test_f055_cliente_agrupado.py` (`res`, `synckey` en el SELECT), `test_f037_pipeline.py` (`asdict`), `test_f002` (ancla).
 
 ## Decisiones de diseño e interpretaciones (para el reviewer)
 
@@ -107,19 +112,16 @@ T1-T16: `2590d92` … `922bec4`, `938e011` (D19), `2dec1a8` MANUAL, `afaf51e` ru
   falta para enrutar el vinculado al parte de su titular (R17).
 - **D-c T2 tocó `test_f037_pipeline.py`** («sin tocar ningún test»): su r15 compara
   `asdict` del parte; `ParteSigrid.res` (nulo) es aditivo: `"res": None` y nada más.
-- **D-e R22 solo con F-053 encendida** (R2): apagada, `elegir_parte` ve todo.
-- **D-f Sin obra `GG` en la empresa** ⇒ `MOTIVO_SIN_OBRA_DELEG` (omitida, sin alta).
-- **D-g `poner_a_cero` en pruebas** acepta los partes de delegación de la obra de
-  pruebas (los que crea M3), filtrados por la marca.
+- **D-e R22 solo con F-053 encendida** (R2). **D-f Sin obra `GG`** ⇒ `MOTIVO_SIN_OBRA_DELEG`, sin alta.
+- **D-g `poner_a_cero` en pruebas** acepta los partes de delegación de la obra de pruebas (marca o `synckey`).
 - **D-h `lineas_por_synckey_del_periodo`**: la pasada 1 no lo tocó; corregido en B3.
-- **D-j `ParteSigrid` sin `synckey`**: el reconocimiento es solo por la marca (D2
-  a); la `synckey` entra solo en la condición del alta, que la mira en SQL.
+- **D-j** (D2 bis): `es_de_delegacion` compara la `synckey` con la de SU año; `sin_partes…` recibe el `ano` del
+  periodo (en el cierre de racha, `k[1]` de la clave `(obride, ano, mes)`).
 - **D-k T8-T12 en un commit** (comparten `_preflight`/`ejecutar`); el commit de T1
   importa `delegacion`, que nace en T3: no arranca solo, la rama sí.
 - **D-l Vinculado de un delegado**: toma siempre la partida del titular (R17),
   aunque traiga elegida; sin partida del titular, `paride` 0 y el aviso.
-- **D-m Delegado de postventa sin definida**: Regla C como el resto (R13), no el
-  `MOTIVO_PV_SIN_DEFINIDA` de F-074.
+- **D-m Delegado de postventa sin definida**: Regla C (R13), no el `MOTIVO_PV_SIN_DEFINIDA` de F-074.
 - **D-n** Una acción omitida en el paso 5 (parte cerrado/ambiguo) puede salir
   `ya_registrado` en el 6 si su `synckey` ya está: idempotencia global (R19).
 - **D-o** El `cod` previsto del alta de delegación y el de un alta normal pueden
@@ -189,26 +191,24 @@ Pasada 4, HEAD `a7b606a` (código final; después solo este informe), sin `[KO]`
 [OK] PUERTA CARRIL: N/A · [OK] CAPA E2E: N/A (ningún servicio declara el bloque e2e)
 ENTORNO LISTO. Puedes trabajar.
 ```
-Aviso: ruff 448 (441 en `dev`), +7 a propósito: 5 UP045
-de `registro_models.py` (usa `Optional`), un B010 y un TRY004 (motivos en la pasada 2).
+Aviso: ruff __RUFF__ (441 en `dev`): +7 a propósito (5 UP045 de `registro_models.py`, un B010 y un TRY004).
 
 ## Evidencias
 
 | Evidencia | Valor real |
 |---|---|
-| Tests F-053 | **142 passed**: transfer 139 (`test_f053_*.py`, 17 de `campana`), api 2, front 1 |
+| Tests F-053 | **159 passed**: transfer 156 (`test_f053_*.py`; 21 de `campana`, 13 de `d2bis`), api 2, front 1 |
 | Suites (`init.sh`, pasada 4) | transfer **2260**, 56,01 s · api 1949 y front 824 (caché, sin cambios) · raíz 2344 (+47 skipped), 854,15 s |
 | Cobertura de las líneas cambiadas | **98,2 % (478/487)**, línea `PUERTA COBERTURA` |
-| Mutación, campaña final (`00ae4b6`, completa) | 307 generados, 190 candidatos, 114 en muestra (semilla `20261030`): **107 muertos, 7 supervivientes, 0 timeouts**. 4 workers, 1096,5 s; base transfer 62-70 s, api 127,3 s; timeout 255 s |
-| Mutación, campañas previas | `58c0420`: 92 / 23 · `177a111`: 105 / 9 · `4792ae6` (incremental): 106 / 8, el n.º 3 mal juzgado equivalente |
-| Supervivientes | **7 equivalentes, pendientes de la aceptación escrita del humano** (`progress/mutacion_F-053.md`) |
-| RM7 a mano | 7/7 en rojo (a, b1, b2, b3, c, d, e) |
+| Mutación, campaña final (`57f9c56`, completa) | 313 generados, 194 candidatos, 117 en muestra (semilla `20261030`): **113 muertos, 4 supervivientes, 0 timeouts**. 4 workers, 1021,0 s; base transfer 48-58 s, api 110,2 s; timeout 221 s |
+| Mutación, campañas previas | `58c0420` 92/23 · `177a111` 105/9 · `4792ae6` 106/8 · `00ae4b6` 107/7 · `b36098a` (D2 bis) 108/9 |
+| Supervivientes | **4 equivalentes** (`:612`, `:674`, `:1647`, `sigrid_write_client:568`), caminos recorridos, **pendientes de la aceptación escrita del humano** |
+| RM7 a mano | 7/7 en rojo (a, b1, b2, b3, c, d, e), repetidos sobre el código final |
 | Capa e2e | N/A (`CAPA E2E: N/A`) |
 
 ## Pendiente
 
-- **B2, decisión del humano**: reconocer también por `hmo.synckey` (no hecho).
-- **Aceptación escrita del humano de los 7 equivalentes** (`mutacion_F-053.md`, «Supervivientes»), o la
+- **Aceptación escrita del humano de los 4 equivalentes** (`mutacion_F-053.md`, «Supervivientes»), o la
   orden de cambiar el código (p. ej. quitar el `delegacion=True` del ámbito, n.º 2).
 - **MANUAL M1-M6 (humano)**: comandos exactos y lo esperado en
   `progress/manual_F-053.md`. M3 escribe en la 0404: autorización expresa.
