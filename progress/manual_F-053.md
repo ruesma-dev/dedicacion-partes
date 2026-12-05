@@ -61,6 +61,9 @@ haya en el parte de delegación de noviembre, hoy ninguna) y un tiempo del
 mismo orden. Si F-053 pasa de 60 s o de tres veces el de `dev`: **parar** y
 avisar al líder antes de desplegar (`sigrid-api` corta a 230 s y esta lectura
 corre en cada «Traer de Sigrid» y en las sobrantes).
+Si cualquiera de las dos lecturas con la marca **falla** (error de SQL o de
+`sigrid-api`), **parar** antes de desplegar: es la primera ejecución real de la
+concatenación `? + CAST(m.ano AS VARCHAR(4))` de D2 bis (review O9).
 
 ## M2 · R28 · Preflight en pruebas (no escribe)
 
