@@ -197,7 +197,7 @@ El humano puede repetirlas con el comando del fichero.
 | Tests del transfer | **2.364 passed** en 49,4 s (`pytest tests`, desde el servicio) |
 | Tests nuevos de F-086 | 87, de ellos 67 del oráculo (60 + 6 + 1) |
 | Cobertura de las líneas cambiadas | **100 %** (10/10, umbral 90 % del nivel `critico`), línea `PUERTA COBERTURA` |
-| Mutantes | **2 generados, 2 muertos, 0 supervivientes**, campaña completa (2 ≤ 100), sobre `af596b6` (código final de T7): `progress/mutacion_F-086.md` |
+| Mutantes | **2 generados, 2 muertos, 0 supervivientes**, campaña completa (2 ≤ 100), con 2 workers, sobre `af596b6` (código final de T7): `progress/mutacion_F-086.md` |
 | Equivalentes | ninguno |
 | Capa e2e | N/A: ningún requisito `(capa: e2e)`; solo el transfer |
 

@@ -222,7 +222,7 @@ la copia principal en `dev` o el worktree de la rama.
 - **Crear un índice en Sigrid**: no es nuestro y no hace falta.
 - **`UNION` en vez de `UNION ALL`**: fallaría (`tex` es `text`,
   `azure-apps/sigrid_api.md`) y no hace falta: las ramas son disjuntas
-  (`_ES_DELEG` nunca es nulo y el `NOT` lo excluye); `ORDER BY ide` da el
+  (`_ES_DELEG` es UNKNOWN si `m.ano` es nulo, y entonces ninguna rama ni el SQL de F-053 cogen la fila; si no, el `NOT` las separa; review O1); `ORDER BY ide` da el
   orden de hoy.
 - **Riesgo: plan distinto en otro mes o con más datos.** Medido en 12 meses;
   `hmo` es pequeña y crece un parte por obra y mes. M2 se repite si el
