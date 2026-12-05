@@ -225,8 +225,8 @@ def _lite(sql: str) -> str:
 
 
 #: obras 100-103 y 999 no existe; partes tip 35 (17 de otro tip). Casos de
-#: design §7: 10 normal con línea de otro mes y de otra obra; 11 de
-#: delegación por la marca, con líneas de otro mes, de otra empresa, de una
+#: design §7: 10 normal con líneas de otro mes y de otras obras (una de otra
+#: empresa, que cuenta por la obra del parte); 11 de delegación por la marca, con líneas de otro mes, de otra empresa, de una
 #: obra inexistente y con `ano` nulo; 12 renombrado (por su `synckey`); 13
 #: `synckey` de otro año; 14 normal con `ano` del parte nulo; 15 de
 #: delegación por la marca con `ano` del parte nulo; 16 `res` y `synckey`
@@ -269,8 +269,9 @@ INSERT INTO hmores VALUES
  (3, 10, 6, 100, 0, 1, 0, 20261130, 2026, 11, NULL, NULL),
  (4, 10, 6, 100, 0, 1, NULL, 20261130, 2026, 11, NULL, NULL),
  (22, 10, 7, 103, 0, 1, 0.3, 20261130, 2026, 11, NULL, NULL),
+ (23, 10, 7, 102, 0, 2, 0.3, 20261130, 2026, 11, 'porcentajes:vin:9:7', NULL),
  (5, 11, 5, 100, 3, 1, 0.3, 20261130, 2026, 11, NULL, 'deleg'),
- (6, 11, 5, 102, 0, 1, 0.3, 20261130, 2026, 11, NULL, NULL),
+ (6, 11, 5, 102, 0, 1, 0.3, 20261130, 2026, 11, 'porcentajes:vin:9:5', NULL),
  (7, 11, 5, 100, 0, 1, 0.3, 20261031, 2026, 10, NULL, NULL),
  (8, 11, 6, 103, 0, 2, 0.4, 20261130, 2026, 11, 'porcentajes:vin:2:6', 't'),
  (9, 11, 6, 100, 0, 1, 0.4, 20261130, NULL, 11, NULL, NULL),
@@ -364,7 +365,7 @@ def test_f086_r13_el_juego_de_casos_distingue(db):
     assert [(f["ide"], f["obride"], f["parte_ide"]) for f in filas] == [
         (1, 100, 10), (2, 100, 10), (5, 100, 11), (8, 103, 11),
         (11, 100, 12), (14, 103, 15), (17, 100, 19), (20, 103, 16),
-        (22, 100, 10)]
+        (22, 100, 10), (23, 100, 10)]
     otros = {p: [(f["ide"], f["obride"]) for f in _filas(
         db, _f053_mensuales(*p, None, False))]
         for p in ((1, 2026, 10), (1, 2026, 12), (1, 2025, 12), (2, 2026, 11))}
@@ -372,7 +373,7 @@ def test_f086_r13_el_juego_de_casos_distingue(db):
                      (1, 2025, 12): [(12, 101)],
                      (2, 2026, 11): [(6, 102), (18, 102)]}
     vin = _filas(db, _f053_vinculados(1, 2026, 11, VIN))
-    assert [f["ide"] for f in vin] == [2, 8, 11, 14, 17]
+    assert [f["ide"] for f in vin] == [2, 8, 11, 14, 17, 23]
 
 
 def test_f086_r7_la_linea_de_delegacion_con_su_obra_y_su_parte(db):
