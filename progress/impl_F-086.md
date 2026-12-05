@@ -196,7 +196,7 @@ El humano puede repetirlas con el comando del fichero.
 |---|---|
 | Tests del transfer | **2.364 passed** en 49,4 s (`pytest tests`, desde el servicio) |
 | Tests nuevos de F-086 | 87, de ellos 67 del oráculo (60 + 6 + 1) |
-| Cobertura de las líneas cambiadas | PENDIENTE_INIT |
+| Cobertura de las líneas cambiadas | **100 %** (10/10, umbral 90 % del nivel `critico`), línea `PUERTA COBERTURA` |
 | Mutantes | **2 generados, 2 muertos, 0 supervivientes**, campaña completa (2 ≤ 100), sobre `af596b6` (código final de T7): `progress/mutacion_F-086.md` |
 | Equivalentes | ninguno |
 | Capa e2e | N/A: ningún requisito `(capa: e2e)`; solo el transfer |
@@ -208,4 +208,8 @@ oráculo, con las seis variantes equivocadas de arriba en rojo.
 
 ## Salida de `bash harness/init.sh`
 
-PENDIENTE_INIT
+Sobre `b8a446e`, solo, sin otra suite a la vez: **ENTORNO LISTO, sin `[KO]`**
+(avisos previos: F-071 `blocked` y 449 de ruff). Raíz 2.344 passed, 47
+skipped; api, front y transfer en verde (caché del verde de las 18:26-18:40,
+mismo árbol: transfer 2.364 passed). `PUERTA COBERTURA` 100 % (10/10);
+`PUERTA TAMAÑO` impl 211/220; `PUERTA CARRIL` N/A (`critico`); `CAPA E2E` N/A.
