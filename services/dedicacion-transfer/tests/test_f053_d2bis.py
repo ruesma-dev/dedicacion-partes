@@ -163,10 +163,13 @@ def test_f053_d2bis_r23_las_mensuales_del_renombrado_por_su_mes():
     cli = ClienteSQL([FILA_MENSUAL], marca_delegacion=MARCA)
     cli.lineas_mensuales_del_periodo(1, 2026, 11, resides=[5])
     sql, params = cli.llamadas[0]
-    assert f"CASE WHEN {ES_DELEG} THEN h.obride ELSE m.obride END" in sql
-    assert (f"((NOT {ES_DELEG} AND m.ano = ? AND m.mes = ?) "
-            f"OR ({ES_DELEG} AND h.ano = ? AND h.mes = ?))") in sql
-    assert params == [*D, *D, 35, *D, 2026, 11, *D, 2026, 11, 1, 5]
+    # F-086 (D1): en dos ramas con `UNION ALL`.
+    parte, deleg = sql.removesuffix(" ORDER BY ide").split(" UNION ALL ")
+    assert "JOIN con co ON co.ide = m.obride " in parte
+    assert f"m.ano = ? AND m.mes = ? AND NOT {ES_DELEG}" in parte
+    assert "JOIN con co ON co.ide = h.obride " in deleg
+    assert f"h.ano = ? AND h.mes = ? AND {ES_DELEG}" in deleg
+    assert params == [35, 2026, 11, *D, 1, 5, 35, 2026, 11, *D, 1, 5]
     assert sql.count("?") == len(params)
 
 
@@ -174,12 +177,14 @@ def test_f053_d2bis_r23_los_vinculados_del_renombrado_por_su_mes():
     cli = ClienteSQL([], marca_delegacion=MARCA)
     cli.lineas_por_synckey_del_periodo(1, 2026, 11, "porcentajes:vin:")
     sql, params = cli.llamadas[0]
-    assert (f"JOIN con co ON co.ide = CASE WHEN {ES_DELEG} THEN h.obride "
-            "ELSE m.obride END") in sql
-    assert (f"((NOT {ES_DELEG} AND m.ano = ? AND m.mes = ?) "
-            f"OR ({ES_DELEG} AND h.ano = ? AND h.mes = ?))") in sql
-    assert params == [*D, 35, *D, 2026, 11, *D, 2026, 11, 1,
-                      "porcentajes:vin:%"]
+    # F-086 (D1): en dos ramas con `UNION ALL`.
+    parte, deleg = sql.removesuffix(" ORDER BY ide").split(" UNION ALL ")
+    assert "JOIN con co ON co.ide = m.obride " in parte
+    assert f"m.ano = ? AND m.mes = ? AND NOT {ES_DELEG}" in parte
+    assert "JOIN con co ON co.ide = h.obride " in deleg
+    assert f"h.ano = ? AND h.mes = ? AND {ES_DELEG}" in deleg
+    assert params == [35, 2026, 11, *D, 1, "porcentajes:vin:%",
+                      35, 2026, 11, *D, 1, "porcentajes:vin:%"]
     assert sql.count("?") == len(params)
 
 

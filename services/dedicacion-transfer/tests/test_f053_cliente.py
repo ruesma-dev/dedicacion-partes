@@ -219,11 +219,14 @@ def test_f053_r23_el_parte_de_delegacion_por_el_mes_y_la_obra_de_la_linea():
     sql, params = cli.llamadas[0]
     # La obra: la de la línea en el parte de delegación; si no, la del parte.
     # El parte, por la marca o por la `synckey` del alta (D2 bis).
-    assert f"CASE WHEN {ES_DELEG} THEN h.obride ELSE m.obride END" in sql
-    assert (f"((NOT {ES_DELEG} AND m.ano = ? AND m.mes = ?) "
-            f"OR ({ES_DELEG} AND h.ano = ? AND h.mes = ?))") in sql
+    # F-086 (D1): en dos ramas con `UNION ALL`.
+    parte, deleg = sql.removesuffix(" ORDER BY ide").split(" UNION ALL ")
+    assert "JOIN con co ON co.ide = m.obride " in parte
+    assert f"m.ano = ? AND m.mes = ? AND NOT {ES_DELEG}" in parte
+    assert "JOIN con co ON co.ide = h.obride " in deleg
+    assert f"h.ano = ? AND h.mes = ? AND {ES_DELEG}" in deleg
     assert "m.ano = ? AND m.mes = ? AND co.emp" not in sql
-    assert params == [*D, *D, TIP, *D, 2026, 11, *D, 2026, 11, 1, 5]
+    assert params == [TIP, 2026, 11, *D, 1, 5, TIP, 2026, 11, *D, 1, 5]
     assert _marcas(sql) == len(params)
     assert (l.obra_ide, l.obra_cod, l.parte_cod) == (7, "0694", "PT26/00109")
 
@@ -232,7 +235,7 @@ def test_f053_r23_con_marca_sin_recursos_tambien():
     cli = ClienteSQL([], marca_delegacion=MARCA)
     cli.lineas_mensuales_del_periodo(1, 2026, 11, solo_m=False)
     sql, params = cli.llamadas[0]
-    assert _marcas(sql) == len(params) == 14
+    assert _marcas(sql) == len(params) == 12
     assert "a.cod LIKE 'M%'" not in sql
 
 
@@ -254,12 +257,14 @@ def test_f053_r23_vinculados_registrados_por_el_mes_de_la_linea():
     (l,) = cli.lineas_por_synckey_del_periodo(1, 2026, 11,
                                                "porcentajes:vin:")
     sql, params = cli.llamadas[0]
-    assert (f"((NOT {ES_DELEG} AND m.ano = ? AND m.mes = ?) "
-            f"OR ({ES_DELEG} AND h.ano = ? AND h.mes = ?))") in sql
-    assert (f"JOIN con co ON co.ide = CASE WHEN {ES_DELEG} "
-            "THEN h.obride ELSE m.obride END") in sql
-    assert params == [*D, TIP, *D, 2026, 11, *D, 2026, 11, 1,
-                      "porcentajes:vin:%"]
+    # F-086 (D1): en dos ramas con `UNION ALL`.
+    parte, deleg = sql.removesuffix(" ORDER BY ide").split(" UNION ALL ")
+    assert f"m.ano = ? AND m.mes = ? AND NOT {ES_DELEG}" in parte
+    assert "JOIN con co ON co.ide = m.obride " in parte
+    assert f"h.ano = ? AND h.mes = ? AND {ES_DELEG}" in deleg
+    assert "JOIN con co ON co.ide = h.obride " in deleg
+    assert params == [TIP, 2026, 11, *D, 1, "porcentajes:vin:%",
+                      TIP, 2026, 11, *D, 1, "porcentajes:vin:%"]
     assert _marcas(sql) == len(params)
     assert (l.hmores_ide, l.recurso_ide, l.synckey) == (
         70, 9, "porcentajes:vin:1:9")
