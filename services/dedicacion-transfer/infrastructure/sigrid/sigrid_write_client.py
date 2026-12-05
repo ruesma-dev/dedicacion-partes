@@ -45,6 +45,13 @@ F-055 (R1): cada lectura (una llamada a `sigrid-api`) deja un log con el
 nombre del método del cliente, sus filas y sus segundos, sin SQL ni
 parámetros, y se apunta en las mediciones abiertas con `medir_lecturas`
 (el resumen de cada preflight y la fase `medir` del script).
+
+F-053 (R23) / F-086: con la marca del parte de delegación, las líneas del
+mes (`lineas_mensuales_del_periodo`) y los vinculados registrados
+(`lineas_por_synckey_del_periodo`) se leen en dos ramas con `UNION ALL`: la
+del parte, por su periodo y su obra; la de delegación, por los de la línea
+(`_RAMAS_DELEG`, `_dos_ramas`). F-086: el `OR` de periodos de F-053 recorría
+`hmores` entera, sin índice de periodo (design §2).
 """
 from __future__ import annotations
 

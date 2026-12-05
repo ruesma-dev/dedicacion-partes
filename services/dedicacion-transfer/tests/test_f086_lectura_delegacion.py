@@ -23,13 +23,13 @@ import inspect
 import sqlite3
 
 import pytest
-
 from domain.models.registro_models import LineaMensualSigrid
 from infrastructure.sigrid import sigrid_write_client as mod
 from infrastructure.sigrid.sigrid_write_client import (
     SigridWriteClient,
     medir_lecturas,
 )
+
 from tests.test_f053_cliente import ES_DELEG, MARCA, ClienteSQL, D
 
 TIP = 35
