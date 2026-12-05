@@ -26,7 +26,10 @@ import pytest
 
 from domain.models.registro_models import LineaMensualSigrid
 from infrastructure.sigrid import sigrid_write_client as mod
-from infrastructure.sigrid.sigrid_write_client import SigridWriteClient
+from infrastructure.sigrid.sigrid_write_client import (
+    SigridWriteClient,
+    medir_lecturas,
+)
 from tests.test_f053_cliente import ES_DELEG, MARCA, ClienteSQL, D
 
 TIP = 35
@@ -402,6 +405,88 @@ def test_f086_r8_vinculados_en_dos_ramas_una_lectura():
     assert "CASE" not in sql
     assert (l.hmores_ide, l.recurso_ide, l.synckey) == (
         70, 9, "porcentajes:vin:1:9")
+
+
+# -------------------------------- R9 ----------------------------------- #
+
+MENSUALES_HOY = (
+    "SELECT h.ide AS ide, h.reside AS reside, m.obride AS obride, "
+    "co.cod AS obra_cod, m.ide AS parte_ide, c.cod AS parte_cod, "
+    "c.est AS parte_est, a.cod AS hora, h.can AS can, h.fec AS fec, "
+    "h.paride AS paride, p.cod AS par_cod, p.res AS par_res, "
+    "h.synckey AS synckey, CAST(h.tex AS NVARCHAR(400)) AS tex "
+    "FROM hmores h JOIN hmo m ON m.ide = h.hmoide JOIN con c ON c.ide = m.ide "
+    "JOIN con co ON co.ide = m.obride JOIN auxhor a ON a.ide = h.horide "
+    "LEFT JOIN obrparpar p ON p.ide = h.paride "
+    "WHERE c.tip = ? AND ISNULL(m.reside, 0) = 0 AND m.ano = ? AND m.mes = ? "
+    "AND co.emp = ? AND ISNULL(h.can, 0) <> 0")
+VINCULADOS_HOY = (
+    "SELECT h.ide AS ide, h.reside AS reside, h.synckey AS synckey, "
+    "CAST(h.tex AS NVARCHAR(400)) AS tex "
+    "FROM hmores h JOIN hmo m ON m.ide = h.hmoide JOIN con c ON c.ide = m.ide "
+    "JOIN con co ON co.ide = m.obride "
+    "WHERE c.tip = ? AND ISNULL(m.reside, 0) = 0 AND m.ano = ? AND m.mes = ? "
+    "AND co.emp = ? AND h.synckey LIKE ? ORDER BY h.ide")
+
+
+@pytest.mark.parametrize("marca", [None, "", "   "])
+def test_f086_r9_sin_marca_el_sql_de_siempre(marca):
+    cli = ClienteSQL([], marca_delegacion=marca)
+    cli.lineas_mensuales_del_periodo(1, 2026, 11, resides=[6, 5])
+    cli.lineas_mensuales_del_periodo(2, 2026, 10, solo_m=False)
+    cli.lineas_por_synckey_del_periodo(1, 2026, 11, VIN)
+    assert cli.llamadas == [
+        (MENSUALES_HOY + " AND a.cod LIKE 'M%' AND h.reside IN (?,?) "
+         "ORDER BY h.ide", [TIP, 2026, 11, 1, 5, 6]),
+        (MENSUALES_HOY + " ORDER BY h.ide", [TIP, 2026, 10, 2]),
+        (VINCULADOS_HOY, [TIP, 2026, 11, 1, f"{VIN}%"])]
+
+
+# -------------------------------- R10 ---------------------------------- #
+
+class _Respuesta:
+    status_code = 200
+
+    def __init__(self, cuerpo):
+        self._c, self.text = cuerpo, str(cuerpo)
+
+    def json(self):
+        return self._c
+
+
+@pytest.mark.parametrize("lee", [
+    lambda c: c.lineas_mensuales_del_periodo(1, 2026, 11),
+    lambda c: c.lineas_mensuales_del_periodo(1, 2026, 11, resides=[5]),
+    lambda c: c.lineas_por_synckey_del_periodo(1, 2026, 11, VIN)])
+def test_f086_r10_truncated_sube_sin_filas(monkeypatch, lee):
+    llamadas = []
+
+    def post(*a, **k):
+        llamadas.append(k["json"]["sql"])
+        return _Respuesta({"ok": True, "columns": ["ide"], "rows": [[1]],
+                           "truncated": True})
+
+    monkeypatch.setattr(mod.httpx, "post", post)
+    cli = SigridWriteClient(base_url="http://sigrid.invalid",
+                            function_key="x", database="ruesma",
+                            marca_delegacion=MARCA)
+    with pytest.raises(RuntimeError, match="truncada"):
+        lee(cli)
+    assert len(llamadas) == 1
+
+
+# -------------------------------- R11 ---------------------------------- #
+
+def test_f086_r11_cada_lectura_con_su_nombre():
+    cli = ClienteSQL([], marca_delegacion=MARCA)
+    with medir_lecturas() as m:
+        cli.lineas_mensuales_del_periodo(1, 2026, 11, resides=range(1, 502))
+        cli.lineas_mensuales_del_periodo(1, 2026, 11)
+        cli.lineas_por_synckey_del_periodo(1, 2026, 11, VIN)
+    assert [l.nombre for l in m.lecturas] == [
+        "lineas_mensuales_del_periodo"] * 3 + [
+        "lineas_por_synckey_del_periodo"]
+    assert [l.filas for l in m.lecturas] == [0, 0, 0, 0]
 
 
 # -------------------------------- R12 ---------------------------------- #
