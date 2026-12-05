@@ -95,10 +95,6 @@ _RAMAS_DELEG = (
     ("m.obride", f"m.ano = ? AND m.mes = ? AND NOT {_ES_DELEG}"),
     ("h.obride", f"h.ano = ? AND h.mes = ? AND {_ES_DELEG}"),
 )
-# Transitorio (F-086 T5): lo usa aún `lineas_por_synckey_del_periodo`; se va
-# en T6.
-_PERIODO_DELEG = (f"((NOT {_ES_DELEG} AND m.ano = ? AND m.mes = ?) "
-                  f"OR ({_ES_DELEG} AND h.ano = ? AND h.mes = ?))")
 #: F-051 (R11): enlaces de una línea con otros documentos de Sigrid
 #: (albarán, factura, dedicación, nómina); una línea con alguno no se edita.
 _ENLACES = ("dvaproide", "dvfproide", "hdereside", "empdpreide",
@@ -689,7 +685,10 @@ class SigridWriteClient:
 
         F-053 (R23, review B3): con la marca del parte de delegación, las
         de un parte que la lleva se toman por SU periodo (`hmores.ano`/
-        `mes`) y con SU obra, como `_mensuales_con_delegacion`."""
+        `mes`) y con SU obra, como `_mensuales_con_delegacion`.
+
+        F-086 (D2): con la marca, dos ramas con `UNION ALL` (`_dos_ramas`,
+        design §2); sigue siendo UNA lectura."""
         if self._marca_deleg is None:
             sql = (
                 "SELECT h.ide AS ide, h.reside AS reside, "
@@ -702,18 +701,14 @@ class SigridWriteClient:
             params = [self._tip, int(ano), int(mes), int(empresa),
                       f"{prefijo}%"]
         else:
-            d = self._params_deleg()
-            sql = (
+            sql, params = self._dos_ramas(
                 "SELECT h.ide AS ide, h.reside AS reside, "
                 "h.synckey AS synckey, CAST(h.tex AS NVARCHAR(400)) AS tex "
                 "FROM hmores h JOIN hmo m ON m.ide = h.hmoide "
-                "JOIN con c ON c.ide = m.ide JOIN con co ON co.ide = "
-                f"CASE WHEN {_ES_DELEG} THEN h.obride ELSE m.obride END "
-                "WHERE c.tip = ? AND ISNULL(m.reside, 0) = 0 "
-                f"AND {_PERIODO_DELEG} AND co.emp = ? AND h.synckey LIKE ? "
-                "ORDER BY h.ide")
-            params = [*d, self._tip, *d, int(ano), int(mes), *d,
-                      int(ano), int(mes), int(empresa), f"{prefijo}%"]
+                "JOIN con c ON c.ide = m.ide JOIN con co ON co.ide = {obra} "
+                "WHERE c.tip = ? AND ISNULL(m.reside, 0) = 0 AND {periodo} "
+                "AND co.emp = ? AND h.synckey LIKE ?",
+                ano, mes, empresa, [f"{prefijo}%"])
         filas = self._lectura("lineas_por_synckey_del_periodo", sql, params)
         return [LineaVinculadoSigrid(
             hmores_ide=int(f["ide"]), recurso_ide=int(f["reside"]),
