@@ -154,3 +154,18 @@ Administración crea el parte mensual de GG de diciembre. Comprobarlo:
 Esperado: un mensual de diciembre En registro de GG **aparte** de
 `PT26/00109`. Sin él, las líneas normales de GG de diciembre se omiten con el
 motivo que pide el mensual (no hay alta).
+
+## Prueba de humo del líder, 2026-12-05 (a petición del humano, SOLO LECTURA)
+
+Ya con F-053 en `dev`, desde la copia principal. `OBRA_PRUEBAS_FORZAR=false` solo en esos procesos y **solo** fases que no escriben
+(`preflight` y lecturas): el transfer local sigue en modo pruebas. Nada escrito en Sigrid.
+
+- **Delegado probado:** recurso 537323 (MO/0017, tipo 99). Su 2026 está entero en el PT26/00109 de GG a la CP.7/CP.07 de cada obra, a mano
+  (`nuestras` 0); en 11/2026 no tiene nada.
+- **Preflight 11/2026**, `--obra 0702 --porcentaje 0.25` y `--obra 0727 --porcentaje 0.05`: las dos a `escribir` en el **PT26/00109**
+  (`existe=True`, sin alta), partida **CP.7** (`paride` 387740) y **CP.07** (`paride` 417001), método `delegacion`, cuentas 0702.CIMO01 y
+  0727.CIMO01, `pre` 9000, `tot` 2250 y 450. Igual que las líneas de octubre de Administración (mismos `paride`, `pre`, `tot` y cuenta). **CUMPLE.**
+- **`delegacion --ano 2026 --permitir-modo-real`:** 12 partes de GG en 2026; de delegación, solo el PT26/00109 (mes 12, est 1). **CUMPLE.**
+- **M1 (O9, primera ejecución real de la concatenación de D2 bis):** sin error y con las mismas filas (20 mensuales, 23 vinculados). Tiempo, tres
+  vueltas alternadas: mensual 1,0-1,3 s (`dev`) frente a 3,9-4,5 s (F-053), unas 3,5 veces; el par, ~2,2 s frente a ~6 s (2,7 veces). El total
+  queda bajo el umbral y la lectura mensual sola lo supera: **el humano decidió abrir mejora (F-086)**, no bloquea el despliegue.
