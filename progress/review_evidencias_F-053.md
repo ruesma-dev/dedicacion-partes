@@ -1,137 +1,139 @@
 <!-- progress/review_evidencias_F-053.md -->
-Revisión de evidencias desde 275d098 (pasada 2, incremental; delta `275d098..7a5c76a`; HEAD `7a5c76a`)
+Revisión de evidencias desde 7a5c76a (pasada 3, incremental, delta de D2 bis; `7a5c76a..fac6473`; HEAD `fac6473`)
 
 # F-053 · Review de evidencias (`critico`)
 
-**Veredicto: APPROVED** (pasada 2, HEAD `7a5c76a`).
-- El n.º 3 está muerto: lo mata de verdad el test nuevo, y lo reproduje.
-- La campaña 4 la hizo la herramienta sobre `00ae4b6`, con la misma muestra (114/114). Solo cambia un veredicto,
-  el del n.º 3.
-- Los 7 supervivientes que quedan son justo los que di por equivalentes.
-- `init.sh` sin caché, en verde.
+**Veredicto: APPROVED** (pasada 3, HEAD `fac6473`).
 
-**Condición de cierre, que depende del humano y no del arnés:** su aceptación escrita de los 7 equivalentes y la
-decisión D2 bis.
+- **Campaña 6:** la hizo la herramienta, completa, sobre `57f9c56`. Ese commit ya lleva el código final: después de
+  él no cambia nada de producción. El recálculo da la misma muestra, 117 de 117.
+- **Muertes nuevas:** las 5 son reales. Reproduje la de la l. 543.
+- **Los 4 supervivientes:** son equivalentes. Recorrí todos los caminos de salida del valor mutado. Reproduje dos
+  con la suite entera.
+- **`init.sh` sin caché:** en verde.
 
-**Pasada 1, en una línea:** CHANGES_REQUESTED (ciclo 2 de 2) sobre `a2e761d`, porque el n.º 3
-(`registro_pipeline.py:879`) no era equivalente. El resto quedó verificado entonces: recálculo, 13 muertes, RM1-RM7
-y O8. Detalle: `git show 275d098:progress/review_evidencias_F-053.md`.
-**Principal:** APPROVED en la pasada 2 (`8bc61b5`, `progress/review_F-053.md`).
-**Nivel `critico`** (declarado). Exige fase RED, cobertura ≥ 90 % y mutación uno por línea (60 % de los candidatos,
-acotado a [100, 300], semilla `20261030`). En la muestra, 0 supervivientes sin la aceptación escrita del humano;
-además RM1-RM7. La capa e2e es informativa.
+**Condición de cierre (líder, antes de pedir nada al humano).** La sección «⚠» de `current.md` está desfasada:
+- **l. 506** sigue pidiendo aceptar «los 7 equivalentes (n.º 1, 2 y 4-8)» de la campaña 4. Ahora son **4**, y uno
+  de ellos, `sigrid_write_client:568`, no estaba entre aquellos 7.
+- **l. 507** dice que D2 bis está «en curso», pero ya está hecha y aprobada.
+
+La O-d de la pasada 2 tampoco se recogió. No es un defecto del código ni de la evidencia, pero si «⚠» no se
+corrige, el humano aceptaría una lista equivocada.
+
+**Pasadas anteriores, en una línea cada una:**
+- **Pasada 1:** CHANGES_REQUESTED (ciclo 2 de 2) porque el n.º 3 no era equivalente.
+- **Pasada 2:** APPROVED sobre `7a5c76a`.
+- **Detalle:** `git show c58e8d7:progress/review_evidencias_F-053.md`.
+
+**Review principal:** APPROVED en la pasada 3, el delta de D2 bis (`2a0322c`, `progress/review_F-053.md`).
+
+**Nivel `critico`** (declarado). Exige:
+- fase RED;
+- cobertura ≥ 90 %;
+- mutación uno por línea: el 60 % en [100, 300], con la semilla `20261030`;
+- 0 supervivientes sin la aceptación escrita del humano;
+- RM1-RM7.
+
+La capa e2e es informativa.
 
 ## Delta revisado
 
-- **Producción intacta.** `git diff --stat 275d098..7a5c76a -- services` solo lista `tests/test_f053_campana.py`.
-  Lo demás es `progress/`, más `features.json` y `BACKLOG.md`, que pasan a `in_progress` y vuelven a `in_review`
-  (diff neto vacío).
-- **`00ae4b6`, `test_f053_r15_postventa_sin_definida_omitida_cubre_sus_partidas`.** El delegado de postventa sin
-  definida, omitido por el porcentaje (1,5), sale `("omitir", "postventa", 0)`. Además prueba el efecto D19:
-  `coberturas_de` + `cubierta` cubren una línea de otra partida (7001) de ese recurso en la obra de postventa.
-  Va más allá de lo pedido y está bien construido.
-- **`292b7a2` (O-c).** Fuera el `try/except`; ahora el test exige `fase_preflight(…) is pf`. [x]
-- **`a7b606a`, `cb71436` y `7a5c76a`:** la campaña 4, la fila RM7 (e) (O-a), la «Pasada 4» y el estado del líder.
+- **Producción: solo `c065819` (D2 bis).** Lo aprobó la principal en su pasada 3. Yo lo he leído para juzgar los
+  equivalentes: `es_de_delegacion`, `ParteSigrid.synckey` y `_ES_DELEG`/`_PERIODO_DELEG`. No quita ninguna guarda.
+- **Nada de producción después del APPROVED.** `git diff --stat 57f9c56..fac6473` sin `tests/` ni `progress/` solo
+  toca `BACKLOG.md` y `features.json`, que pasan a `in_review` (es un cambio de estado). `b36098a` toca docs y la M4.
+  `c065819..57f9c56`: en `services/` solo cambian tests.
+- **`fb56b73`:** 5 tests, uno por superviviente nuevo de la campaña 5:
+  - `:543`, el cierre de racha con el parte renombrado;
+  - `:649`, el vinculado en el ámbito de otro mes;
+  - `:742`, la partida ajena nombrada por su código;
+  - `delegacion:91`, `FrozenInstanceError`;
+  - `script:427`, «Parte 2026/12».
+
+  Las aserciones son concretas. Ninguna se debilita.
 
 ## Lo verificado por mí
 
-- **`ARNES_SIN_CACHE=1 bash harness/init.sh`** (solo, sin pipes, HEAD `7a5c76a`): **código 0, «ENTORNO LISTO»,
+- **`ARNES_SIN_CACHE=1 bash harness/init.sh`** (solo, sin pipes, HEAD `fac6473`): **código 0, «ENTORNO LISTO»,
   ningún `[KO]`.**
-  - Suites: raíz 2344 passed, 47 skipped (886 s); api 1949; front 824; transfer **2260** (+1, el test nuevo).
-  - Puertas: `COBERTURA [OK] 98.2 % (478/487)` y `TAMAÑO` en verde (`impl` en 220/220); `CARRIL` y `CAPA E2E`, N/A.
-  - Avisos: F-071 `blocked` y ruff 448. Después, `git status` limpio.
-- **El n.º 3 muere de verdad.** Lo probé en una copia `git archive 7a5c76a` de mi scratchpad, restaurando todo al
-  final:
+  - Suites: raíz 2344 passed, 47 skipped (867 s); api 1949; front 824; transfer **2277**.
+  - Puertas: `COBERTURA [OK] 98.2 % (483/492)`. `TAMAÑO` en verde, pero con **impl en 220/220**. `CARRIL` y
+    `CAPA E2E`, N/A.
+  - Avisos: F-071 `blocked` y ruff 449. Después, `git status` limpio.
+- **Recálculo puro en HEAD** (el mismo script):
+  - 1275 líneas, **313 mutantes** (fichero a fichero como el informe), **194 candidatos**, tope **117**
+    (⌈0,6 × 194⌉).
+  - **Muestra idéntica al `.json`**, 117 de 117. Resultado: 113 muertos y 4 supervivientes.
+  - Campaña 5 (`b36098a`) frente a campaña 6: la misma regla, semilla, generados, candidatos y muestra. Solo cambian
+    **5 veredictos**, los 5 de `fb56b73`, de superviviente a muerto.
+  - La l. 127 de `delegacion.py` (`or` → `and`), que es el corazón de D2 bis, está en la muestra y sale muerta.
+  - El control de `app.py` da 97 mutantes, así que su cero es legítimo.
+- **Campaña no reejecutada:** la 6 tardó 1021,0 s y la 5, 1143,1 s; ambas superan los 60 s. Valen el recálculo,
+  RM1-RM7 y las reproducciones siguientes.
+- **Reproducciones** en una copia `git archive fac6473` de mi scratchpad. La base es 2273 passed y 4 skipped, y cada
+  mutante se restauró:
 
-  | Ejecución | Mutante n.º 3 | Resultado |
+  | Mutante | Ejecución | Resultado |
   |---|---|---|
-  | El test nuevo | sin él | 1 passed |
-  | El test nuevo | con él | **1 failed** |
-  | El test nuevo, sin la primera aserción (solo el efecto D19) | con él | **1 failed** |
-  | El test nuevo, sin la primera aserción | sin él | 1 passed |
-  | La suite entera | con él | **código 1, 1 failed** (ese test), 2255 passed |
+  | **`:543`** `ano=k[1]` → `k[2]` (muerte nueva) | su test | **1 failed** |
+  | | suite entera | **código 1**, solo ese test |
+  | | sin `test_f053_campana.py` | código 0 (2252): antes sobrevivía |
+  | **`sigrid_write_client:568`** (equivalente) | suite entera | **código 0**, 2273 passed |
+  | **`:1647`** (equivalente) | suite entera | **código 0**, 2273 passed |
+  | **RM7 (b1)** sobre el código final | tests de F-053, sin `-x` | **2 failed** |
+  | **RM7 (b3)** sobre el código final | tests de F-053, sin `-x` | **2 failed**, uno de ellos `d2bis_el_cierre_de_racha…` |
 
-  Lo caza el test nuevo y solo él; en la pasada 1, sin este test, la suite pasaba en verde.
-- **Recálculo puro en HEAD** (mismo script de la pasada 1): 1242 líneas, 307 mutantes, 190 candidatos y tope 114.
-  **La muestra coincide con el `.json`, 114 de 114.**
-  - Frente al `.json` de la campaña 3 (`275d098`), son iguales la regla, la semilla, los generados, los candidatos,
-    `fiable` y la muestra.
-  - **El único veredicto que cambia es el de `:879`: superviviente → muerto.** Total, 107/7.
-- **Prueba de control de `app.py`:** el fichero entero da 97 mutantes, así que su cero sigue siendo legítimo.
-- **Campaña no reejecutada:** tardó 1096,5 s, por encima del umbral de 60 s. Vale el recálculo, más RM1-RM7 y la
-  reproducción de arriba.
+## C4 bis (pasada 3)
 
-## C4 bis (pasada 2)
+- [x] **Totales verificados.** 0 timeouts, 0 indeterminados, «Sin veredicto (base rota)» = 0, y no aparece
+  «⚠ CAMPAÑA NO VÁLIDA».
+- [x] **Coste por mutante:** 1021 × 4 / 117 = 35 s (la campaña 5, 39 s).
+- [x] **Completa y hecha por la herramienta.** No lleva fila «Modo» porque `fb56b73` borra 2 líneas de un test, y
+  con eso `clasificar_delta` no admite la incremental. Las líneas base son nuevas (`fjleum8z`), con la de la api
+  (110,2 s), y el timeout de 221 s es ⌈110,2 × 2⌉.
+- [x] **RM1:** SHA completo `57f9c56…`, con el código final. Hasta HEAD no cambia producción, y la campaña 5 midió la
+  misma.
+- [x] **RM2:** base del transfer 48-58 s; media 8,7 × 4 = 35 s; con la suite entera, 24,3 s (113 de 117 mueren con
+  `-x`). Además, 117 × 8,7 = 1018 s, que cuadra con los 1021 s. No hay salto de orden de magnitud.
+- [x] **RM3:** las 5 muertes nuevas son observables (inmutabilidad, texto impreso, otro parte elegido, otro motivo,
+  otro conflicto). Ningún muerto me parece equivalente.
+- [x] **RM5:** reproduje `:568` y `:1647`, los dos vivos con la suite entera.
+- [x] **RM6:** no se quitó ninguna guarda.
+- [x] **RM7:** el implementer repitió 7/7 sobre el código final, y yo repetí (b1) y (b3), en rojo.
+- [x] **Supervivientes:** los 4 tienen análisis completo, con «caminos del valor». Están bien, y falta la aceptación
+  escrita del humano (pendiente con dueño).
+- [x] **«Evidencias»:** 159 tests de F-053, 4 workers, campañas 5 y 6 y las anteriores, RM7 7/7, capa e2e N/A.
 
-- [x] **Totales verificados** (arriba): 0 timeouts, 0 indeterminados y «Sin veredicto (base rota)» = 0. No lleva
-  la cabecera «⚠ CAMPAÑA NO VÁLIDA».
-- [x] **La hizo la herramienta, entera** (no hay fila «Modo»). `clasificar_delta` (`harness/mutacion.py:3166`)
-  manda medirla entera cuando un test pierde líneas, y `292b7a2` las pierde. Llevan la marca de una ejecución
-  nueva:
-  - worktrees nuevos (`mutacion_F-053_dss84qwi`);
-  - la línea base del api (127,3 s), que la incremental no mide;
-  - el timeout de 255 s, que es ⌈127,3 × 2⌉;
-  - el aviso «Análisis traído de la campaña anterior», que escribe la propia herramienta (l. 2328).
-- [x] **Coste por mutante:** 1096,5 × 4 / 114 = 38 s.
-- [x] **RM1:** SHA completo `00ae4b6…`. De ahí a HEAD solo cambian `progress/`, `features.json` y `BACKLOG.md`.
-  Producción es la misma desde `4792ae6`: el código aprobado, más O8, más el script de `35bfb4a`.
-- [x] **RM2:**
-  - línea base del transfer, 62-70 s; media, 9,6 s × 4 workers = 38 s;
-  - con la suite entera, 26,1 s por mutante, con 107 de 114 muertos con `-x` (en la campaña 2, con la misma
-    muestra, 27,0 s);
-  - 114 × 9,6 = 1094 s, que cuadra con los 1096,5 s del informe.
-- [x] **RM3:** el único muerto nuevo es el n.º 3, que no es equivalente (pasada 1). Los demás muertos son los mismos.
-- [x] **RM5:** muestra n.º 6 de la pasada 1 (hoy el n.º 5), reproducida viva. La producción no ha cambiado desde
-  entonces.
-- [x] **RM6:** en el delta solo hay tests; no se quitó ninguna guarda.
-- [x] **RM7:** tabla 7/7. La fila (e) coincide con lo que reproduje en la pasada 1 (1 failed,
-  `r8_titular_ya_registrado…`).
-- [x] **Supervivientes:** quedan 7, con el análisis completo y correcto (releído; la producción no cambia). Solo
-  falta la aceptación escrita del humano, que es un pendiente con dueño.
-- [x] **«Evidencias»:** 142 tests de F-053, 4 workers, la campaña 4, las previas, RM7 7/7. Capa e2e N/A
-  (`CAPA E2E: N/A`).
+## Los 4 equivalentes: opinión técnica, para el humano (n.º 1-4 de `mutacion_F-053.md`)
 
-## Los 8 «equivalentes»: opinión técnica, para el humano
-
-La campaña 4 los numera de otra forma: va la numeración de las dos.
-
-| Pasada 1 | `mutacion_F-053.md` (campaña 4) | Mutante | Opinión |
+| N.º | Mutante | Caminos de salida del valor, recorridos | Opinión |
 |---|---|---|---|
-| 1 | 1 | `:612` `od is None → not od` | Equivalente: `ObraEntrada` (dataclass) o `None`. |
-| 2 | 2 | `:674` ámbito con `delegacion=False` | Equivalente: solo lo leen el paso 7 y `conflictos_del_parte` (`ano`, `mes`, `cod`, `cerrados`, `del_periodo`). No entra en `pf.partes`. |
-| 3 | — (muerto) | `:879` `{"ide": 0} → {"ide": 1}` | **No equivalente.** Ya lo mata `test_f053_r15_…_omitida_cubre_sus_partidas`. |
-| 4 | 3 | `:1204` `dentro is None → not dentro` | Equivalente: `None` o una función. |
-| 5 | 4 | `:1422` `p is None → not p` | Equivalente: `Propuesta` (dataclass congelado) o `None`. |
-| 6 | 5 | `:1647` `existe and ide → or` | Equivalente por invariante: `existe ⇔ ide ≥ 1` (`delegacion.py:219-228`, l. 711). Reproducido. |
-| 7 | 6 | `vinculados:684`, la misma guarda | Igual que el anterior, sobre el mismo `pf.partes`. |
-| 8 | 7 | `delegacion.py:164` `a is not None → a` | Equivalente: `AjustesDelegacion` (dataclass congelado) o `None`. |
+| 1 | `registro_pipeline:612` `od is None → not od` | `od` es `destino_normal` (`_obra_destino`, que da una `ObraEntrada`) o lo que devuelve `obra_por_codigo` (`_obra`, l. 328-349: `ObraEntrada` o `None`). La guarda solo elige entre «sin obra GG», que da motivo para todos los años, y leer los partes. Para cualquier valor que pueda llegar, las dos formas valen lo mismo. No toca ningún dato. | Equivalente |
+| 2 | `:674` ámbito con `delegacion=False` | Ese `ParteDestino` solo vive en `_ambitos` (un solo llamador). Lo usan el paso 7 (l. 1194-1311) y `conflictos_del_parte` (vinculados, l. 383-475), que solo leen `cerrados`, `ano`, `mes` y `cod`. No se compara, no se guarda y no entra en `pf.partes` (l. 1325). `.delegacion` solo se lee de `pf.partes` (l. 1634, 1640, 1836; vinculados 689; script 429). | Equivalente. Se puede quitar el argumento |
+| 3 | `:1647` `existe and ide → or` | Decide si se crea el parte de delegación en `ejecutar`. Lo construyen dos sitios. `parte_de_delegacion` (`delegacion.py:230-239`) da `existe=False` sin `ide`, o `existe=True` con `ide=int(hmo.ide)` ≥ 1; también en el caso reconocido por `synckey`. `_crear_parte_delegacion` (l. 711) pone los dos a la vez, y si falla lanza `RuntimeError` sin tocar `p`. Nadie más escribe esos campos (`estado_parte.py:45` es del parte normal). | Equivalente por invariante |
+| 4 | `sigrid_write_client:568` `is not None → verdad` | `_marca_deleg` solo se asigna en la l. 224, como `(… or "").strip() or None`: o es `None` o es texto no vacío. Ningún test ni subclase lo reasigna (grep). Solo elige entre `_mensuales_con_delegacion` y la lectura de siempre. | Equivalente |
+
+**La lección del n.º 3, aplicada:** ninguno de los cuatro cambia un dato que viaje en una acción, ni siquiera en una
+omitida.
+- El 1, el 3 y el 4 son condiciones cuyo resultado coincide en todo el dominio de valores alcanzables.
+- El 2 es un campo de un objeto que nunca sale de la función.
 
 ## Pendiente con dueño (no es defecto)
 
-- **D2 bis · el humano:** decidir si se reconoce también por `hmo.synckey`. Si eso cambia código, el delta vuelve a
-  review y la campaña se mide sobre el SHA final (RM1).
-- **Aceptación escrita de los 7 equivalentes · el humano.** Son los n.º 1-7 de `mutacion_F-053.md`.
+- **Aceptación escrita de los 4 equivalentes · el humano:** `:612`, `:674`, `:1647` y `sigrid_write_client:568`.
 
 ## Observaciones (no bloquean)
 
-- **O-d (líder, rastro; arreglar antes de pedir la aceptación).** La línea de «⚠» en `current.md` pide aceptar los
-  «n.º 1, 2 y 4-8 de `progress/mutacion_F-053.md`». Desde la campaña 4, ese informe los numera **1-7** y no tiene
-  4-8. Escríbelo como «n.º 1-7 de `mutacion_F-053.md`»; la tabla de arriba lleva las dos numeraciones.
-- **O-b (sigue, no se exige).** Los n.º 15, 17 y 19 de la campaña 1 están fuera de la muestra. Mi opinión,
-  la de la pasada 1: 15 y 17 son equivalentes y el 19 tiene test.
-- **`impl_F-053.md` en 220/220.** Si D2 bis abre otra pasada, hay que podar antes de añadir.
+- **«⚠» de `current.md`:** ver la condición de cierre al principio.
+- **`impl_F-053.md` está en 220/220.** Si hay otra pasada, hay que podar antes de añadir.
 
 ## Checkpoints del delta
 
-**C1** [x] `init.sh` sin caché, código 0.
-**C2** [x] Hay una sola feature activa (F-053, `in_review`), en `feature/F-053-delegados-gastos-generales`.
-`current.md` l. 6 está al día; para «⚠», ver O-d.
-**C3** [x] Solo tests: la ruta va en la primera línea, sin prints ni secretos.
-**C3 bis, C3 ter y C4 ter:** como en la principal.
-**C4** [x] El test nuevo está en verde y no usa red ni BBDD.
-**C4 bis** [x] (arriba).
-**C5** [x] T17 `[x]` con sus commits (`292b7a2`, `00ae4b6`, `a7b606a`); sin temporales.
-
-**Propuesta de protocolo (no aplicada; la de la pasada 1 sigue en pie).** En `critico`, un «equivalente» cuya
-única prueba es «el test X sigue en verde» no basta: hay que seguir el valor mutado por todos sus caminos de salida,
-también el de las acciones **omitidas**, que se devuelven y se leen después (D19).
+- **C1** [x] `init.sh` sin caché, código 0.
+- **C2** [x] F-053 es la única activa (`in_review`), en su rama, y la l. 6 está al día. La sección «⚠» está
+  desfasada: es la condición de cierre.
+- **C3** [x] El delta posterior a la principal solo trae tests: ruta en la primera línea, sin prints y sin secretos.
+- **C3 bis, C3 ter y C4 ter:** como en la principal.
+- **C4** [x] Los tests nuevos están en verde y no usan red ni BBDD.
+- **C4 bis** [x] (arriba).
+- **C5** [x] T17 `[x]` con sus commits (`fb56b73`, `57f9c56`, `ff77230`). Sin temporales.
