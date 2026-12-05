@@ -5,7 +5,7 @@ mejora»), tras la prueba de humo de F-053 (`progress/manual_F-053.md`, «Prueba
 de humo del líder»). Toca **solo el transfer**, un fichero de producción:
 `infrastructure/sigrid/sigrid_write_client.py`. Mediciones SOLO LECTURA del
 2026-12-05 en design §2. Los requisitos marcados `[Dn]` siguen la opción
-recomendada de design §9.
+(a) de design §9, **decidida por el humano el 2026-12-05** («ok» al resumen de la spec: D1, D2 y D3 en la a).
 
 ## 0. Glosario
 

@@ -202,9 +202,9 @@ la copia principal en `dev` o el worktree de la rama.
 
 | Decisión | Opciones | Recomendado | Decidido |
 |---|---|---|---|
-| D1 Los cinco tests de R23 de F-053 fijan el texto del SQL y la lista de parámetros: el criterio «siguen sin cambiar» es imposible con cualquier arreglo del SQL (§10) | (a) cambian solo sus aserciones de texto y parámetros (§6.4); nombre, datos y aserciones de comportamiento siguen, y el oráculo de R13 prueba las mismas filas; (b) no se tocan, y F-086 no se hace | (a) | |
-| D2 Alcance | (a) las dos lecturas con marca (mensuales y vinculados) pasan a dos ramas; (b) solo la mensual, que es la del criterio | (a): una sola forma para la regla, `_PERIODO_DELEG` desaparece y la de vinculados también baja (1,49 → 1,22 s de media en 10/2026) | |
-| D3 Cómo se prueba «las mismas filas» sin BBDD | (a) oráculo en SQLite en memoria con el SQL de F-053 congelado (§7) más la huella de M1; (b) solo aserciones de texto y la huella de M1 | (a): es la única prueba automática de la equivalencia que sobrevive al merge | |
+| D1 Los cinco tests de R23 de F-053 fijan el texto del SQL y la lista de parámetros: el criterio «siguen sin cambiar» es imposible con cualquier arreglo del SQL (§10) | (a) cambian solo sus aserciones de texto y parámetros (§6.4); nombre, datos y aserciones de comportamiento siguen, y el oráculo de R13 prueba las mismas filas; (b) no se tocan, y F-086 no se hace | (a) || 2026-12-05, humano: «ok» a la recomendación (a) |
+| D2 Alcance | (a) las dos lecturas con marca (mensuales y vinculados) pasan a dos ramas; (b) solo la mensual, que es la del criterio | (a): una sola forma para la regla, `_PERIODO_DELEG` desaparece y la de vinculados también baja (1,49 → 1,22 s de media en 10/2026) || 2026-12-05, humano: «ok» a la recomendación (a) |
+| D3 Cómo se prueba «las mismas filas» sin BBDD | (a) oráculo en SQLite en memoria con el SQL de F-053 congelado (§7) más la huella de M1; (b) solo aserciones de texto y la huella de M1 | (a): es la única prueba automática de la equivalencia que sobrevive al merge || 2026-12-05, humano: «ok» a la recomendación (a) |
 
 ## 10. Riesgos y alternativas descartadas
 
