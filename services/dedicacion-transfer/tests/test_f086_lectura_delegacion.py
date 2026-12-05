@@ -19,11 +19,15 @@ Sin red ni BBDD de Sigrid; los `ide` y los códigos son inventados.
 """
 from __future__ import annotations
 
+import inspect
 import sqlite3
 
 import pytest
 
-from tests.test_f053_cliente import MARCA, ClienteSQL, D
+from domain.models.registro_models import LineaMensualSigrid
+from infrastructure.sigrid import sigrid_write_client as mod
+from infrastructure.sigrid.sigrid_write_client import SigridWriteClient
+from tests.test_f053_cliente import ES_DELEG, MARCA, ClienteSQL, D
 
 TIP = 35
 VIN = "porcentajes:vin:"
@@ -76,6 +80,138 @@ def _f053_mensuales(empresa, ano, mes, resides, solo_m):
 def _f053_vinculados(empresa, ano, mes, prefijo):
     return [(VINCULADOS_F053, [*D, TIP, *D, ano, mes, *D, ano, mes, empresa,
                                f"{prefijo}%"])]
+
+
+# ----------------------- la forma nueva (R1-R8) ------------------------ #
+
+PARTE = ("m.obride", f"m.ano = ? AND m.mes = ? AND NOT {ES_DELEG}")
+DELEG = ("h.obride", f"h.ano = ? AND h.mes = ? AND {ES_DELEG}")
+
+
+def _rama_mensual(rama, solo_m=True, n_res=0) -> str:
+    obra, periodo = rama
+    return (
+        "SELECT h.ide AS ide, h.reside AS reside, "
+        f"{obra} AS obride, "
+        "co.cod AS obra_cod, m.ide AS parte_ide, c.cod AS parte_cod, "
+        "c.est AS parte_est, a.cod AS hora, h.can AS can, h.fec AS fec, "
+        "h.paride AS paride, p.cod AS par_cod, p.res AS par_res, "
+        "h.synckey AS synckey, CAST(h.tex AS NVARCHAR(400)) AS tex "
+        "FROM hmores h JOIN hmo m ON m.ide = h.hmoide "
+        f"JOIN con c ON c.ide = m.ide JOIN con co ON co.ide = {obra} "
+        "JOIN auxhor a ON a.ide = h.horide "
+        "LEFT JOIN obrparpar p ON p.ide = h.paride "
+        f"WHERE c.tip = ? AND ISNULL(m.reside, 0) = 0 AND {periodo} "
+        "AND co.emp = ? AND ISNULL(h.can, 0) <> 0"
+        + (" AND a.cod LIKE 'M%'" if solo_m else "")
+        + (f" AND h.reside IN ({','.join('?' * n_res)})" if n_res else ""))
+
+
+def _rama_vinculados(rama) -> str:
+    obra, periodo = rama
+    return (
+        "SELECT h.ide AS ide, h.reside AS reside, "
+        "h.synckey AS synckey, CAST(h.tex AS NVARCHAR(400)) AS tex "
+        "FROM hmores h JOIN hmo m ON m.ide = h.hmoide "
+        f"JOIN con c ON c.ide = m.ide JOIN con co ON co.ide = {obra} "
+        f"WHERE c.tip = ? AND ISNULL(m.reside, 0) = 0 AND {periodo} "
+        "AND co.emp = ? AND h.synckey LIKE ?")
+
+
+def _union(a: str, b: str) -> str:
+    return f"{a} UNION ALL {b} ORDER BY ide"
+
+
+def _rama_params(empresa, ano, mes, cola=()) -> list:
+    return [TIP, ano, mes, *D, empresa, *cola]
+
+
+# ------------------------------- R1-R7 --------------------------------- #
+
+def test_f086_r1_una_sentencia_con_union_all_sin_or_ni_case():
+    cli = ClienteSQL([], marca_delegacion=MARCA)
+    cli.lineas_mensuales_del_periodo(1, 2026, 11, resides=[5])
+    [(sql, _)] = cli.llamadas
+    assert sql.count(" UNION ALL ") == 1 and sql.count("SELECT ") == 2
+    assert "CASE" not in sql
+    assert "h.ano = ? AND h.mes = ?) OR" not in sql and ") OR (" not in sql
+    assert not hasattr(mod, "_PERIODO_DELEG")
+
+
+def test_f086_r2_la_rama_del_parte_y_la_de_delegacion():
+    cli = ClienteSQL([], marca_delegacion=MARCA)
+    cli.lineas_mensuales_del_periodo(1, 2026, 11, solo_m=False)
+    [(sql, _)] = cli.llamadas
+    parte, deleg = sql.removesuffix(" ORDER BY ide").split(" UNION ALL ")
+    assert f"AND m.ano = ? AND m.mes = ? AND NOT {ES_DELEG} AND co.emp" in parte
+    assert "m.obride AS obride" in parte
+    assert "JOIN con co ON co.ide = m.obride " in parte
+    assert "h.obride" not in parte and "h.ano" not in parte
+    assert f"AND h.ano = ? AND h.mes = ? AND {ES_DELEG} AND co.emp" in deleg
+    assert "h.obride AS obride" in deleg
+    assert "JOIN con co ON co.ide = h.obride " in deleg
+    assert "m.obride" not in deleg and "m.ano = ?" not in deleg
+    assert mod._ES_DELEG == ES_DELEG
+
+
+@pytest.mark.parametrize("solo_m", [True, False])
+def test_f086_r3_cada_rama_con_los_filtros_de_hoy(solo_m):
+    cli = ClienteSQL([], marca_delegacion=MARCA)
+    cli.lineas_mensuales_del_periodo(1, 2026, 11, resides=[7, 5],
+                                     solo_m=solo_m)
+    [(sql, _)] = cli.llamadas
+    assert sql == _union(_rama_mensual(PARTE, solo_m, 2),
+                         _rama_mensual(DELEG, solo_m, 2))
+    for rama in sql.split(" UNION ALL "):
+        assert ("a.cod LIKE 'M%'" in rama) is solo_m
+        assert "AND h.reside IN (?,?)" in rama
+
+
+def test_f086_r4_parametros_por_rama_en_el_orden_de_sus_marcadores():
+    cli = ClienteSQL([], marca_delegacion=MARCA)
+    cli.lineas_mensuales_del_periodo("2", "2026", "10", resides=["9", 4, None])
+    [(sql, params)] = cli.llamadas
+    assert params == [*_rama_params(2, 2026, 10, [4, 9]),
+                      *_rama_params(2, 2026, 10, [4, 9])]
+    assert all(type(p) is int for p in params if not isinstance(p, str))
+    assert sql.count("?") == len(params) == 16
+
+
+def test_f086_r5_un_order_by_ide_al_final_y_union_all():
+    cli = ClienteSQL([], marca_delegacion=MARCA)
+    cli.lineas_mensuales_del_periodo(1, 2026, 11)
+    [(sql, params)] = cli.llamadas
+    assert sql.endswith(" ORDER BY ide") and sql.count("ORDER BY") == 1
+    assert " UNION " not in sql.replace(" UNION ALL ", "")
+    assert sql == _union(_rama_mensual(PARTE), _rama_mensual(DELEG))
+    assert params == _rama_params(1, 2026, 11) * 2
+
+
+def test_f086_r6_un_trozo_lleno_y_el_siguiente():
+    cli = ClienteSQL([], marca_delegacion=MARCA)
+    cli.lineas_mensuales_del_periodo(1, 2026, 11, resides=range(1, 502))
+    (sql1, p1), (sql2, p2) = cli.llamadas
+    assert len(p1) == sql1.count("?") == 1012
+    assert p1 == [*_rama_params(1, 2026, 11, range(1, 501))] * 2
+    assert sql1 == _union(_rama_mensual(PARTE, n_res=500),
+                          _rama_mensual(DELEG, n_res=500))
+    assert p2 == _rama_params(1, 2026, 11, [501]) * 2
+    assert sql2 == _union(_rama_mensual(PARTE, n_res=1),
+                          _rama_mensual(DELEG, n_res=1))
+
+
+@pytest.mark.parametrize("resides", [[], [None, 0]])
+def test_f086_r6_sin_ningun_recurso_no_lee(resides):
+    cli = ClienteSQL([{"ide": 1}], marca_delegacion=MARCA)
+    assert cli.lineas_mensuales_del_periodo(1, 2026, 11, resides) == []
+    assert cli.llamadas == []
+
+
+def test_f086_r6_quinientos_recursos_una_lectura():
+    cli = ClienteSQL([], marca_delegacion=MARCA)
+    cli.lineas_mensuales_del_periodo(1, 2026, 11, resides=range(1, 501))
+    [(sql, params)] = cli.llamadas
+    assert len(params) == sql.count("?") == 1012
 
 
 # ------------------------- R13: el oráculo ----------------------------- #
@@ -234,3 +370,53 @@ def test_f086_r13_el_juego_de_casos_distingue(db):
                      (2, 2026, 11): [(6, 102), (18, 102)]}
     vin = _filas(db, _f053_vinculados(1, 2026, 11, VIN))
     assert [f["ide"] for f in vin] == [2, 8, 11, 14, 17]
+
+
+def test_f086_r7_la_linea_de_delegacion_con_su_obra_y_su_parte(db):
+    cli = ClienteLite(db)
+    lineas = {l.hmores_ide: l
+              for l in cli.lineas_mensuales_del_periodo(1, 2026, 11)}
+    l5, l1 = lineas[5], lineas[1]
+    assert isinstance(l5, LineaMensualSigrid)
+    assert (l5.obra_ide, l5.obra_cod, l5.parte_ide, l5.parte_cod) == (
+        100, "0694", 11, "PT26/2")
+    assert (l5.partida_cod, l5.tex) == ("CP.7", "deleg")
+    assert (lineas[11].obra_ide, lineas[11].parte_cod) == (100, "PT26/3")
+    assert lineas[11].en_registro is False
+    assert (l1.obra_ide, l1.parte_ide, l1.en_registro) == (100, 10, True)
+    assert (lineas[22].obra_ide, lineas[22].obra_cod) == (100, "0694")
+
+
+# -------------------------------- R8 ----------------------------------- #
+
+def test_f086_r8_vinculados_en_dos_ramas_una_lectura():
+    cli = ClienteSQL([{"ide": 70, "reside": 9, "tex": None,
+                       "synckey": "porcentajes:vin:1:9"}],
+                     marca_delegacion=MARCA)
+    (l,) = cli.lineas_por_synckey_del_periodo("1", "2026", "11", VIN)
+    [(sql, params)] = cli.llamadas
+    assert sql == _union(_rama_vinculados(PARTE), _rama_vinculados(DELEG))
+    assert params == _rama_params(1, 2026, 11, [f"{VIN}%"]) * 2
+    assert all(type(p) is int for p in params if not isinstance(p, str))
+    assert sql.count("?") == len(params) == 14
+    assert "CASE" not in sql
+    assert (l.hmores_ide, l.recurso_ide, l.synckey) == (
+        70, 9, "porcentajes:vin:1:9")
+
+
+# -------------------------------- R12 ---------------------------------- #
+
+def test_f086_r12_lo_que_no_cambia():
+    assert mod._ES_DELEG == ES_DELEG
+    assert not hasattr(mod, "_PERIODO_DELEG")
+    cli = ClienteSQL([], marca_delegacion=MARCA)
+    assert cli._params_deleg() == D
+    firma = inspect.signature(SigridWriteClient.lineas_mensuales_del_periodo)
+    assert str(firma) == (
+        "(self, empresa: 'int', ano: 'int', mes: 'int', "
+        "resides: 'Iterable[int | None] | None' = None, "
+        "solo_m: 'bool' = True) -> 'list[LineaMensualSigrid]'")
+    firma = inspect.signature(SigridWriteClient.lineas_por_synckey_del_periodo)
+    assert str(firma) == (
+        "(self, empresa: 'int', ano: 'int', mes: 'int', prefijo: 'str') "
+        "-> 'list[LineaVinculadoSigrid]'")
