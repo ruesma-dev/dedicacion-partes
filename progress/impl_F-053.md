@@ -181,25 +181,25 @@ FAILED tests/test_f053_pipeline.py::test_f053_r22_el_cierre_de_racha_no_cae_en_e
 
 ## Salida de `bash harness/init.sh`
 
-Pasada 4, HEAD `a7b606a` (código final; después solo este informe), sin `[KO]`:
+Pasada 5, HEAD `ff77230` (código final; después solo este informe), sin `[KO]`:
 ```
-2344 passed, 47 skipped in 854.15s (0:14:14)                  (suite raíz)
-[OK] servicio api / front: pytest en verde (caché: sin cambios desde el verde de 20:25 / 20:27)
-2260 passed, 2 warnings in 56.01s                              (transfer)
-[OK] PUERTA COBERTURA: 98.2% de 487 líneas cambiadas cubiertas (478/487, umbral 90% (del nivel critico), nivel critico; diff desde 7229d404f8, merge-base con dev)
-[OK] PUERTA TAMAÑO: F-053 dentro de los topes (requirements 150/150, design 239/250, impl 220/220, review 139/140)
+2344 passed, 47 skipped in 1084.19s (0:18:04)                 (suite raíz)
+[OK] servicio api / front: pytest en verde (caché: sin cambios desde el verde de 21:38 / 21:41)
+2277 passed, 2 warnings in 51.36s                              (transfer)
+[OK] PUERTA COBERTURA: 98.2% de 492 líneas cambiadas cubiertas (483/492, umbral 90% (del nivel critico), nivel critico; diff desde 7229d404f8, merge-base con dev)
+[OK] PUERTA TAMAÑO: F-053 dentro de los topes (requirements 150/150, design 240/250, impl 220/220, review 139/140)
 [OK] PUERTA CARRIL: N/A · [OK] CAPA E2E: N/A (ningún servicio declara el bloque e2e)
 ENTORNO LISTO. Puedes trabajar.
 ```
-Aviso: ruff __RUFF__ (441 en `dev`): +7 a propósito (5 UP045 de `registro_models.py`, un B010 y un TRY004).
+Avisos: F-071 `blocked` (ajena); ruff 449 (441 en `dev`), +8 a propósito: 6 UP045 de `registro_models.py`, B010, TRY004.
 
 ## Evidencias
 
 | Evidencia | Valor real |
 |---|---|
 | Tests F-053 | **159 passed**: transfer 156 (`test_f053_*.py`; 21 de `campana`, 13 de `d2bis`), api 2, front 1 |
-| Suites (`init.sh`, pasada 4) | transfer **2260**, 56,01 s · api 1949 y front 824 (caché, sin cambios) · raíz 2344 (+47 skipped), 854,15 s |
-| Cobertura de las líneas cambiadas | **98,2 % (478/487)**, línea `PUERTA COBERTURA` |
+| Suites (`init.sh`, pasada 5) | transfer **2277**, 51,36 s · api 1949 y front 824 (caché, sin cambios) · raíz 2344 (+47 skipped), 1084,19 s |
+| Cobertura de las líneas cambiadas | **98,2 % (483/492)**, línea `PUERTA COBERTURA` |
 | Mutación, campaña final (`57f9c56`, completa) | 313 generados, 194 candidatos, 117 en muestra (semilla `20261030`): **113 muertos, 4 supervivientes, 0 timeouts**. 4 workers, 1021,0 s; base transfer 48-58 s, api 110,2 s; timeout 221 s |
 | Mutación, campañas previas | `58c0420` 92/23 · `177a111` 105/9 · `4792ae6` 106/8 · `00ae4b6` 107/7 · `b36098a` (D2 bis) 108/9 |
 | Supervivientes | **4 equivalentes** (`:612`, `:674`, `:1647`, `sigrid_write_client:568`), caminos recorridos, **pendientes de la aceptación escrita del humano** |
