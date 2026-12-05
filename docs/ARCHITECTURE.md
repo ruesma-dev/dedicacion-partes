@@ -423,6 +423,9 @@ Réplica del patrón validado en `partes-transfer`. Contrato de dos fases:
      selector de [`#regla-partida`](#regla-partida) en cada línea (y en la
      omitida porque su partida no vale). Confirmar «sin partida» es lo que
      se hace cuando ninguna vale, no el único camino.
+   - **Un delegado sin partida definida** pasa por este mismo aviso, también
+     en postventa; confirmado, va sin partida a su parte de delegación
+     ([`#regla-delegacion`](#regla-delegacion)).
 
    *Confirmado por Pablo Gris (responsable del proyecto) el 2026-08-20 ·
    preflight real del periodo 2026-07*, donde una jefa de obra iba a
@@ -655,6 +658,9 @@ Réplica del patrón validado en `partes-transfer`. Contrato de dos fases:
     - **Lecturas.** Partidas y cuentas de centro, una vez por petición;
       partes y líneas, por periodo. Si una falla o viene `truncated`, la
       petición falla sin escribir nada.
+    - **El delegado** no va al parte del periodo de su obra sino al de
+      delegación del año, y ese parte no lo elige nadie más:
+      [`#regla-delegacion`](#regla-delegacion).
     - **Deshacer y corregir.** En un parte En registro, como hasta ahora
       (`limpiar`; pisado confirmado o línea al 0 %: la línea editada lleva su
       cuenta, [`#regla-cero`](#regla-cero)). En uno
@@ -825,6 +831,8 @@ Réplica del patrón validado en `partes-transfer`. Contrato de dos fases:
       [`#regla-vinculado`](#regla-vinculado), no la de esta regla. Al
       cambiar la partida del titular, sus subfilas pierden la propuesta y
       salen de la memoria de «sin propuesta» para recalcularse (F-074).
+    - **Un delegado** propone y registra la partida de delegación de su
+      obra: [`#regla-delegacion`](#regla-delegacion).
 
     *Decidido por Pablo Gris el 2026-10-09 (D1-D10 = A, el mismo selector
     en el modal y los botones CD · CI · CP) · F-050,
@@ -1328,6 +1336,10 @@ Réplica del patrón validado en `partes-transfer`. Contrato de dos fases:
       partida de postventa que no es hoja nombran la partida (y la obra)
       por su código; para ello la api manda en la línea VAR el
       `partida_cod` de su entrada, que no decide nada. Sin lecturas nuevas.
+    - **Las líneas del parte de delegación** (también las de los
+      vinculados) se leen por el mes y la obra de la línea, no por los del
+      parte
+      ([`#regla-delegacion`](#regla-delegacion)).
 
     *Decidido por Pablo Gris el 2026-10-24 («al sincronizar, puedo querer
     trarme algunas laineas(obras) de sigrid y otras no. si acepto en la
@@ -1384,6 +1396,8 @@ Réplica del patrón validado en `partes-transfer`. Contrato de dos fases:
       sobrantes son solo las de sus recursos y las líneas de los de fuera
       del paquete, aunque compartan parte, ni se pisan, ni se ponen a 0, ni
       cuentan como sobrantes. La ruta del mes entero sigue en la api.
+    - **Una línea del parte de delegación** es de la obra y el mes de la
+      línea, no los del parte ([`#regla-delegacion`](#regla-delegacion)).
 
     *Decidido por Pablo Gris el 2026-10-24 («al registrar, si el
     trabajador no tiene nada en una obra es como un 0%. si en sigrid si
@@ -1472,13 +1486,96 @@ Réplica del patrón validado en `partes-transfer`. Contrato de dos fases:
     a petición de negocio del 2026-11-22 (punto 10: «para que se registre
     agrupado por persona, y no por item como ahora») · F-079,
     `specs/F-079-orden-por-persona-en-sigrid/requirements.md`.*
+27. <a id="regla-delegacion"></a>**El reparto de un delegado va al parte de
+    delegación del año, cada línea a su obra y a su partida de
+    delegación.** Lo pide Administración: un solo parte por año en la obra
+    de gastos generales recoge el coste de los delegados repartido por obra.
+
+    - **Delegado**: el recurso cuyo tipo (`auxrestip.cod` de
+      `res.restipide`) está en `DELEGADO_TIPOS` (hoy `99`, «DELEGADO»). El
+      tipo viene en la misma lectura de horas; sin petición nueva. Con
+      `DELEGADO_TIPOS` vacío, o para cualquier otro recurso, todo es como
+      antes de esta regla.
+    - **El parte de delegación del año A**: el parte de trabajo de obra (sin
+      recurso) de la obra `DELEGACION_OBRA_COD` (`GG`) de la empresa, con
+      `hmo.ano` = A y `DELEGACION_PARTE_MARCA` («COSTE DELEGACI», sin la
+      letra acentuada) en su descripción **o** la `hmo.synckey` del alta del
+      transfer de ese año (`porcentajes:delegacion:A`; la de otro año no
+      cuenta), **en cualquier mes**. El que crea el transfer se sigue
+      reconociendo aunque Administración lo renombre; uno creado a mano
+      (como `PT26/00109`, sin `synckey`) depende solo de su descripción. Uno En
+      registro es el destino; cerrado, sus líneas se omiten
+      (`parte_cerrado`) sin complementario; dos o más, se omiten por
+      ambiguo, también si uno se reconoce por la marca y otro por la
+      `synckey`. **Nunca el primero.** Se lee una vez por petición o lote, y
+      ninguna sin delegados.
+    - **Si el año no tiene ninguno, el transfer lo crea** (lo anuncia el
+      preflight): cabecera como la de Administración (la obra y su centro,
+      `hmo.ano` A, `hmo.mes` 12, `con.fec` 31/12/A, En registro,
+      `DELEGACION_PARTE_DESCRIPCION`), código `PT<AA>/NNNNN` de la empresa
+      y `hmo.synckey` `porcentajes:delegacion:A`. Es un alta **propia**,
+      condicional y con bloqueo (no inserta si el código está ocupado o la
+      obra ya tiene un parte de ese año con la marca o con esa `synckey`, en
+      cualquier mes y estado); se relee, se usa el que haya y, si no hay
+      ninguno, **un** reintento con otro código; si tampoco, la petición
+      falla sin insertar líneas. El alta de
+      [`#regla-analitica`](#regla-analitica) (copia de `partes`) no cambia.
+    - **Cada línea, a su obra.** `hmoide` del parte de delegación, pero
+      `obride`/`cenide` de su obra de registro (la de origen, la VAR o la
+      de postventa), `ano`/`mes` del mes de la línea y `fec` su último día
+      ([`#regla-p2`](#regla-p2)); hora, `can`, `pre`, cuenta del recurso en
+      el centro de esa obra ([`#regla-analitica`](#regla-analitica)),
+      `synckey`, `tex` y `pos` ([`#regla-orden`](#regla-orden)) como
+      siempre. Sus vinculados, al mismo parte con la partida del titular
+      ([`#regla-vinculado`](#regla-vinculado)). Sus incidencias, como hoy.
+    - **La partida de delegación de la obra X**: su hoja activa con código
+      en `DELEGACION_PARTIDAS` (`CP.7`, `CP.07`) **o** con cuenta de
+      subcuenta `DELEGACION_SUBCUENTA` (`CP0007`); ha de ser **una**. Es la
+      propuesta del delegado (método `delegacion`, rotulado «partida de
+      delegación») antes que los pasos de
+      [`#regla-partida`](#regla-partida); sin ella o con varias, no hay
+      propuesta y el motivo lo dice. Al registrar, la definida tiene que ser
+      la de delegación de su obra de registro (en VAR y postventa, la de
+      esa obra, no `var_paride` ni la de su obra original): si no, se omite
+      nombrándola. Sin definida, el aviso de
+      [`#regla-sin-partida`](#regla-sin-partida); confirmado, va sin
+      partida.
+    - **Lo que ya hay.** La idempotencia es global
+      ([`#regla-conflicto`](#regla-conflicto)): lo ya registrado no se
+      mueve. Pisado, línea al 0 % y capacidad cuentan las líneas de los
+      partes del periodo de la obra **más** las del parte de delegación con
+      esa `obride` y ese mes; una línea a mano del parte de delegación con
+      la misma identidad es un pisado a confirmar que la edita en su sitio
+      ([`#regla-cero`](#regla-cero)). Nunca un `DELETE` ni un cambio de
+      una cabecera existente.
+    - **Que no contamine lo demás.** Las líneas que no son de delegado no
+      eligen nunca un parte de delegación; si era el único En registro de
+      su obra y mes (GG en diciembre), se omiten con un motivo que pide el
+      mensual a Administración, sin alta. Traer de Sigrid (las mensuales y
+      los vinculados ya registrados con su comentario) y las sobrantes leen
+      las líneas del parte de delegación por el mes y la obra **de la
+      línea** ([`#regla-traer-sigrid`](#regla-traer-sigrid),
+      [`#regla-obra-cero`](#regla-obra-cero)).
+    - **Modo pruebas** ([`#regla-pruebas`](#regla-pruebas)): el parte de
+      delegación es el de la obra de pruebas (se crea igual, con la marca de
+      pruebas en la descripción); el de GG no se lee ni se escribe.
+    - El código vive en `dedicacion-transfer/application/services/
+      delegacion.py` (puro) y lo usan `registro_pipeline.py`,
+      `registro_vinculados.py`, `lecturas_lote.py`, `poner_a_cero.py` y
+      `sigrid_write_client.py`.
+
+    *Pedido por Dir. Admón. el 2026-10-08 y concretado por Administración el
+    2026-12-01; decidido por Pablo Gris el 2026-12-04 (D1 b: «el empleado
+    tiene categoria delegado»; D2 a; D3 b: el transfer crea el parte; D5 b:
+    sin partida, a confirmar; el resto, a) · F-053,
+    `specs/F-053-delegados-gastos-generales/requirements.md`.*
 
 ## Acceso a datos y sistemas externos
 
 | Sistema | Quién | Modo | Notas |
 |---|---|---|---|
 | `sigrid-api` (Function App) | api | **solo lectura** (`POST /api/sql/read`) | maestros de empleados y obras y catálogo de empresas (`auxemp`, F-032); consultas parametrizadas en `config/config.yaml` |
-| `sigrid-api` | transfer | **escritura** | único punto de escritura del sistema; base `ruesma` siempre (`ruesma_rep` es réplica de solo lectura). Inserta y edita líneas `M*` en su sitio, nunca las borra ([`#regla-cero`](#regla-cero)). Lee además partes del periodo con su estado, cuentas analíticas del centro y cuentas de partida ([`#regla-analitica`](#regla-analitica)) y el historial de partidas de los recursos ([`#regla-partida`](#regla-partida)) y de los vinculados en la obra ([`#regla-vinculado`](#regla-vinculado)). Lee las líneas mensuales del periodo para traerlas al cuadrante ([`#regla-traer-sigrid`](#regla-traer-sigrid)) y para las sobrantes del registro, que **pone a 0** en su sitio sin borrar ([`#regla-obra-cero`](#regla-obra-cero)). Lee las posiciones (`pos`) de los partes donde inserta para agruparlo por persona, sin cambiar la de ninguna línea ([`#regla-orden`](#regla-orden)); un `truncated` es error |
+| `sigrid-api` | transfer | **escritura** | único punto de escritura del sistema; base `ruesma` siempre (`ruesma_rep` es réplica de solo lectura). Inserta y edita líneas `M*` en su sitio, nunca las borra ([`#regla-cero`](#regla-cero)). Lee además partes del periodo con su estado, cuentas analíticas del centro y cuentas de partida ([`#regla-analitica`](#regla-analitica)) y el historial de partidas de los recursos ([`#regla-partida`](#regla-partida)) y de los vinculados en la obra ([`#regla-vinculado`](#regla-vinculado)). Lee las líneas mensuales del periodo para traerlas al cuadrante ([`#regla-traer-sigrid`](#regla-traer-sigrid)) y para las sobrantes del registro, que **pone a 0** en su sitio sin borrar ([`#regla-obra-cero`](#regla-obra-cero)). Lee las posiciones (`pos`) de los partes donde inserta para agruparlo por persona, sin cambiar la de ninguna línea ([`#regla-orden`](#regla-orden)). Lee el tipo del recurso, la cuenta de las partidas que valida y los partes del año de la obra de delegación, y **crea** una cabecera de parte (`con` + `hmo`) al año si falta, con su alta propia ([`#regla-delegacion`](#regla-delegacion)); un `truncated` es error |
 | PostgreSQL `dedicacion` | api | lectura y escritura | en local, `localhost`. Desplegado, **base propia dentro del servidor compartido `psql-albaranes-rs9k2`** (decisión del humano, 2026-08-20), esquema `public`, rol de aplicación propio y `PG_SSLMODE=require` |
 | `dedicacion-transfer` | api | HTTP interno | `TRANSFER_BASE_URL`, timeout 180 s |
 

@@ -23,6 +23,7 @@ trabajo de Sigrid**. Réplica del patrón validado en `partes-transfer`:
 | — | a qué empresa se imputa y cómo se busca la obra | [`#regla-empresa`](../../docs/ARCHITECTURE.md#regla-empresa) |
 | — | las partidas de obras varias como obras propias | [`#regla-var`](../../docs/ARCHITECTURE.md#regla-var) |
 | — | la partida elegida o propuesta de cada línea y el mayor | [`#regla-partida`](../../docs/ARCHITECTURE.md#regla-partida) |
+| — | los delegados y su parte de delegación del año (F-053) | [`#regla-delegacion`](../../docs/ARCHITECTURE.md#regla-delegacion) |
 
 Dónde se implementan: la identidad, la capacidad y el «sin partida», en
 `application/services/reglas_porcentajes.py` (funciones puras, sin I/O); la
@@ -80,6 +81,12 @@ obras a la vez, con las lecturas agrupadas y hasta
 `application/pipelines/registro_lote.py`); el resultado de cada obra es el
 de su petición suelta. La fase `medir` del script enseña las lecturas de
 cada preflight y sus segundos, sin escribir nada.
+La fase `delegacion --ano A` enseña, sin escribir, los partes del año de la
+obra de delegación y sus líneas, y `preflight`/`ejecutar`/`verificar` con
+`--obra X --recurso N` prueban una línea de ese recurso con la partida que
+propone el transfer
+([`#regla-delegacion`](../../docs/ARCHITECTURE.md#regla-delegacion)).
+Sus ajustes (`DELEGADO_TIPOS`, `DELEGACION_*`) están en `.env.example`.
 
 Línea: `{registro_id, ano, mes, porcentaje (sobre 1), recurso_ide, dni?,
 nombre?, es_postventa, empresa, var_paride?, paride?, propuesta_paride?,

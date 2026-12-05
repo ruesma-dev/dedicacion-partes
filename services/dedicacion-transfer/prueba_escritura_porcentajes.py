@@ -57,6 +57,23 @@ Fases:
       confirmar: sale PENDIENTE cierre:{ide}; se relanza con --pisar
       cierre:{ide} (R31).
 
+  python prueba_escritura_porcentajes.py delegacion --ano A
+      [--permitir-modo-real]
+      SOLO LECTURA (F-053): los partes del año A de la obra de delegación
+      (con OBRA_PRUEBAS_FORZAR, la de pruebas; con --permitir-modo-real o
+      en modo real, la de DELEGACION_OBRA_COD), con su mes, estado, fecha,
+      descripción y `hmo.synckey`, cuáles llevan la marca; las líneas de
+      los de delegación por parte, mes y recurso; y cuántas líneas
+      `porcentajes:` de delegados hay en A en cualquier parte. No escribe.
+  python prueba_escritura_porcentajes.py preflight|ejecutar|verificar
+      --obra X --recurso N [--recurso N2] [--porcentaje P] [--registro R]
+      F-053: en vez de las líneas de ejemplo, una línea por --recurso en la
+      obra X (de --ano/--mes, P sobre 1, 0,2 por defecto), con la partida
+      que PROPONE el transfer (la de delegación si es delegado), como la
+      guarda la api. `registro_id` desde R (993001 por defecto): para otra
+      obra en el mismo mes, otro R (si no, sale «ya registrada»).
+      `verificar` relee esas líneas por su synckey.
+
 Sin --confirmar, las fases de escritura solo muestran lo que harían.
 """
 from __future__ import annotations
@@ -71,12 +88,16 @@ from datetime import date
 from config.settings import get_settings
 from application.pipelines.registro_lote import RegistroLote
 from application.pipelines.registro_pipeline import RegistroPipeline
+from application.services.delegacion import (
+    ajustes_de, es_de_delegacion, marca_de,
+)
 from application.services.reglas_incidencias import synckey_incidencia
 from application.services.reglas_vinculados import (
     PREFIJO_SYNCKEY_VINCULADO,
 )
 from domain.models.registro_models import (
     ContextoRachas, IncidenciaEntrada, LineaEntrada, ObraEntrada,
+    ParteSigrid,
 )
 from infrastructure.sigrid.sigrid_write_client import (
     PREFIJO_SYNCKEY, SigridWriteClient, medir_lecturas,
@@ -116,6 +137,14 @@ ID_INCIDENCIA_PRUEBA = 990101
 #: Incidencias de prueba que caben en un mes (una centena).
 MAX_INCIDENCIAS_MES = 100
 
+#: F-053 (T15): primer `registro_id` de las líneas de --recurso (synckey
+#: 'porcentajes:9930xx'), fuera de los rangos de arriba; --registro lo
+#: cambia.
+REGISTRO_RECURSO = 993001
+
+#: F-053 (T15): porcentaje de las líneas de --recurso si no se da.
+PORCENTAJE_RECURSO = 0.2
+
 #: F-062 (R12): primer `registro_id` de las líneas testigo de --cierres
 #: (al 0 %: se omiten siempre, nunca se escriben).
 REGISTRO_TESTIGO = 990201
@@ -137,7 +166,8 @@ def _cliente(st) -> SigridWriteClient:
         timeout_s=st.sigrid_api_timeout_s,
         max_statements=st.sigrid_max_statements,
         max_rows=st.sigrid_max_rows,
-        tip_parte=st.tip_parte_trabajo, est_parte=st.est_parte_activo)
+        tip_parte=st.tip_parte_trabajo, est_parte=st.est_parte_activo,
+        marca_delegacion=marca_de(st))
 
 
 def _lineas(ano: int, mes: int) -> list[LineaEntrada]:
@@ -197,6 +227,98 @@ def _peticion(ano: int, mes: int, incidencias: list,
     if cierres:
         return {"obra": _obra_origen(), "lineas": _testigos(ano, mes, cierres)}
     return {"obra": _obra_origen(), "lineas": _lineas(ano, mes)}
+
+
+def _peticion_recursos(pipeline: RegistroPipeline, obra_cod: str,
+                       recursos: list[int], porcentaje: float,
+                       primero: int, ano: int, mes: int) -> dict:
+    """F-053 (T15): la petición de --obra/--recurso: una línea por recurso,
+    con la partida que propone el transfer (`proponer`, solo lectura),
+    guardada como `propuesta_*`, como la manda la api. Sin propuesta, la
+    línea va sin ella (el preflight dirá por qué)."""
+    obra = ObraEntrada(codigo=obra_cod)
+    out = pipeline.proponer(
+        empresa=EMPRESA_PRUEBA, obra=obra, ano=ano, mes=mes,
+        lineas=[{"clave": str(n), "recurso_ide": r,
+                 "nombre": f"recurso {r}", "categoria": None,
+                 "es_postventa": False} for n, r in enumerate(recursos)])
+    if not out.get("ok"):
+        raise SystemExit(f"propuesta: {out.get('error')}")
+    lineas = []
+    for n, r in enumerate(recursos):
+        p = out["propuestas"].get(str(n)) or {}
+        print(f"Propuesta recurso {r}: {p.get('cod')} ({p.get('metodo')})"
+              if p else f"Propuesta recurso {r}: ninguna — "
+              f"{out.get('motivos', {}).get(str(n))}")
+        lineas.append(LineaEntrada(
+            registro_id=primero + n, recurso_ide=r, dni=None,
+            nombre=f"recurso {r}", porcentaje=porcentaje, ano=ano, mes=mes,
+            empresa=EMPRESA_PRUEBA, propuesta_paride=p.get("paride"),
+            propuesta_cod=p.get("cod"), propuesta_res=p.get("res"),
+            propuesta_metodo=p.get("metodo"),
+            propuesta_origen=p.get("origen")))
+    return {"obra": obra, "lineas": lineas}
+
+
+def fase_delegacion(cli: SigridWriteClient, st, ano: int,
+                    real: bool) -> None:
+    """F-053 (T15, M1, M3, M6): SOLO LECTURA. Los partes del año de la obra
+    de delegación, sus líneas por mes y recurso y las `porcentajes:` de
+    delegados del año. Tres lecturas parametrizadas; no escribe."""
+    aj = ajustes_de(st)
+    if aj is None:
+        print("F-053 apagada (DELEGADO_TIPOS vacío): nada que mirar.")
+        return
+    cod = (aj.obra_cod if real or not st.obra_pruebas_forzar
+           else st.obra_pruebas_cod)
+    obra = cli.obra_por_codigo(cod, EMPRESA_PRUEBA)
+    if obra is None:
+        print(f"Obra {cod} no encontrada en la empresa {EMPRESA_PRUEBA}")
+        return
+    partes = cli._read(
+        "SELECT hmo.ide AS ide, con.cod AS cod, con.est AS est, "
+        "con.res AS res, hmo.mes AS mes, con.fec AS fec, "
+        "hmo.synckey AS synckey FROM hmo JOIN con ON con.ide = hmo.ide "
+        "WHERE hmo.obride = ? AND hmo.ano = ? AND ISNULL(hmo.reside, 0) = 0 "
+        "AND con.tip = ? ORDER BY hmo.mes, hmo.ide",
+        [int(obra.ide), int(ano), int(st.tip_parte_trabajo)])
+    # D2 bis: por la marca o por la `synckey` del alta de ese año.
+    deleg = [p for p in partes if es_de_delegacion(ParteSigrid(
+        int(p["ide"]), p["cod"], p["est"], p["res"], p["synckey"]),
+        aj.marca, ano)]
+    print(f"Obra {obra.codigo} (ide={obra.ide}): {len(partes)} partes de "
+          f"{ano}; de delegación (marca '{aj.marca}' o synckey del alta): "
+          f"{len(deleg)}")
+    for p in partes:
+        marca = "DELEGACIÓN " if p in deleg else ""
+        print(f"  {marca}{p['cod']} ide={p['ide']} mes={p['mes']} "
+              f"est={p['est']} fec={p['fec']} synckey={p['synckey']} "
+              f"res={p['res']}")
+    if deleg:
+        ides = [int(p["ide"]) for p in deleg]
+        filas = cli._read(
+            "SELECT h.hmoide AS hmoide, h.mes AS mes, h.reside AS reside, "
+            "COUNT(*) AS lineas, SUM(h.can) AS can, SUM(CASE WHEN "
+            "ISNULL(h.synckey, '') LIKE ? THEN 1 ELSE 0 END) AS nuestras "
+            f"FROM hmores h WHERE h.hmoide IN ({','.join('?' for _ in ides)}) "
+            "GROUP BY h.hmoide, h.mes, h.reside "
+            "ORDER BY h.hmoide, h.mes, h.reside",
+            [f"{PREFIJO_SYNCKEY}%", *ides])
+        print(f"Líneas de los partes de delegación (parte, mes, recurso): "
+              f"{len(filas)} grupos")
+        for f in filas:
+            # Solo números (parte, mes, recurso, cuentas): sin texto.
+            print("  ", json.dumps(_no_vacio(f), default=str))
+    tipos = sorted(aj.tipos)
+    n = cli._read(
+        "SELECT COUNT(*) AS n FROM hmores h JOIN res r ON r.ide = h.reside "
+        "JOIN auxrestip t ON t.ide = r.restipide "
+        "WHERE h.ano = ? AND ISNULL(h.synckey, '') LIKE ? "
+        "AND LTRIM(RTRIM(CAST(t.cod AS NVARCHAR(20)))) IN "
+        f"({','.join('?' for _ in tipos)})",
+        [int(ano), f"{PREFIJO_SYNCKEY}%", *tipos])
+    print(f"Líneas {PREFIJO_SYNCKEY} de delegados (tipos {','.join(tipos)}) "
+          f"en {ano}, en cualquier parte: {n[0]['n'] if n else 0}")
 
 
 def _imprimir_rachas(r) -> None:
@@ -295,12 +417,16 @@ def _imprimir_vinculados(filas: list[dict]) -> None:
 
 def fase_preflight(pipeline: RegistroPipeline, st, ano: int, mes: int,
                    incidencias: list | None = None,
-                   cierres: list[int] | None = None):
-    pf = pipeline.preflight(**_peticion(ano, mes, incidencias or [], cierres))
+                   cierres: list[int] | None = None,
+                   peticion: dict | None = None):
+    pf = pipeline.preflight(**(peticion or _peticion(
+        ano, mes, incidencias or [], cierres)))
     print(f"Obra destino: {pf.obra_destino.codigo} "
           f"(pruebas={pf.forzada_pruebas})")
     for p in pf.partes:
-        print(f"Parte {p.ano}/{p.mes:02d}: existe={p.existe} cod={p.cod}")
+        print(f"Parte {p.ano}/{p.mes:02d}: existe={p.existe} cod={p.cod}"
+              + (f" DELEGACIÓN obra={p.obra_cod} aviso={p.aviso}"
+                 if p.delegacion else ""))
     obra_pv = getattr(pf, "obra_postventa", None)
     cap = getattr(pf, "capitulo_postventa", None)
     if obra_pv:
@@ -311,6 +437,9 @@ def fase_preflight(pipeline: RegistroPipeline, st, ano: int, mes: int,
         print(f"  [{a.accion:13s}] reg={a.registro_id} {a.nombre} "
               f"dest={a.destino} paride={a.paride} cod={a.hora_codigo} "
               f"can={a.can} pre={a.pre} tot={a.tot} motivo={a.motivo}")
+        if a.delegado:
+            print(f"      delegado: partida={a.partida_cod} "
+                  f"({a.partida_metodo}) cuenta={a.caa_cod} aviso={a.aviso}")
         if a.linea_cero:
             print(f"      linea_cero={a.linea_cero['ide']} "
                   f"(parte {a.linea_cero['parte_cod']}) aviso={a.aviso}")
@@ -349,9 +478,10 @@ def fase_ejecutar(pipeline: RegistroPipeline, st, ano: int, mes: int,
                   confirmar: bool, pisar: list[str],
                   incidencias: list | None = None,
                   cierres: list[int] | None = None,
-                  permitir_modo_real: bool = False) -> None:
+                  permitir_modo_real: bool = False,
+                  peticion: dict | None = None) -> None:
     _solo_en_pruebas(st, confirmar, permitir_modo_real)
-    fase_preflight(pipeline, st, ano, mes, incidencias, cierres)
+    fase_preflight(pipeline, st, ano, mes, incidencias, cierres, peticion)
     if not confirmar:
         print("\nDRY-RUN: añade --confirmar para escribir de verdad.")
         return
@@ -359,7 +489,7 @@ def fase_ejecutar(pipeline: RegistroPipeline, st, ano: int, mes: int,
         print("ATENCIÓN: OBRA_PRUEBAS_FORZAR=false (¡producción!), con "
               "--permitir-modo-real.")
     r = pipeline.ejecutar(
-        **_peticion(ano, mes, incidencias or [], cierres),
+        **(peticion or _peticion(ano, mes, incidencias or [], cierres)),
         pisar_claves=set(pisar), usuario="prueba_escritura_porcentajes")
     print(f"escritas={len(r.escritas)} editadas={len(r.editadas)} "
           f"a_cero={len(r.a_cero)} borradas={r.borradas} "
@@ -388,13 +518,19 @@ def fase_ejecutar(pipeline: RegistroPipeline, st, ano: int, mes: int,
 
 
 def fase_verificar(cli: SigridWriteClient, incidencias: list | None,
-                   mes: int) -> None:
+                   mes: int, registros: list[int] | None = None) -> None:
     """Relee por synckey las líneas de ejemplo y las de incidencia de este
-    script (F-030: las de --incidencia; sin ninguna, la primera del mes)."""
-    ids = ([i.id for i in incidencias] if incidencias
-           else [_id_de_prueba(mes, 0)])
-    claves = [f"{PREFIJO_SYNCKEY}{d['registro_id']}" for d in LINEAS_PRUEBA]
-    claves += [synckey_incidencia(i, rol) for i in ids for rol in ("ini", "fin")]
+    script (F-030: las de --incidencia; sin ninguna, la primera del mes).
+    F-053 (T15): con `registros` (las de --recurso), solo esas."""
+    if registros:
+        claves = [f"{PREFIJO_SYNCKEY}{r}" for r in registros]
+    else:
+        ids = ([i.id for i in incidencias] if incidencias
+               else [_id_de_prueba(mes, 0)])
+        claves = [f"{PREFIJO_SYNCKEY}{d['registro_id']}"
+                  for d in LINEAS_PRUEBA]
+        claves += [synckey_incidencia(i, rol) for i in ids
+                   for rol in ("ini", "fin")]
     mapa = cli.lineas_por_synckey(claves)
     if not mapa:
         print("No hay líneas nuestras (synckey) en Sigrid.")
@@ -582,7 +718,8 @@ def main() -> None:
     parser.add_argument("fase", choices=["inspeccionar", "capitulos",
                                          "estado", "preflight", "ejecutar",
                                          "verificar", "limpiar",
-                                         "propuesta", "medir"])
+                                         "propuesta", "medir",
+                                         "delegacion"])
     parser.add_argument("--confirmar", action="store_true")
     parser.add_argument("--ano", type=int, default=date.today().year)
     parser.add_argument("--mes", type=int, default=date.today().month)
@@ -601,8 +738,23 @@ def main() -> None:
     # repetible.
     parser.add_argument("--cierres", type=int, action="append", default=[])
     # F-062 (O2): sin ella, ejecutar y limpiar no escriben en modo real.
+    # F-053: en la fase delegacion (solo lectura), mira la obra real.
     parser.add_argument("--permitir-modo-real", action="store_true")
+    # F-053 (T15): con --obra y --recurso en preflight/ejecutar/verificar.
+    parser.add_argument("--porcentaje", type=float,
+                        default=PORCENTAJE_RECURSO)
+    parser.add_argument("--registro", type=int, default=REGISTRO_RECURSO)
     args = parser.parse_args()
+    por_recurso = args.fase in ("preflight", "ejecutar", "verificar") and (
+        bool(args.recurso) or bool(args.obra))
+    if por_recurso and (len(args.obra) != 1 or not args.recurso):
+        parser.error(f"la fase {args.fase} con --obra/--recurso exige un "
+                     "--obra y al menos un --recurso")
+    if por_recurso and (args.incidencia or args.cierres):
+        parser.error("--obra/--recurso no se combinan con --incidencia ni "
+                     "--cierres")
+    if por_recurso and not 0.0 < args.porcentaje <= 1.0:
+        parser.error("--porcentaje va sobre 1 (0 < P <= 1)")
     if args.fase == "propuesta" and (len(args.obra) != 1
                                      or len(args.recurso) != 1):
         parser.error("la fase propuesta exige un --obra y un --recurso")
@@ -629,13 +781,23 @@ def main() -> None:
         fase_estado(cli, st, args.ano, args.mes)
     elif args.fase == "preflight":
         fase_preflight(pipeline, st, args.ano, args.mes, incidencias,
-                       args.cierres)
+                       args.cierres, peticion=_peticion_recursos(
+                           pipeline, args.obra[0], args.recurso,
+                           args.porcentaje, args.registro, args.ano,
+                           args.mes) if por_recurso else None)
     elif args.fase == "ejecutar":
         fase_ejecutar(pipeline, st, args.ano, args.mes, args.confirmar,
                       args.pisar, incidencias, args.cierres,
-                      args.permitir_modo_real)
+                      args.permitir_modo_real, peticion=_peticion_recursos(
+                          pipeline, args.obra[0], args.recurso,
+                          args.porcentaje, args.registro, args.ano,
+                          args.mes) if por_recurso else None)
     elif args.fase == "verificar":
-        fase_verificar(cli, incidencias, args.mes)
+        fase_verificar(cli, incidencias, args.mes, registros=[
+            args.registro + n for n in range(len(args.recurso))]
+            if por_recurso else None)
+    elif args.fase == "delegacion":
+        fase_delegacion(cli, st, args.ano, args.permitir_modo_real)
     elif args.fase == "limpiar":
         fase_limpiar(cli, st, args.confirmar, args.permitir_modo_real)
     elif args.fase == "propuesta":

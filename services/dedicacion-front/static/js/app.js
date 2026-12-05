@@ -250,6 +250,8 @@ function rotuloOrigen(metodo, origen) {
     titular: "la del trabajador",
     // F-068 (R20): la del capítulo CI.4 cuando el nombre empata.
     capitulo_ci4: "capítulo CI.4 en empate",
+    // F-053 (R14): la de delegación de la obra, para un delegado.
+    delegacion: "partida de delegación",
   };
   if (!metodo) return "";
   const texto = textos[metodo] || metodo;

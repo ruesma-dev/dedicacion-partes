@@ -45,7 +45,9 @@ ANCLAS = ("regla-p1", "regla-p2", "regla-p3", "regla-p4", "regla-p5",
           # F-054: traer de Sigrid al sincronizar y la obra sin nada = 0 %.
           "regla-traer-sigrid", "regla-obra-cero",
           # F-079: lo que se inserta, agrupado por persona.
-          "regla-orden")
+          "regla-orden",
+          # F-053: los delegados, al parte de delegación del año.
+          "regla-delegacion")
 
 #: Ficheros de producción donde vive el código de la obra de postventa como
 #: literal. Fuera de aquí se cita el ajuste, no el valor (R5).

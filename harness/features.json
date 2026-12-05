@@ -905,11 +905,14 @@
         "Verificado en modo pruebas con Administración",
         "Veredicto APROBADO del reviewer contra CHECKPOINTS.md y bash harness/init.sh en verde"
       ],
-      "status": "todo",
+      "status": "done",
       "sdd": true,
       "rigor": "critico",
       "priority": 16,
-      "branch": "feature/F-053-delegados-gastos-generales"
+      "branch": "feature/F-053-delegados-gastos-generales",
+      "spec_aprobada": "2026-12-04",
+      "ok_humano": "2026-12-05",
+      "fecha_cierre": "2026-12-05"
     },
     {
       "id": "F-054",

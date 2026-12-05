@@ -85,6 +85,14 @@ from application.services.reglas_vinculados import decidir_vinculados
 from application.services.cuenta_analitica import (
     origen_subcuenta, resolver_cuenta, subcuenta_de_linea,
 )
+from application.services.delegacion import (
+    AVISO_ALTA_DELEGACION, AVISO_SIN_PARTIDA_DELEG,
+    MOTIVO_PARTIDA_NO_DELEGACION, MOTIVO_SIN_MENSUAL, MOTIVO_SIN_OBRA_DELEG,
+    SYNCKEY_PARTE_DELEGACION, AjustesDelegacion, ajustes_de, es_delegado,
+    es_partida_de_delegacion, parte_de_delegacion, partida_de_delegacion,
+    sin_partes_de_delegacion,
+    solo_delegacion_en_registro, tipo_de,
+)
 from application.services.estado_parte import (
     aviso_de_parte, elegir_parte, motivo_choque, nombre_estado,
 )
@@ -127,9 +135,9 @@ from application.services.universo_var import (
     MOTIVO_VAR_POSTVENTA, cargar_catalogo_var, partida_var_de,
 )
 from domain.models.registro_models import (
-    AccionIncidencia, AccionLinea, Conflicto, ContextoRachas,
+    AccionIncidencia, AccionLinea, AccionVinculado, Conflicto, ContextoRachas,
     IncidenciaEntrada, LineaEntrada,
-    ObraEntrada, ParteDestino, Preflight, ResultadoRegistro,
+    ObraEntrada, ParteDestino, ParteSigrid, Preflight, ResultadoRegistro,
     VinculadoEntrada,
 )
 from infrastructure.sigrid.sigrid_write_client import (
@@ -247,6 +255,16 @@ def _no_valida(a: AccionLinea, motivo: str, cod) -> None:
     vale, con el motivo que la nombra y su código en `partida_no_valida`."""
     a.accion, a.motivo = "omitir", motivo
     a.partida_no_valida = str(cod)
+
+
+def _omitir_sin_cuenta(a: AccionLinea | AccionVinculado, motivo: str
+                       ) -> None:
+    """Paso 5 (F-053 R8, R22): la acción (de un titular o de un vinculado)
+    se omite por su parte, sin cuenta (como la omitida por un choque en un
+    parte cerrado, paso 7)."""
+    a.accion, a.motivo = "omitir", motivo
+    a.caa_ide, a.caa_cod, a.caa_motivo = 0, None, None
+    a.caa_aviso, a.caa_origen, a.caa_nota = None, None, None
 
 
 def _obra_de_linea(obride: int | None, cenide: int | None) -> ObraEntrada:
@@ -408,13 +426,32 @@ class RegistroPipeline:
                              est_imputado=self._st.est_parte_imputado)
 
     # ------------------------------------------------------------- #
+    def _leer_periodo(self, d: ObraEntrada, ano: int, mes: int
+                      ) -> tuple[list[ParteSigrid], str | None]:
+        """Los partes del periodo de la obra `d` que puede elegir una línea
+        que no es de delegado y, si el único En registro era el de
+        delegación, el motivo para omitirla sin alta (F-053 R22, D11). Con
+        F-053 apagada, todos y sin motivo (R2)."""
+        leidos = self._cli.partes_del_periodo(int(d.ide), ano, mes)
+        aj = ajustes_de(self._st)
+        if aj is None:
+            return leidos, None
+        est = int(self._st.est_parte_activo)
+        motivo = None
+        if solo_delegacion_en_registro(leidos, aj.marca, est, ano=ano):
+            motivo = MOTIVO_SIN_MENSUAL.format(
+                obra=d.codigo, mes=int(mes), ano=int(ano),
+                cod=", ".join(str(p.cod) for p in leidos if p.est == est))
+        return sin_partes_de_delegacion(leidos, aj.marca, ano=ano), motivo
+
+    # ------------------------------------------------------------- #
     def _parte_del_periodo(self, d: ObraEntrada, ano: int,
                            mes: int) -> ParteDestino:
         """El parte que recibe las líneas de la obra `d` en el periodo
-        (`estado_parte.elegir_parte`, la regla de `partes`)."""
-        return elegir_parte(
-            ano, mes, self._cli.partes_del_periodo(int(d.ide), ano, mes),
-            est_registro=self._st.est_parte_activo)
+        (`estado_parte.elegir_parte`, la regla de `partes`), sin los partes
+        de delegación (F-053 R22: `elegir_parte` no cambia)."""
+        return elegir_parte(ano, mes, self._leer_periodo(d, ano, mes)[0],
+                            est_registro=self._st.est_parte_activo)
 
     # ------------------------------------------------------------- #
     def _parte_nuevo_o_del_periodo(self, d: ObraEntrada, ano: int,
@@ -500,6 +537,11 @@ class RegistroPipeline:
         m1 = mes_anterior(int(ano) * 100 + int(mes))
         partes_m1 = (self._cli.partes_de_periodos(
             sorted(obras), [(m1 // 100, m1 % 100)]) if obras else {})
+        aj = ajustes_de(self._st)
+        if aj is not None:
+            # F-053 R22: el parte de delegación no lo elige un cierre.
+            partes_m1 = {k: sin_partes_de_delegacion(v, aj.marca, ano=k[1])
+                         for k, v in partes_m1.items()}
         out = []
         for r, rs in rachas.items():
             ciz = next((h for h in horas.get(r, [])
@@ -543,6 +585,174 @@ class RegistroPipeline:
         raise RuntimeError(
             f"no se pudo crear el parte {cod} de la obra {d.codigo} "
             f"{p.mes:02d}/{p.ano}: no hay ninguno En registro tras el alta")
+
+    # ------------------------------------------------------------- #
+    def _descripcion_delegacion(self, forzada: bool) -> str:
+        """R5, R25: la descripción del parte de delegación que se crea; en
+        pruebas, con la marca de pruebas (como `_crear_parte`)."""
+        marca = f" ({self._st.marca_pruebas})" if forzada else ""
+        return f"{ajustes_de(self._st).descripcion}{marca}"
+
+    # ------------------------------------------------------------- #
+    def _partes_de_delegacion(
+        self, delegados: list[AccionLinea], destino_normal: ObraEntrada,
+        forzada: bool, empresa: int,
+    ) -> tuple[dict[int, ParteDestino | str], ObraEntrada | None]:
+        """Paso 5, F-053 (R5, R8, R9, R25; design §7.3): por año de los
+        delegados, su parte de delegación (`existe=False` con el código del
+        alta y su aviso) o el motivo de omitirlos, y la obra de delegación
+        (en pruebas, la de pruebas). UNA lectura de partes; sin delegados,
+        ninguna."""
+        if not delegados:
+            return {}, None
+        aj = ajustes_de(self._st)
+        anos = sorted({int(a.ano) for a in delegados})
+        od = (destino_normal if forzada
+              else self._cli.obra_por_codigo(aj.obra_cod, empresa))
+        if od is None:
+            motivo = MOTIVO_SIN_OBRA_DELEG.format(cod=aj.obra_cod,
+                                                  empresa=empresa)
+            return {ano: motivo for ano in anos}, None
+        leidos = self._cli.partes_de_delegacion(
+            [(int(od.ide), ano) for ano in anos])
+        out: dict[int, ParteDestino | str] = {}
+        for ano in anos:
+            r = parte_de_delegacion(
+                leidos.get((int(od.ide), ano), []), ano, marca=aj.marca,
+                est_registro=int(self._st.est_parte_activo),
+                obra_cod=od.codigo, nombre_estado=self._nombre_estado)
+            if isinstance(r, ParteDestino) and not r.existe:
+                r.cod = self._cli.siguiente_cod_pt(ano, int(od.empresa))
+                r.aviso = AVISO_ALTA_DELEGACION.format(
+                    obra=od.codigo, ano=ano, cod=r.cod,
+                    descripcion=self._descripcion_delegacion(forzada))
+            out[ano] = r
+        return out, od
+
+    # ------------------------------------------------------------- #
+    def _ambitos(self, partes: dict, partes_deleg: dict, pendientes: list,
+                 vin_pendientes: list, obra_de) -> list[tuple]:
+        """Paso 7: `(parte, acciones, vinculados, [(parte leído, filtro)])`
+        de cada parte del periodo y, F-053 (R20, R21; design §7.4), de cada
+        obra y mes de los delegados: los partes del periodo de esa obra
+        (sin los de delegación) y, filtradas a esa `obride` y ese mes, las
+        líneas de su parte de delegación. El parte de un ámbito de delegado
+        es el de delegación, con el mes de la línea y los cerrados de la
+        obra."""
+        def clave(x) -> tuple[int, int, int]:
+            return (int(obra_de(x).ide), x.ano, x.mes)
+
+        out = [(parte,
+                [a for a in pendientes
+                 if not a.delegado and clave(a) == clave_p],
+                [v for v in vin_pendientes
+                 if not v.delegado and clave(v) == clave_p],
+                [(ps, None) for ps in parte.del_periodo])
+               for clave_p, parte in sorted(partes.items())]
+        deleg = [x for x in [*pendientes, *vin_pendientes] if x.delegado]
+        est = int(self._st.est_parte_activo)
+        for clave_p in sorted({clave(x) for x in deleg}):
+            obra_ide, ano, mes = clave_p
+            pd = partes_deleg.get(ano)
+            if not isinstance(pd, ParteDestino):
+                # R8 (review B1): un año sin parte de delegación no tiene
+                # ámbito; lo que quede de él lo omite `paso.cerrar`.
+                continue
+            normales = (partes[clave_p].del_periodo if clave_p in partes
+                        else self._leer_periodo(
+                            obra_de(next(x for x in deleg
+                                         if clave(x) == clave_p)),
+                            ano, mes)[0])
+
+            def dentro(ls, o=obra_ide, a=ano, m=mes) -> bool:
+                return ls.obride == o and (ls.ano, ls.mes) == (a, m)
+
+            parte = ParteDestino(
+                ano=ano, mes=mes, obra_cod=pd.obra_cod, existe=pd.existe,
+                ide=pd.ide, cod=pd.cod, estado=pd.estado,
+                cerrados=[p.cod for p in normales if p.est != est],
+                del_periodo=[*normales, *pd.del_periodo], delegacion=True)
+            out.append((
+                parte,
+                [a for a in pendientes if a.delegado and clave(a) == clave_p],
+                [v for v in vin_pendientes
+                 if v.delegado and clave(v) == clave_p],
+                [*((ps, None) for ps in normales),
+                 *((ps, dentro) for ps in pd.del_periodo)]))
+        return out
+
+    # ------------------------------------------------------------- #
+    def _crear_parte_delegacion(self, p: ParteDestino, d: ObraEntrada,
+                                desc: str) -> None:
+        """Paso 9, F-053 (R5, R6, design §7.5): el alta del parte de
+        delegación del año `p.ano` en la obra de delegación `d`, con su
+        propio `stmts_crear_parte_delegacion` (la de `partes` no se toca).
+        Tras el alta relee los partes del año: uno, se usa (el nuestro o
+        el de otro); varios, ambiguo y no se escribe (R8); ninguno, UN
+        reintento con otro código y, si tampoco, falla antes de las
+        líneas."""
+        aj = ajustes_de(self._st)
+        synckey = SYNCKEY_PARTE_DELEGACION.format(ano=int(p.ano))
+        cod = p.cod
+        for intento in range(2):
+            self._cli.escribir(self._cli.stmts_crear_parte_delegacion(
+                obra=d, ano=p.ano, cod=cod, desc=desc, marca=aj.marca,
+                synckey=synckey))
+            leidos = self._cli.partes_de_delegacion(
+                [(int(d.ide), int(p.ano))]).get((int(d.ide), int(p.ano)), [])
+            r = parte_de_delegacion(
+                leidos, p.ano, marca=aj.marca,
+                est_registro=int(self._st.est_parte_activo),
+                obra_cod=d.codigo, nombre_estado=self._nombre_estado)
+            if isinstance(r, str):
+                raise RuntimeError(
+                    f"no se escribe en el parte de delegación de {p.ano}: {r}")
+            if r.existe:
+                p.existe, p.ide, p.cod = True, r.ide, r.cod
+                p.estado, p.creado = r.estado, r.cod == cod
+                p.del_periodo = r.del_periodo
+                logger.info(
+                    "[registro] parte de delegación %s %s (ide=%s) obra=%s "
+                    "%s", "creado" if p.creado else "de otro, se usa", p.cod,
+                    p.ide, d.codigo, p.ano)
+                return
+            if intento == 0:
+                cod = self._cli.siguiente_cod_pt(p.ano, int(d.empresa))
+        raise RuntimeError(
+            f"no se pudo crear el parte de delegación {cod} de la obra "
+            f"{d.codigo} de {p.ano}: no hay ninguno tras el alta")
+
+    # ------------------------------------------------------------- #
+    def _partida_delegado(self, a: AccionLinea, linea: LineaEntrada,
+                          validas: dict, obra: ObraEntrada,
+                          aj: AjustesDelegacion) -> None:
+        """Paso 4, F-053 (R12, R13, R15; design §7.2): la partida de una
+        línea de delegado es su definida (la elegida o, sin ella, la
+        propuesta guardada; nunca `var_paride`) si es hoja activa de su
+        obra de registro (`obra`: la de origen, la VAR o la de postventa) Y
+        partida de delegación; si no, se omite nombrándola. Sin definida,
+        la Regla C (paso 6 bis): confirmada, va sin partida."""
+        definida = int(linea.paride or linea.propuesta_paride or 0)
+        if not definida:
+            a.paride, a.partida_cod = 0, None
+            a.aviso = AVISO_SIN_PARTIDA_DELEG
+            return
+        v = validas.get(definida)
+        cod = ((linea.partida_cod if linea.paride else linea.propuesta_cod)
+               or (v.cod if v else None) or definida)
+        if (v is None or not v.vale_en(obra.ide)
+                or not es_partida_de_delegacion(v, aj.partidas,
+                                                aj.subcuenta)):
+            _no_valida(a, MOTIVO_PARTIDA_NO_DELEGACION.format(
+                cod=cod, codigos="/".join(aj.partidas),
+                subcuenta=aj.subcuenta, obra=obra.codigo), cod)
+            return
+        a.paride, a.partida_cod, a.partida_res = definida, cod, v.res
+        if linea.paride:
+            a.partida_metodo = "manual"
+        else:
+            a.partida_metodo = linea.propuesta_metodo or "delegacion"
+            a.partida_origen = linea.propuesta_origen
 
     # ------------------------------------------------------------- #
     @staticmethod
@@ -650,17 +860,31 @@ class RegistroPipeline:
         horas = self._horas_de_lineas([*lineas, *incidencias])
         reglas = ReglasPorcentajes(
             horas, postventa_registrar=self._st.postventa_registrar)
+        # F-053 (R1, R2): el delegado, por el tipo de su recurso, que viene
+        # en la lectura de horas. Con F-053 apagada, nadie lo es.
+        aj = ajustes_de(self._st)
+
+        def es_del(recurso) -> bool:
+            return aj is not None and es_delegado(tipo_de(horas, recurso),
+                                                  aj.tipos)
 
         def decidir(l: LineaEntrada) -> AccionLinea:
             if not l.es_postventa:
                 return reglas.decidir(l)
             partida, motivo = _definida_pv(l, obra_pv, motivo_pv)
+            if (partida is None and motivo == MOTIVO_PV_SIN_DEFINIDA
+                    and es_del(l.recurso_ide)):
+                # F-053 (R13, R15): el delegado de postventa sin definida no
+                # se omite: va a la Regla C, como el de obra normal.
+                partida, motivo = {"ide": 0, "cod": None}, None
             return ReglasPorcentajes(
                 horas, postventa_registrar=self._st.postventa_registrar,
                 partida_postventa=partida, motivo_postventa=motivo,
             ).decidir(l)
 
         acciones: list[AccionLinea] = [decidir(l) for l in lineas]
+        for a in acciones:
+            a.delegado = es_del(a.recurso_ide)
         # F-030 (R24, R26): las dos líneas de cada incidencia.
         acciones_inc: list[AccionIncidencia] = [
             a for i in incidencias for a in decidir_incidencia(i, horas)]
@@ -679,7 +903,7 @@ class RegistroPipeline:
         escriben = [a for a in acciones if a.accion == "escribir"]
         validas = self._validas(
             [por_id[a.registro_id] for a in escriben
-             if por_id[a.registro_id].var_paride is None],
+             if por_id[a.registro_id].var_paride is None or a.delegado],
             inc_escribir,
             [v for a in escriben
              for v in _vinculados_a_validar(a, por_id[a.registro_id])])
@@ -701,6 +925,14 @@ class RegistroPipeline:
             if a.accion != "escribir":
                 continue
             linea = por_id[a.registro_id]
+            if a.delegado and not (linea.var_paride is not None
+                                   and a.destino == "postventa"):
+                # F-053 (R12, R13, R15): la partida de delegación de su obra
+                # de registro. La entrada VAR de postventa, como siempre.
+                self._partida_delegado(
+                    a, linea, validas,
+                    obra_pv if a.destino == "postventa" else origen, aj)
+                continue
             if linea.var_paride is not None:
                 # Entrada VAR (ARCHITECTURE.md#regla-var): su partida o nada,
                 # sin casado ni override. El catálogo, una vez por petición.
@@ -806,32 +1038,75 @@ class RegistroPipeline:
             destino_normal, forzada)
         inc_escribir = [a for a in acciones_inc if a.accion == "escribir"
                         and a.hmoide_destino is None]
-        leidos: dict[tuple[int, int, int], ParteDestino] = {}
 
         # Paso 5: parte por DESTINO + periodo, entre TODOS los del periodo
-        # (F-037 R9-R11, R15; ARCHITECTURE.md#regla-analitica).
+        # (F-037 R9-R11, R15; ARCHITECTURE.md#regla-analitica), sin los de
+        # delegación (F-053 R22): si el único En registro era ese, la línea
+        # se omite sin alta (`sin_mensual`).
         partes: dict[tuple[int, int, int], ParteDestino] = {}
+        sin_mensual: dict[tuple[int, int, int], str] = {}
+
+        def parte_normal(d: ObraEntrada, ano: int, mes: int) -> str | None:
+            clave = (int(d.ide), ano, mes)
+            if clave not in partes and clave not in sin_mensual:
+                leidos, motivo = self._leer_periodo(d, ano, mes)
+                if motivo:
+                    sin_mensual[clave] = motivo
+                else:
+                    partes[clave] = self._parte_nuevo_o_del_periodo(
+                        d, ano, mes, elegir_parte(
+                            ano, mes, leidos,
+                            est_registro=self._st.est_parte_activo))
+            return sin_mensual.get(clave)
+
+        # F-053 (R4, R5, R8, R9): el delegado, al parte de delegación de
+        # su año (una lectura por petición; ninguna sin delegados).
+        partes_deleg, obra_deleg = self._partes_de_delegacion(
+            [a for a in escribir if a.delegado], destino_normal, forzada,
+            empresa)
         for a in escribir:
+            if a.delegado:
+                r = partes_deleg[a.ano]
+                if isinstance(r, str):
+                    _omitir_sin_cuenta(a, r)
+                else:
+                    _sumar_aviso(a, r.aviso)
+                continue
             d = obra_de(a)
-            clave = (int(d.ide), a.ano, a.mes)
-            if clave not in partes:
-                partes[clave] = self._parte_nuevo_o_del_periodo(
-                    d, a.ano, a.mes, leidos.get(clave))
-            _sumar_aviso(a, partes[clave].aviso)
-        # F-044 (R12): el vinculado, en el parte de su titular.
+            motivo = parte_normal(d, a.ano, a.mes)
+            if motivo:
+                _omitir_sin_cuenta(a, motivo)
+                continue
+            _sumar_aviso(a, partes[(int(d.ide), a.ano, a.mes)].aviso)
+        # F-044 (R12): el vinculado, en el parte de su titular (F-053 R17:
+        # el de delegación si su titular es delegado). Si el de su titular
+        # no vale, el titular ya salió omitido y `paso.cerrar` lo sigue.
         for v in vin_escribir:
+            if v.delegado:
+                r = partes_deleg.get(v.ano)
+                if isinstance(r, ParteDestino):
+                    v.parte_cod = r.cod
+                elif isinstance(r, str):
+                    # R8 (review B1): el año de su titular no tiene parte de
+                    # delegación que valga; se omite con el mismo motivo,
+                    # también si su titular sale luego `ya_registrado`.
+                    _omitir_sin_cuenta(v, r)
+                    v.linea_cero = None
+                continue
             d = obra_de(v)
-            clave = (int(d.ide), v.ano, v.mes)
-            if clave not in partes:
-                partes[clave] = self._parte_nuevo_o_del_periodo(
-                    d, v.ano, v.mes, leidos.get(clave))
-            v.parte_cod = partes[clave].cod
+            if parte_normal(d, v.ano, v.mes) is None:
+                v.parte_cod = partes[(int(d.ide), v.ano, v.mes)].cod
         for a in inc_escribir:
-            clave = (int(destino_normal.ide), a.ano, a.mes)
-            if clave not in partes:
-                partes[clave] = self._parte_nuevo_o_del_periodo(
-                    destino_normal, a.ano, a.mes, leidos.get(clave))
-            a.parte_cod = partes[clave].cod
+            motivo = parte_normal(destino_normal, a.ano, a.mes)
+            if motivo:
+                a.accion, a.motivo = "omitir", motivo
+                continue
+            a.parte_cod = partes[(int(destino_normal.ide), a.ano, a.mes)].cod
+
+        def parte_de(a: AccionLinea) -> ParteDestino:
+            if a.delegado:
+                return partes_deleg[a.ano]
+            return partes[(int(obra_de(a).ide), a.ano, a.mes)]
 
         # Paso 6: idempotencia (F-051 R15): la fila de su `hmores_ide` si es
         # de su recurso, es `M*` (T18: un `ide` reutilizado puede caer en
@@ -887,7 +1162,7 @@ class RegistroPipeline:
             # respaldo sería una guarda que ningún test puede ejercitar, y
             # que por tanto nadie mantiene. Lo mismo con `recurso_ide`: P1
             # omite toda línea que no lo tenga.
-            parte_a = partes[(int(obra_de(a).ide), a.ano, a.mes)]
+            parte_a = parte_de(a)
             conflictos.append(Conflicto(
                 clave=clave_sin_partida(a),
                 recurso_ide=int(a.recurso_ide), nombre=a.nombre,
@@ -912,23 +1187,23 @@ class RegistroPipeline:
         pendientes = [a for a in acciones if a.accion == "escribir"]
         vin_pendientes = [v for v in vinculados if v.accion == "escribir"]
         en_cerrado: set[int] = set()
-        for clave_p, parte in sorted(partes.items()):
-            grupo = [a for a in pendientes
-                     if (int(obra_de(a).ide), a.ano, a.mes) == clave_p]
-            # F-044 (R20-R23): y los vinculados de ese parte, con sus
-            # líneas en la MISMA lectura (R27).
-            vin_grupo = [v for v in vin_pendientes
-                         if (int(obra_de(v).ide), v.ano, v.mes) == clave_p]
-            if not (grupo or vin_grupo) or not parte.del_periodo:
+        # F-044 (R20-R23): con cada parte, los vinculados de ese parte, con
+        # sus líneas en la MISMA lectura (R27). F-053 (R20, R21): el ámbito
+        # de un delegado es su obra y mes: los partes del periodo de la obra
+        # más lo del parte de delegación con esa `obride` y ese mes.
+        for parte, grupo, vin_grupo, fuentes in self._ambitos(
+                partes, partes_deleg, pendientes, vin_pendientes, obra_de):
+            if not (grupo or vin_grupo) or not fuentes:
                 continue            # sin partes en el periodo: nada choca
             existentes = []
             donde = {}
-            for ps in parte.del_periodo:
+            for ps, dentro in fuentes:
                 for ls in self._cli.lineas_del_parte(
                         int(ps.ide), [a.recurso_ide for a in grupo]
                         + [v.recurso_ide for v in vin_grupo]):
-                    existentes.append(ls)
-                    donde[ls.ide] = ps
+                    if dentro is None or dentro(ls):
+                        existentes.append(ls)
+                        donde[ls.ide] = ps
             mias = {synckey_de(a.registro_id) for a in grupo}
             # F-051 (R1, R3): las líneas al 0 % que se pueden editar, por
             # recurso. No son choque, no salen en ningún contexto y no
@@ -1047,7 +1322,10 @@ class RegistroPipeline:
         pf = Preflight(
             obra_destino=destino_normal, obra_origen=obra,
             forzada_pruebas=forzada,
-            partes=[partes[k] for k in sorted(partes)], acciones=acciones,
+            partes=[*(partes[k] for k in sorted(partes)),
+                    *(r for _, r in sorted(partes_deleg.items())
+                      if isinstance(r, ParteDestino))],
+            acciones=acciones,
             conflictos=conflictos, incidencias=acciones_inc,
             rachas=rachas, cierres_racha=cierres, no_coincide=no_coincide_,
             vinculados=vinculados)
@@ -1062,6 +1340,8 @@ class RegistroPipeline:
             pf.n_escribir, pf.n_omitir, pf.n_ya, len(conflictos))
         # El destino de postventa se adjunta para trazabilidad de la API.
         setattr(pf, "obra_postventa", destino_pv)
+        # F-053: la obra del parte de delegación, para su alta (paso 9).
+        setattr(pf, "obra_delegacion", obra_deleg)
         # OJO con el nombre: lo que viaja es una PARTIDA, no un capítulo
         # (ARCHITECTURE.md#regla-p5). El atributo conserva el nombre viejo
         # porque es contrato HTTP de /api/registro/preflight. Renombrarlo
@@ -1113,6 +1393,7 @@ class RegistroPipeline:
         nodos_pv: dict = {}
         partida_pv = None
         motivo_pv = None
+        catalogo_pv = None
         if len(normales) < len(lineas):
             # Postventa (R11): su propuesta es el casado de `#regla-p5`.
             catalogo_pv = cargar_catalogo_postventa(self._cli, self._st,
@@ -1121,12 +1402,26 @@ class RegistroPipeline:
                                                     origen.codigo,
                                                     origen.nombre)
             nodos_pv = catalogo_pv.nodos
+        delegacion = self._propuesta_delegacion(lineas, origen, nodos,
+                                                catalogo_pv)
         propuestas: dict = {}
         mayores: dict = {}
         objetos: dict = {}
         # F-074 (R9, D6 b): por qué no hay propuesta, de cada línea sin ella.
         motivos: dict = {}
         for l in lineas:
+            if l["recurso_ide"] and int(l["recurso_ide"]) in delegacion:
+                # F-053 (R10, R11, R15): el delegado, la partida de
+                # delegación de su obra de registro, o el motivo.
+                r = delegacion[int(l["recurso_ide"])](l["es_postventa"])
+                p = r if isinstance(r, Propuesta) else None
+                de = nodos_pv if l["es_postventa"] else nodos
+                objetos[l["clave"]] = p
+                propuestas[l["clave"]] = asdict(p) if p else None
+                mayores[l["clave"]] = mayor_inicial(p, de, l["categoria"])
+                if p is None:
+                    motivos[l["clave"]] = r
+                continue
             if l["es_postventa"]:
                 p = (Propuesta(partida_pv["ide"], partida_pv["cod"],
                                partida_pv["res"], "postventa")
@@ -1159,6 +1454,41 @@ class RegistroPipeline:
         if motivos_vin:
             salida["motivos_vinculados"] = motivos_vin
         return salida
+
+    # ------------------------------------------------------------- #
+    def _propuesta_delegacion(self, lineas: list[dict], origen: ObraEntrada,
+                              nodos: dict, catalogo_pv) -> dict:
+        """F-053 (R10, R11, R15; design §7.6): `{recurso: f(es_postventa) ->
+        Propuesta | motivo}` de los delegados de `lineas`. Con F-053
+        encendida, UNA lectura de horas (el tipo del recurso); las cuentas
+        del presupuesto, una por obra y solo si algún delegado las pide (la
+        de origen o, en postventa, la de postventa)."""
+        aj = ajustes_de(self._st)
+        recursos = sorted({int(l["recurso_ide"]) for l in lineas
+                           if l["recurso_ide"]})
+        if aj is None or not recursos:
+            return {}
+        horas = self._cli.horas_de_recursos(recursos)
+        cuentas: dict[int, dict] = {}
+
+        def de_obra(obra: ObraEntrada | None, de: dict, motivo: str | None):
+            if obra is None:
+                return motivo
+            if int(obra.ide) not in cuentas:
+                cuentas[int(obra.ide)] = self._cli.cuentas_del_presupuesto(
+                    int(obra.ide))
+            return partida_de_delegacion(
+                de, cuentas[int(obra.ide)], aj.partidas, aj.subcuenta,
+                obra=obra.codigo)
+
+        def propuesta(es_postventa: bool):
+            if es_postventa:
+                return de_obra(catalogo_pv.obra, catalogo_pv.nodos,
+                               catalogo_pv.motivo)
+            return de_obra(origen, nodos, None)
+
+        return {r: propuesta for r in recursos
+                if es_delegado(tipo_de(horas, r), aj.tipos)}
 
     # ------------------------------------------------------------- #
     def ejecutar(self, *, obra: ObraEntrada, lineas: list[LineaEntrada],
@@ -1301,15 +1631,24 @@ class RegistroPipeline:
         # Paso 9: crear los partes que falten (por destino), solo para lo
         # que se inserta.
         por_parte = {(int(o.ide), p.ano, p.mes): p
-                     for p in pf.partes
+                     for p in pf.partes if not p.delegacion
                      for o in [destino_normal, destino_pv] if o
                      and p.obra_cod == o.codigo}
         # (clave robusta: si ambos destinos coinciden —modo pruebas— es la
         #  misma entrada)
+        # F-053 (R4, R5): el parte de delegación, por año; se crea si falta.
+        por_ano = {p.ano: p for p in pf.partes if p.delegacion}
         # F-062 (R5): el `CIZ` que va al parte del inicio no pide parte.
         for a in sorted([*a_insertar, *(x for x in inc_escribir
                                         if x.hmoide_destino is None)],
                         key=lambda x: (x.ano, x.mes)):
+            if getattr(a, "delegado", False):
+                p = por_ano[a.ano]
+                if not (p.existe and p.ide):
+                    self._crear_parte_delegacion(
+                        p, pf.obra_delegacion,
+                        self._descripcion_delegacion(pf.forzada_pruebas))
+                continue
             d = obra_de(a)
             clave = (int(d.ide), a.ano, a.mes)
             p = por_parte.get(clave)
@@ -1376,7 +1715,10 @@ class RegistroPipeline:
             if a.registro_id in edita:
                 continue
             d = obra_de(a)
-            titulares.append((a, d, por_parte[(int(d.ide), a.ano, a.mes)]))
+            # F-053 (R4, R16): el delegado, en el parte de delegación, con
+            # la obra de registro y el mes de su línea.
+            titulares.append((a, d, por_ano[a.ano] if a.delegado
+                              else por_parte[(int(d.ide), a.ano, a.mes)]))
         # F-062 (R5): el `CIZ` que va al parte del inicio, en ese parte y
         # con su obra y centro (la partida y la cuenta ya son las suyas).
         incidencias = []
@@ -1489,6 +1831,9 @@ class RegistroPipeline:
         def obra_de(a) -> ObraEntrada:
             return destino_pv if a.destino == "postventa" else destino_normal
 
+        # F-053 (R17): el vinculado de un delegado, al parte de delegación
+        # de su año (lo crea si falta, como su titular).
+        por_ano = {p.ano: p for p in pf.partes if p.delegacion}
         EscrituraVinculados(
             self._cli, est=int(self._st.est_parte_activo),
             paso_pos=int(self._st.paso_pos),
@@ -1496,6 +1841,10 @@ class RegistroPipeline:
             obra_de=obra_de,
             crear_parte=lambda p, d: self._crear_parte(
                 p, d, f"Parte {d.nombre or d.codigo}{marca}"),
+            parte_delegacion=lambda av: por_ano[av.ano],
+            crear_parte_delegacion=lambda p: self._crear_parte_delegacion(
+                p, pf.obra_delegacion,
+                self._descripcion_delegacion(pf.forzada_pruebas)),
             traza=_traza,
             comentarios={(l.registro_id, int(v.recurso_ide)): v.comentario
                          for l in lineas for v in l.vinculados},

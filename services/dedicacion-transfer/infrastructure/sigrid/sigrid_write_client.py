@@ -59,6 +59,7 @@ from typing import Any, Iterable, Iterator
 
 import httpx
 
+from application.services import delegacion
 from application.services.cuenta_analitica import indexar_cuentas
 from application.services.propuesta_partida import LineaHistorial
 from domain.errores import ObraAmbigua
@@ -81,6 +82,15 @@ LOTE_RECURSOS_HISTORIAL = 500
 #: F-055 (R20): parámetros por lectura de las consultas con `IN (?…)`
 #: agrupadas (`validar_partidas` y las de T5).
 LOTE_PARAMETROS = 500
+#: F-053 (R23, D2 bis): el parte `c`/`m` es el de delegación del año si su
+#: descripción lleva la marca o su `hmo.synckey` es la del alta del
+#: transfer de SU año. Dos parámetros: `_params_deleg`.
+_ES_DELEG = ("(ISNULL(c.res, '') LIKE ? OR ISNULL(m.synckey, '') = "
+             "? + CAST(m.ano AS VARCHAR(4)))")
+#: Sus líneas, por SU periodo (`hmores.ano`/`mes`); las demás, por el del
+#: parte.
+_PERIODO_DELEG = (f"((NOT {_ES_DELEG} AND m.ano = ? AND m.mes = ?) "
+                  f"OR ({_ES_DELEG} AND h.ano = ? AND h.mes = ?))")
 #: F-051 (R11): enlaces de una línea con otros documentos de Sigrid
 #: (albarán, factura, dedicación, nómina); una línea con alguno no se edita.
 _ENLACES = ("dvaproide", "dvfproide", "hdereside", "empdpreide",
@@ -94,6 +104,12 @@ def synckey_de(registro_id: int) -> str:
 def _entero(v) -> int | None:
     """Un entero de una fila de Sigrid, o None si viene nulo."""
     return None if v is None else int(v)
+
+
+def _texto(v) -> str | None:
+    """Un texto de una fila de Sigrid sin espacios a los lados (un número,
+    como texto), o None si viene nulo o vacío."""
+    return None if v is None else (str(v).strip() or None)
 
 
 def _linea_historial(f: dict) -> LineaHistorial:
@@ -191,6 +207,7 @@ class SigridWriteClient:
         tip_parte: int = 35,
         est_parte: int = 1,
         max_rows: int = MAX_ROWS_POR_DEFECTO,
+        marca_delegacion: str | None = None,
     ) -> None:
         self._base = base_url.rstrip("/")
         self._headers = {"x-functions-key": function_key,
@@ -201,6 +218,10 @@ class SigridWriteClient:
         self._tip = int(tip_parte)
         self._est = int(est_parte)
         self._max_rows = int(max_rows)
+        # F-053 (R23, D12): la marca del parte de delegación (`con.res`) con
+        # la que `lineas_mensuales_del_periodo` toma sus líneas por el mes y
+        # la obra de la línea. None (F-053 apagada): la consulta de siempre.
+        self._marca_deleg = (marca_delegacion or "").strip() or None
 
     # ----------------------------- HTTP ----------------------------- #
 
@@ -371,9 +392,10 @@ class SigridWriteClient:
                 "auxhor.cod AS cod, auxhor.res AS res, reshor.pre AS pre, "
                 "cc.cod AS caacod, "
                 "CASE WHEN reshor.horide = res.horide THEN 1 ELSE 0 END "
-                "AS defecto "
+                "AS defecto, t.cod AS tipocod "
                 "FROM reshor JOIN auxhor ON auxhor.ide = reshor.horide "
                 "LEFT JOIN res ON res.ide = reshor.reside "
+                "LEFT JOIN auxrestip t ON t.ide = res.restipide "
                 "LEFT JOIN con cc ON cc.ide = reshor.caaide "
                 "AND ISNULL(reshor.caaide, 0) <> 0 "
                 f"WHERE reshor.reside IN ({marcas}) "
@@ -384,7 +406,8 @@ class SigridWriteClient:
                 horide=int(f["horide"]), cod=(f["cod"] or "").strip(),
                 res=f["res"], pre=float(f["pre"] or 0.0),
                 caa_cod=(f["caacod"] or "").strip() or None,
-                defecto=bool(f["defecto"])))
+                defecto=bool(f["defecto"]),
+                tipo_cod=_texto(f.get("tipocod"))))
         return out
 
     def cuentas_de_centro(
@@ -451,13 +474,16 @@ class SigridWriteClient:
                 "p.res AS res, ISNULL(p.tipdes,0) AS tipdes, "
                 "CASE WHEN EXISTS (SELECT 1 FROM obrparpar h WHERE "
                 "h.padide = p.ide AND h.obride = p.obride) THEN 0 ELSE 1 END "
-                f"AS hoja FROM obrparpar p WHERE p.ide IN ({marcas})", trozo)
+                "AS hoja, (SELECT pc.cod FROM con pc WHERE pc.ide = "
+                "p.caaide AND ISNULL(p.caaide,0) <> 0) AS caacod "
+                f"FROM obrparpar p WHERE p.ide IN ({marcas})", trozo)
             for f in filas:
                 ide = int(f["ide"])
                 out[ide] = PartidaValida(
                     ide=ide, obride=int(f["obride"]), cod=f["cod"],
                     res=f["res"], es_hoja=bool(f["hoja"]),
-                    activa=int(f["tipdes"] or 0) == 0)
+                    activa=int(f["tipdes"] or 0) == 0,
+                    caa_cod=_texto(f.get("caacod")))
         return out
 
     def historial_partidas(
@@ -533,7 +559,15 @@ class SigridWriteClient:
         trabajadores de B); sin él, cualquier hora (vinculados, D16). Con
         `resides`, solo esos recursos, en trozos de `LOTE_PARAMETROS` (una
         lectura por trozo; sin ninguno no se lee). Solo lectura; un fallo o
-        un `truncated` sube como excepción."""
+        un `truncated` sube como excepción.
+
+        F-053 (R23, D12): con la marca del parte de delegación
+        (`marca_delegacion`), las líneas de un parte cuya descripción la
+        lleva se toman por SU periodo (`hmores.ano`/`mes`) y con SU obra
+        (`hmores.obride`), no por los del parte; las demás, como siempre."""
+        if self._marca_deleg is not None:
+            return self._mensuales_con_delegacion(empresa, ano, mes, resides,
+                                                  solo_m)
         sql = (
             "SELECT h.ide AS ide, h.reside AS reside, m.obride AS obride, "
             "co.cod AS obra_cod, m.ide AS parte_ide, c.cod AS parte_cod, "
@@ -561,6 +595,51 @@ class SigridWriteClient:
                 "lineas_mensuales_del_periodo", texto, params))
         return out
 
+    def _mensuales_con_delegacion(
+        self, empresa: int, ano: int, mes: int,
+        resides: Iterable[int | None] | None, solo_m: bool,
+    ) -> list[LineaMensualSigrid]:
+        """F-053 (R23): `lineas_mensuales_del_periodo` con el parte de
+        delegación por el mes y la obra de la línea (design §6.5); el parte,
+        por la marca o por la `synckey` del alta (D2 bis, `_ES_DELEG`)."""
+        d = self._params_deleg()
+        obra = f"CASE WHEN {_ES_DELEG} THEN h.obride ELSE m.obride END"
+        sql = (
+            "SELECT h.ide AS ide, h.reside AS reside, "
+            f"{obra} AS obride, "
+            "co.cod AS obra_cod, m.ide AS parte_ide, c.cod AS parte_cod, "
+            "c.est AS parte_est, a.cod AS hora, h.can AS can, h.fec AS fec, "
+            "h.paride AS paride, p.cod AS par_cod, p.res AS par_res, "
+            "h.synckey AS synckey, CAST(h.tex AS NVARCHAR(400)) AS tex "
+            "FROM hmores h JOIN hmo m ON m.ide = h.hmoide "
+            f"JOIN con c ON c.ide = m.ide JOIN con co ON co.ide = {obra} "
+            "JOIN auxhor a ON a.ide = h.horide "
+            "LEFT JOIN obrparpar p ON p.ide = h.paride "
+            "WHERE c.tip = ? AND ISNULL(m.reside, 0) = 0 "
+            f"AND {_PERIODO_DELEG} "
+            "AND co.emp = ? AND ISNULL(h.can, 0) <> 0"
+            + (" AND a.cod LIKE 'M%'" if solo_m else ""))
+        base = [*d, *d, self._tip, *d, int(ano), int(mes), *d,
+                int(ano), int(mes), int(empresa)]
+        if resides is None:
+            consultas = [(f"{sql} ORDER BY h.ide", base)]
+        else:
+            consultas = [
+                ((f"{sql} AND h.reside IN ({','.join('?' for _ in t)}) "
+                  "ORDER BY h.ide"), base + t)
+                for t in _trozos(sorted({int(r) for r in resides if r}))]
+        out: list[LineaMensualSigrid] = []
+        for texto, params in consultas:
+            out.extend(self._linea_mensual(f) for f in self._lectura(
+                "lineas_mensuales_del_periodo", texto, params))
+        return out
+
+    def _params_deleg(self) -> list[str]:
+        """Los dos parámetros de `_ES_DELEG`: la marca entre `%` y el prefijo
+        de la `synckey` del alta (`porcentajes:delegacion:`)."""
+        return [f"%{self._marca_deleg}%",
+                delegacion.SYNCKEY_PARTE_DELEGACION.format(ano="")]
+
     def _linea_mensual(self, f: dict) -> LineaMensualSigrid:
         est = _entero(f["parte_est"])
         return LineaMensualSigrid(
@@ -585,17 +664,36 @@ class SigridWriteClient:
         empieza por `prefijo` (los vinculados nuestros,
         `porcentajes:vin:`), con su `tex`, por `hmores.ide`. UNA lectura,
         parametrizada (el prefijo va como `?`); un `truncated` sube como
-        excepción. Solo lectura."""
-        filas = self._lectura(
-            "lineas_por_synckey_del_periodo",
-            "SELECT h.ide AS ide, h.reside AS reside, h.synckey AS synckey, "
-            "CAST(h.tex AS NVARCHAR(400)) AS tex "
-            "FROM hmores h JOIN hmo m ON m.ide = h.hmoide "
-            "JOIN con c ON c.ide = m.ide JOIN con co ON co.ide = m.obride "
-            "WHERE c.tip = ? AND ISNULL(m.reside, 0) = 0 AND m.ano = ? "
-            "AND m.mes = ? AND co.emp = ? AND h.synckey LIKE ? "
-            "ORDER BY h.ide",
-            [self._tip, int(ano), int(mes), int(empresa), f"{prefijo}%"])
+        excepción. Solo lectura.
+
+        F-053 (R23, review B3): con la marca del parte de delegación, las
+        de un parte que la lleva se toman por SU periodo (`hmores.ano`/
+        `mes`) y con SU obra, como `_mensuales_con_delegacion`."""
+        if self._marca_deleg is None:
+            sql = (
+                "SELECT h.ide AS ide, h.reside AS reside, "
+                "h.synckey AS synckey, CAST(h.tex AS NVARCHAR(400)) AS tex "
+                "FROM hmores h JOIN hmo m ON m.ide = h.hmoide "
+                "JOIN con c ON c.ide = m.ide JOIN con co ON co.ide = m.obride "
+                "WHERE c.tip = ? AND ISNULL(m.reside, 0) = 0 AND m.ano = ? "
+                "AND m.mes = ? AND co.emp = ? AND h.synckey LIKE ? "
+                "ORDER BY h.ide")
+            params = [self._tip, int(ano), int(mes), int(empresa),
+                      f"{prefijo}%"]
+        else:
+            d = self._params_deleg()
+            sql = (
+                "SELECT h.ide AS ide, h.reside AS reside, "
+                "h.synckey AS synckey, CAST(h.tex AS NVARCHAR(400)) AS tex "
+                "FROM hmores h JOIN hmo m ON m.ide = h.hmoide "
+                "JOIN con c ON c.ide = m.ide JOIN con co ON co.ide = "
+                f"CASE WHEN {_ES_DELEG} THEN h.obride ELSE m.obride END "
+                "WHERE c.tip = ? AND ISNULL(m.reside, 0) = 0 "
+                f"AND {_PERIODO_DELEG} AND co.emp = ? AND h.synckey LIKE ? "
+                "ORDER BY h.ide")
+            params = [*d, self._tip, *d, int(ano), int(mes), *d,
+                      int(ano), int(mes), int(empresa), f"{prefijo}%"]
+        filas = self._lectura("lineas_por_synckey_del_periodo", sql, params)
         return [LineaVinculadoSigrid(
             hmores_ide=int(f["ide"]), recurso_ide=int(f["reside"]),
             synckey=(f["synckey"] or "").strip() or None,
@@ -608,15 +706,23 @@ class SigridWriteClient:
         excepción (R16)."""
         filas = self._lectura(
             "partes_del_periodo",
-            "SELECT hmo.ide AS ide, con.cod AS cod, con.est AS est FROM hmo "
+            "SELECT hmo.ide AS ide, con.cod AS cod, con.est AS est, "
+            "con.res AS res, hmo.synckey AS synckey FROM hmo "
             "JOIN con ON con.ide = hmo.ide "
             "WHERE hmo.obride = ? AND hmo.ano = ? AND hmo.mes = ? "
             "AND ISNULL(hmo.reside, 0) = 0 AND con.tip = ? "
             "ORDER BY hmo.ide DESC",
             [int(obra_ide), int(ano), int(mes), self._tip])
-        return [ParteSigrid(ide=int(f["ide"]), cod=f["cod"],
-                            est=None if f["est"] is None else int(f["est"]))
-                for f in filas]
+        return [self._parte(f) for f in filas]
+
+    @staticmethod
+    def _parte(f: dict) -> ParteSigrid:
+        """Un parte leído, con su descripción (F-053, D2) y su `synckey`
+        (D2 bis)."""
+        return ParteSigrid(ide=int(f["ide"]), cod=f["cod"],
+                           est=None if f["est"] is None else int(f["est"]),
+                           res=f.get("res"),
+                           synckey=(f.get("synckey") or "").strip() or None)
 
     def partes_de_periodos(
         self, obrides: Iterable[int], periodos: Iterable[tuple[int, int]]
@@ -637,6 +743,7 @@ class SigridWriteClient:
             for f in self._lectura(
                     "partes_de_periodos",
                     "SELECT hmo.ide AS ide, con.cod AS cod, con.est AS est, "
+                    "con.res AS res, hmo.synckey AS synckey, "
                     "hmo.obride AS obride, hmo.ano AS ano, hmo.mes AS mes "
                     "FROM hmo JOIN con ON con.ide = hmo.ide "
                     f"WHERE hmo.obride IN ({m_o}) AND (hmo.ano * 100 + "
@@ -645,9 +752,40 @@ class SigridWriteClient:
                     trozo + pers + [self._tip]):
                 clave = (int(f["obride"]), int(f["ano"]), int(f["mes"]))
                 if clave in out:
-                    out[clave].append(ParteSigrid(
-                        ide=int(f["ide"]), cod=f["cod"],
-                        est=None if f["est"] is None else int(f["est"])))
+                    out[clave].append(self._parte(f))
+        return out
+
+    def partes_de_delegacion(
+        self, pares: Iterable[tuple[int, int]]
+    ) -> dict[tuple[int, int], list[ParteSigrid]]:
+        """F-053 (R9, design §6.3): los partes de trabajo de obra (sin
+        recurso) de esas obras con `hmo.ano` en esos años, de TODOS los
+        meses y estados, con su descripción y su `synckey`, por `(obride,
+        ano)` e `ide` descendente; cada par pedido sale, vacío si no tiene.
+        UNA lectura (`IN`); la marca y la `synckey` se miran en Python
+        (`delegacion.parte_de_delegacion`). Sin pares no se lee; un
+        `truncated` sube como excepción."""
+        pedidos = sorted({(int(o), int(a)) for o, a in pares})
+        if not pedidos:
+            return {}
+        obras = sorted({o for o, _ in pedidos})
+        anos = sorted({a for _, a in pedidos})
+        out: dict[tuple[int, int], list[ParteSigrid]] = {
+            k: [] for k in pedidos}
+        filas = self._lectura(
+            "partes_de_delegacion",
+            "SELECT hmo.ide AS ide, con.cod AS cod, con.est AS est, "
+            "con.res AS res, hmo.synckey AS synckey, "
+            "hmo.obride AS obride, hmo.ano AS ano "
+            "FROM hmo JOIN con ON con.ide = hmo.ide "
+            f"WHERE hmo.obride IN ({','.join('?' for _ in obras)}) "
+            f"AND hmo.ano IN ({','.join('?' for _ in anos)}) "
+            "AND ISNULL(hmo.reside, 0) = 0 AND con.tip = ? "
+            "ORDER BY hmo.ide DESC", obras + anos + [self._tip])
+        for f in filas:
+            clave = (int(f["obride"]), int(f["ano"]))
+            if clave in out:
+                out[clave].append(self._parte(f))
         return out
 
     def partes_existentes(
@@ -738,7 +876,9 @@ class SigridWriteClient:
             "SELECT hmores.ide AS ide, hmores.reside AS reside, "
             "hmores.fec AS fec, hmores.horide AS horide, "
             "hmores.paride AS paride, auxhor.cod AS hora, hmores.can AS can, "
-            "hmores.tot AS tot, hmores.synckey AS synckey FROM hmores "
+            "hmores.tot AS tot, hmores.synckey AS synckey, "
+            "hmores.obride AS obride, hmores.ano AS ano, hmores.mes AS mes "
+            "FROM hmores "
             "LEFT JOIN auxhor ON auxhor.ide = hmores.horide "
             f"WHERE hmores.hmoide = ? AND hmores.reside IN ({m_r}) "
             "ORDER BY hmores.pos", [int(hmoide)] + res)
@@ -754,7 +894,11 @@ class SigridWriteClient:
             hora_codigo=f["hora"], can=f["can"], tot=f["tot"],
             synckey=sk,
             nuestra=bool(sk and sk.startswith(PREFIJO_SYNCKEY)),
-            paride=int(f["paride"] or 0))
+            paride=int(f["paride"] or 0),
+            # F-053 (R20): la obra y el periodo de la LÍNEA, si la lectura
+            # los trae (`lineas_del_parte`, `lineas_de_partes`).
+            obride=_entero(f.get("obride")), ano=_entero(f.get("ano")),
+            mes=_entero(f.get("mes")))
 
     def lineas_de_partes(
         self, hmoides: Iterable[int], resides: Iterable[int | None]
@@ -782,7 +926,9 @@ class SigridWriteClient:
                     "hmores.fec AS fec, hmores.horide AS horide, "
                     "hmores.paride AS paride, auxhor.cod AS hora, "
                     "hmores.can AS can, "
-                    "hmores.tot AS tot, hmores.synckey AS synckey "
+                    "hmores.tot AS tot, hmores.synckey AS synckey, "
+                    "hmores.obride AS obride, hmores.ano AS ano, "
+                    "hmores.mes AS mes "
                     "FROM hmores "
                     "LEFT JOIN auxhor ON auxhor.ide = hmores.horide "
                     f"WHERE hmores.hmoide IN ({m_h}) "
@@ -1005,6 +1151,65 @@ class SigridWriteClient:
                      "AND NOT EXISTS (SELECT 1 FROM hmo h "
                      "WHERE h.ide = con.ide)"),
              "parameters": [cenide, int(obra.ide), int(ano), int(mes),
+                            cod, self._tip, empresa]},
+        ]
+
+    def stmts_crear_parte_delegacion(
+        self, *, obra: ObraEntrada, ano: int, cod: str, desc: str,
+        marca: str, synckey: str,
+    ) -> list[dict]:
+        """F-053 (R5, R6, design §6.7): cabecera (`con`) y extensión (`hmo`)
+        del parte de delegación del año `ano` de la obra de delegación, en
+        UNA transacción (un lote de `escribir`). Es un alta NUEVA:
+        `stmts_crear_parte` (copia de `partes`) no se toca.
+
+        Como `PT26/00109` (lo que tiene distinto de cero, salvo el color
+        `con.ico`): `con` de la empresa de la obra, del tipo del ajuste, En
+        registro, la descripción `desc` y `fec` el 31/12 del año; `hmo` con
+        el centro y la obra, `ano`, mes 12, sin recurso, y la `synckey` del
+        alta (`porcentajes:delegacion:A`).
+
+        Condicional y con bloqueo, las condiciones FUERA del agregado (F-037
+        D17): no inserta si el código está ocupado en la empresa y el tipo,
+        ni si esa obra ya tiene un parte de ese año y empresa con la marca en
+        la descripción o con esa `synckey`, en cualquier mes y estado. El
+        `hmo` se cuelga del `con` por código, tipo y empresa, solo si aún no
+        lo tiene. El pipeline relee después."""
+        if not obra.empresa:
+            raise ValueError(f"la obra {obra.codigo} no trae empresa: no se "
+                             "crea su parte de delegación")
+        if not (marca or "").strip():
+            raise ValueError("sin marca no se crea el parte de delegación: "
+                             "no se podría reconocer")
+        cenide = int(getattr(obra, "cenide", 0) or 0)
+        empresa = int(obra.empresa)
+        return [
+            {"sql": ("INSERT INTO con (ide, emp, tip, est, cod, res, fec) "
+                     "SELECT x.n, ?, ?, ?, ?, ?, ? FROM "
+                     "(SELECT ISNULL(MAX(ide),0)+1 AS n "
+                     "FROM con WITH (UPDLOCK, HOLDLOCK)) x "
+                     "WHERE NOT EXISTS (SELECT 1 FROM con c "
+                     "WITH (UPDLOCK, HOLDLOCK) "
+                     "WHERE c.cod = ? AND c.emp = ? AND c.tip = ?) "
+                     "AND NOT EXISTS (SELECT 1 FROM hmo h "
+                     "WITH (UPDLOCK, HOLDLOCK) JOIN con r "
+                     "WITH (UPDLOCK, HOLDLOCK) ON r.ide = h.ide "
+                     "WHERE h.obride = ? AND h.ano = ? "
+                     "AND ISNULL(h.reside, 0) = 0 AND r.tip = ? "
+                     "AND r.emp = ? AND (ISNULL(r.res, '') LIKE ? "
+                     "OR ISNULL(h.synckey, '') = ?))"),
+             "parameters": [empresa, self._tip, self._est, cod,
+                            desc[:delegacion.LARGO_RES_PARTE],
+                            int(f"{int(ano)}1231"),
+                            cod, empresa, self._tip,
+                            int(obra.ide), int(ano), self._tip, empresa,
+                            f"%{marca.strip()}%", synckey]},
+            {"sql": ("INSERT INTO hmo (ide, cenide, obride, ano, mes, reside, "
+                     "cenmul, synckey) SELECT ide, ?, ?, ?, ?, 0, 0, ? "
+                     "FROM con WHERE cod = ? AND tip = ? AND emp = ? "
+                     "AND NOT EXISTS (SELECT 1 FROM hmo h "
+                     "WHERE h.ide = con.ide)"),
+             "parameters": [cenide, int(obra.ide), int(ano), 12, synckey,
                             cod, self._tip, empresa]},
         ]
 

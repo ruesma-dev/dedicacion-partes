@@ -44,6 +44,9 @@ import threading
 from collections.abc import Callable, Iterable
 from concurrent.futures import Future, ThreadPoolExecutor
 
+from application.services.delegacion import (
+    ajustes_de, es_delegado, tipo_de,
+)
 from application.services.cuenta_analitica import subcuenta_de_linea
 from application.services.propuesta_partida import ventana
 from application.services.rachas import (
@@ -88,6 +91,8 @@ class LecturasDelLote:
         self._historial: dict[tuple[int, int], tuple[set[int], list]] = {}
         self._partes: dict[tuple[int, int, int], list] = {}
         self._lineas: tuple[set[int], dict] | None = None
+        # F-053 (R9): los partes de delegación leídos, por `(obride, ano)`.
+        self._partes_deleg: dict[tuple[int, int], list] = {}
         # F-062 (R19): por obra de pruebas (o None), recursos, `ide`,
         # ventana y líneas de incidencia leídas.
         self._ventana: dict[int | None, tuple] = {}
@@ -291,12 +296,27 @@ class LecturasDelLote:
                                    l.propuesta_paride, l.var_paride))
         if sin_sub:
             tareas.append(lambda: self._cargar_partidas(sin_sub))
+        # F-053 (R9): con delegados (su tipo viene en las horas de la ronda
+        # A), la obra de delegación de cada empresa; en pruebas es la de
+        # pruebas, ya leída. Sin delegados, nada.
+        deleg = self._pares_delegacion(peticiones, empresas, settings)
+        aj = ajustes_de(settings)
+        if deleg and not settings.obra_pruebas_forzar:
+            for emp in sorted({e for e, _ in deleg}):
+                tareas.append(self._codigo(aj.obra_cod, emp))
         self._ronda(tareas)
 
         # --- Ronda C ---
         tareas = []
         hmoides = {int(p.ide) for ps in self._partes.values() for p in ps}
-        if hmoides and resides:
+        pares = self._obras_de_delegacion(deleg, settings)
+        if pares:
+            # F-053 (R9, R20): los partes de delegación en UNA lectura y,
+            # tras ella, las líneas de todos los partes (también los de
+            # delegación) en la de siempre.
+            tareas.append(lambda: self._cargar_partes_y_lineas(
+                pares, hmoides, resides))
+        elif hmoides and resides:
             tareas.append(lambda: self._cargar_lineas(hmoides, resides))
         rachas = self._lecturas_rachas(incs, ctxs, peticiones, empresas,
                                        settings)
@@ -341,6 +361,11 @@ class LecturasDelLote:
         vinculados = _ides(v["recurso_ide"] for p in peticiones
                            for l in p["lineas"]
                            for v in l.get("vinculados") or [])
+        # F-053 (R10): con F-053 encendida, y las de los recursos de las
+        # líneas (su tipo dice quién es delegado), en la misma lectura.
+        if ajustes_de(settings) is not None:
+            vinculados |= _ides(l["recurso_ide"] for p in peticiones
+                                for l in p["lineas"])
         if vinculados:
             tareas.append(lambda: self._cargar_horas(vinculados))
         self._ronda(tareas)
@@ -524,6 +549,45 @@ class LecturasDelLote:
         self._partes = dict(self._cli.partes_de_periodos(sorted(obrides),
                                                          sorted(periodos)))
 
+    def _pares_delegacion(self, peticiones: list[tuple],
+                          empresas: dict[int, int | None],
+                          settings) -> set[tuple[int, int]]:
+        """F-053 (R9): `(empresa, año)` de las líneas de los delegados del
+        lote (su tipo, por las horas precargadas); vacío con F-053 apagada
+        o sin delegados."""
+        aj = ajustes_de(settings)
+        if aj is None or self._horas is None:
+            return set()
+        horas = self._horas[1]
+        return {(int(empresas[i]), int(l.ano))
+                for i, (_, ls) in enumerate(peticiones) if empresas[i]
+                for l in ls
+                if es_delegado(tipo_de(horas, l.recurso_ide), aj.tipos)}
+
+    def _obras_de_delegacion(self, deleg: set[tuple[int, int]],
+                             settings) -> set[tuple[int, int]]:
+        """F-053: `(obride, año)` de la obra de delegación (en pruebas, la
+        de pruebas) de cada empresa con delegados."""
+        if not deleg:
+            return set()
+        cod = (settings.obra_pruebas_cod if settings.obra_pruebas_forzar
+               else ajustes_de(settings).obra_cod)
+        pares = set()
+        for emp, ano in deleg:
+            obra = self._ya(("obra_por_codigo", cod, emp))
+            if obra is not None and obra.ide:
+                pares.add((int(obra.ide), ano))
+        return pares
+
+    def _cargar_partes_y_lineas(self, pares: set[tuple[int, int]],
+                                hmoides: set[int], resides: set[int]) -> None:
+        self._partes_deleg = dict(self._cli.partes_de_delegacion(
+            sorted(pares)))
+        todos = hmoides | {int(p.ide) for ps in self._partes_deleg.values()
+                           for p in ps}
+        if todos and resides:
+            self._cargar_lineas(todos, resides)
+
     def _cargar_lineas(self, hmoides: set[int], resides: set[int]) -> None:
         self._lineas = (resides, self._cli.lineas_de_partes(
             sorted(hmoides), sorted(resides)))
@@ -671,6 +735,16 @@ class LecturasDelLote:
             return {k: list(self._partes[k]) for k in claves}
         self._fallo("partes_de_periodos")
         return self._cli.partes_de_periodos(obrides, periodos)
+
+    def partes_de_delegacion(self, pares):
+        """F-053 (R9): de lo precargado (ronda C) si están todos los pares
+        `(obride, año)` pedidos. El lote no escribe: no hay alta que
+        actualizar."""
+        claves = sorted({(int(o), int(a)) for o, a in pares})
+        if all(k in self._partes_deleg for k in claves):
+            return {k: list(self._partes_deleg[k]) for k in claves}
+        self._fallo("partes_de_delegacion")
+        return self._cli.partes_de_delegacion(pares)
 
     def escribir(self, statements):
         raise RuntimeError("las lecturas de un lote no escriben en Sigrid")

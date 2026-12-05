@@ -182,6 +182,9 @@ class HoraRecurso:
     # por defecto: los `HoraRecurso(...)` posicionales siguen valiendo.
     caa_cod: Optional[str] = None
     defecto: bool = False
+    # F-053 (R1, D1): código del tipo del recurso (`auxrestip.cod` de
+    # `res.restipide`), leído en la misma lectura; None si no tiene.
+    tipo_cod: Optional[str] = None
 
     @property
     def es_mensual(self) -> bool:
@@ -196,6 +199,12 @@ class ParteSigrid:
     ide: int
     cod: Optional[str]
     est: Optional[int]
+    # F-053 (D2): su descripción (`con.res`), que reconoce el parte de
+    # delegación. Opcional: los `ParteSigrid(...)` de antes siguen valiendo.
+    res: Optional[str] = None
+    # F-053 (D2 bis): su `hmo.synckey`; la del alta del transfer
+    # (`porcentajes:delegacion:A`) también lo reconoce, aunque se renombre.
+    synckey: Optional[str] = None
 
 
 @dataclass(frozen=True)
@@ -218,6 +227,9 @@ class PartidaValida:
     res: Optional[str]
     es_hoja: bool
     activa: bool
+    # F-053 (R12): el código de su cuenta (`con.cod` de `obrparpar.caaide`);
+    # None si no tiene o no se ha leído.
+    caa_cod: Optional[str] = None
 
     def vale_en(self, obra_ide: int) -> bool:
         """¿Es hoja activa del presupuesto de `obra_ide`? El mismo veredicto
@@ -243,6 +255,10 @@ class ParteDestino:
     cerrados: list[str] = field(default_factory=list)
     del_periodo: list[ParteSigrid] = field(default_factory=list)
     aviso: Optional[str] = None
+    # F-053 (R4, R5): el parte de delegación del año (`ano`; `mes` es el del
+    # `hmo`, 12 en uno nuevo), que recibe las líneas de los delegados de
+    # todas las obras. No es el parte de ningún periodo de obra.
+    delegacion: bool = False
 
 
 @dataclass
@@ -270,7 +286,12 @@ class LineaSigrid:
     enlazada: bool = False
     # F-069 (D20, R26): la obra de la línea (`hmores.obride`); solo la
     # rellena `lineas_registradas(con_tex=True)` (con `tex` y `parte_est`).
+    # F-053 (R20): también `lineas_del_parte`/`lineas_de_partes`, con el
+    # periodo de la línea (`hmores.ano`/`mes`), que en el parte de delegación
+    # no es el del parte.
     obride: Optional[int] = None
+    ano: Optional[int] = None
+    mes: Optional[int] = None
 
 
 @dataclass(frozen=True)
@@ -306,13 +327,16 @@ class AccionLinea:
     pre: Optional[float] = None         # importe mensual del recurso
     tot: Optional[float] = None
     es_postventa: bool = False
-    destino: str = "obra"               # obra | postventa
+    # obra | postventa: la obra DE REGISTRO de la línea (su `hmores.obride`).
+    # F-053: la de un delegado sigue siéndolo; el parte lo cambia `delegado`.
+    destino: str = "obra"
     paride: int = 0                     # partida de imputación
     partida_cod: Optional[str] = None
     partida_metodo: Optional[str] = None  # manual | auto_nombre |
                                           # auto_categoria | postventa |
                                           # var (F-039, fija) |
-                                          # parte_anterior | ultimo_parte
+                                          # parte_anterior | ultimo_parte |
+                                          # delegacion (F-053)
     # F-050 (R6, R21): de dónde sale la partida propuesta («parte P · MM/AAAA
     # · obra O»); None si es elegida, casada, de postventa o VAR.
     partida_origen: str | None = None
@@ -347,6 +371,9 @@ class AccionLinea:
     # modal ofrece el selector y la api borra la propuesta guardada. None
     # en las demás.
     partida_no_valida: Optional[str] = None
+    # F-053 (R1, R4): la línea es de un delegado: va al parte de delegación
+    # del año (ARCHITECTURE.md#regla-delegacion) con la obra de `destino`.
+    delegado: bool = False
     # La CLAVE de conflicto de esta acción no se calcula aquí: sale de
     # `application.services.reglas_porcentajes.clave_conflicto`, junto al
     # criterio de choque que la tiene que respetar. Tenerla en dos capas es
@@ -404,6 +431,8 @@ class AccionVinculado:
     tex_nuevo: Optional[str] = None
     # F-074 (R4, D4): como `AccionLinea.partida_no_valida`.
     partida_no_valida: Optional[str] = None
+    # F-053 (R17): su titular es un delegado: va a su parte de delegación.
+    delegado: bool = False
 
 
 @dataclass
