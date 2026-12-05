@@ -1401,7 +1401,7 @@
         "Con el script de M1 de `progress/manual_F-053.md` (SOLO LECTURA, 11/2026, empresa 1), la lectura mensual con F-053 devuelve las mismas filas que hoy y tarda como mucho 1,5 veces lo que la de antes de F-053, en tres vueltas alternadas.",
         "Los tests de F-053 (R23: el parte de delegación por el mes y la obra de la línea, por la marca o por la `synckey`) siguen en verde sin cambiar."
       ],
-      "status": "in_progress",
+      "status": "in_review",
       "sdd": true,
       "rigor": "critico",
       "priority": 4,
