@@ -124,3 +124,12 @@ verificación.
 - **M2 repetida por el reviewer de evidencias** (2026-12-05, SOLO LECTURA, mismo script): mediana de la mensual
   1,35 s frente a 1,16 s de `dev`, **1,16 veces: CUMPLE**, con las mismas filas (`progress/review_evidencias_F-086.md`).
 - **M1 repetida por el reviewer principal**, idéntica (`progress/review_F-086.md`).
+
+## Hechas por el líder a petición del humano (2026-12-06, «haz las pruebas tú»; SOLO LECTURA)
+
+Script de arriba tal cual, desde `services/dedicacion-transfer` de la copia principal (`dev` `df92fd7`+) y el worktree de la rama.
+
+- **M1: CUMPLE.** `codigo F-053` en `dev` y `codigo dos ramas` en la rama, marca `'COSTE DELEGACI'`; las 30 líneas **idénticas** (mismas
+  filas y huellas que las anotadas: 10/2026 457/3.041 + 587 vinculados, 11/2026 20/1.738 + 23).
+- **M2: CUMPLE.** Mensual `dev` sin marca 0,81 / 0,83 / 0,83 s; rama con marca 0,84 / 1,82 / 1,05 s. Medianas 1,05 / 0,83 = **1,27 veces**
+  (umbral 1,5). Vinculados: `dev` 0,89 / 0,96 / 1,17 s; rama 1,31 / 1,53 / 1,56 s (anotado, sin umbral). Mismas filas (20 y 23).
