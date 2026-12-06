@@ -1,0 +1,38 @@
+{
+ "version": 1,
+ "criterio": "codigo_1",
+ "fiable": true,
+ "feature": "F-086",
+ "sha": "af596b68227a3d3aaf2cf5c49bcfa51678245785",
+ "nivel": "critico",
+ "regla": {
+  "por_linea": true,
+  "fraccion": 0.6,
+  "suelo": 100,
+  "techo": 300,
+  "origen": "nivel"
+ },
+ "semilla": 20261030,
+ "generados": 2,
+ "candidatos": 2,
+ "evaluados": [
+  {
+   "fichero": "services/dedicacion-transfer/infrastructure/sigrid/sigrid_write_client.py",
+   "linea": 657,
+   "col": 19,
+   "operador": "aritmetico",
+   "original": "params += [self._tip, int(ano), int(mes), *self._params_deleg(),",
+   "mutado": "params -= [self._tip, int(ano), int(mes), *self._params_deleg(),",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/infrastructure/sigrid/sigrid_write_client.py",
+   "linea": 659,
+   "col": 41,
+   "operador": "aritmetico",
+   "original": "return \" UNION ALL \".join(ramas) + \" ORDER BY ide\", params",
+   "mutado": "return \" UNION ALL \".join(ramas) - \" ORDER BY ide\", params",
+   "veredicto": "muerto"
+  }
+ ]
+}

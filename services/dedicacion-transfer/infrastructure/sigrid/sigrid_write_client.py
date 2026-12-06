@@ -45,6 +45,13 @@ F-055 (R1): cada lectura (una llamada a `sigrid-api`) deja un log con el
 nombre del método del cliente, sus filas y sus segundos, sin SQL ni
 parámetros, y se apunta en las mediciones abiertas con `medir_lecturas`
 (el resumen de cada preflight y la fase `medir` del script).
+
+F-053 (R23) / F-086: con la marca del parte de delegación, las líneas del
+mes (`lineas_mensuales_del_periodo`) y los vinculados registrados
+(`lineas_por_synckey_del_periodo`) se leen en dos ramas con `UNION ALL`: la
+del parte, por su periodo y su obra; la de delegación, por los de la línea
+(`_RAMAS_DELEG`, `_dos_ramas`). F-086: el `OR` de periodos de F-053 recorría
+`hmores` entera, sin índice de periodo (design §2).
 """
 from __future__ import annotations
 
@@ -87,10 +94,14 @@ LOTE_PARAMETROS = 500
 #: transfer de SU año. Dos parámetros: `_params_deleg`.
 _ES_DELEG = ("(ISNULL(c.res, '') LIKE ? OR ISNULL(m.synckey, '') = "
              "? + CAST(m.ano AS VARCHAR(4)))")
-#: Sus líneas, por SU periodo (`hmores.ano`/`mes`); las demás, por el del
-#: parte.
-_PERIODO_DELEG = (f"((NOT {_ES_DELEG} AND m.ano = ? AND m.mes = ?) "
-                  f"OR ({_ES_DELEG} AND h.ano = ? AND h.mes = ?))")
+#: F-086: las dos ramas del `UNION ALL` de las lecturas con el parte de
+#: delegación, (obra, periodo): la del parte, por SU periodo y SU obra; la de
+#: delegación, por los de la línea (F-053 R23). Sustituye al `OR` de F-053,
+#: que obligaba a recorrer `hmores` (sin índice de periodo; design §2).
+_RAMAS_DELEG = (
+    ("m.obride", f"m.ano = ? AND m.mes = ? AND NOT {_ES_DELEG}"),
+    ("h.obride", f"h.ano = ? AND h.mes = ? AND {_ES_DELEG}"),
+)
 #: F-051 (R11): enlaces de una línea con otros documentos de Sigrid
 #: (albarán, factura, dedicación, nómina); una línea con alguno no se edita.
 _ENLACES = ("dvaproide", "dvfproide", "hdereside", "empdpreide",
@@ -601,38 +612,51 @@ class SigridWriteClient:
     ) -> list[LineaMensualSigrid]:
         """F-053 (R23): `lineas_mensuales_del_periodo` con el parte de
         delegación por el mes y la obra de la línea (design §6.5); el parte,
-        por la marca o por la `synckey` del alta (D2 bis, `_ES_DELEG`)."""
-        d = self._params_deleg()
-        obra = f"CASE WHEN {_ES_DELEG} THEN h.obride ELSE m.obride END"
-        sql = (
+        por la marca o por la `synckey` del alta (D2 bis, `_ES_DELEG`).
+
+        F-086: dos ramas con `UNION ALL` (`_dos_ramas`, design §2); con
+        `resides`, el `IN` del trozo en las dos."""
+        plantilla = (
             "SELECT h.ide AS ide, h.reside AS reside, "
-            f"{obra} AS obride, "
+            "{obra} AS obride, "
             "co.cod AS obra_cod, m.ide AS parte_ide, c.cod AS parte_cod, "
             "c.est AS parte_est, a.cod AS hora, h.can AS can, h.fec AS fec, "
             "h.paride AS paride, p.cod AS par_cod, p.res AS par_res, "
             "h.synckey AS synckey, CAST(h.tex AS NVARCHAR(400)) AS tex "
             "FROM hmores h JOIN hmo m ON m.ide = h.hmoide "
-            f"JOIN con c ON c.ide = m.ide JOIN con co ON co.ide = {obra} "
+            "JOIN con c ON c.ide = m.ide JOIN con co ON co.ide = {obra} "
             "JOIN auxhor a ON a.ide = h.horide "
             "LEFT JOIN obrparpar p ON p.ide = h.paride "
-            "WHERE c.tip = ? AND ISNULL(m.reside, 0) = 0 "
-            f"AND {_PERIODO_DELEG} "
+            "WHERE c.tip = ? AND ISNULL(m.reside, 0) = 0 AND {periodo} "
             "AND co.emp = ? AND ISNULL(h.can, 0) <> 0"
             + (" AND a.cod LIKE 'M%'" if solo_m else ""))
-        base = [*d, *d, self._tip, *d, int(ano), int(mes), *d,
-                int(ano), int(mes), int(empresa)]
         if resides is None:
-            consultas = [(f"{sql} ORDER BY h.ide", base)]
+            consultas = [self._dos_ramas(plantilla, ano, mes, empresa, [])]
         else:
             consultas = [
-                ((f"{sql} AND h.reside IN ({','.join('?' for _ in t)}) "
-                  "ORDER BY h.ide"), base + t)
+                self._dos_ramas(
+                    f"{plantilla} AND h.reside IN "
+                    f"({','.join('?' for _ in t)})", ano, mes, empresa, t)
                 for t in _trozos(sorted({int(r) for r in resides if r}))]
         out: list[LineaMensualSigrid] = []
         for texto, params in consultas:
             out.extend(self._linea_mensual(f) for f in self._lectura(
                 "lineas_mensuales_del_periodo", texto, params))
         return out
+
+    def _dos_ramas(self, plantilla: str, ano: int, mes: int, empresa: int,
+                   cola: list) -> tuple[str, list]:
+        """F-086 (R1-R5): `plantilla` (con `{obra}` y `{periodo}`, y sus `?`
+        en este orden: `c.tip`, el periodo con `_ES_DELEG`, `co.emp` y los de
+        `cola`) con cada rama de `_RAMAS_DELEG`, unidas con `UNION ALL` (nunca
+        `UNION`: `tex` es `text`) y UN `ORDER BY ide` al final. Parámetros
+        por rama, primero la del parte. Puro: no lee."""
+        ramas, params = [], []
+        for obra, periodo in _RAMAS_DELEG:
+            ramas.append(plantilla.format(obra=obra, periodo=periodo))
+            params += [self._tip, int(ano), int(mes), *self._params_deleg(),
+                       int(empresa), *cola]
+        return " UNION ALL ".join(ramas) + " ORDER BY ide", params
 
     def _params_deleg(self) -> list[str]:
         """Los dos parámetros de `_ES_DELEG`: la marca entre `%` y el prefijo
@@ -668,7 +692,10 @@ class SigridWriteClient:
 
         F-053 (R23, review B3): con la marca del parte de delegación, las
         de un parte que la lleva se toman por SU periodo (`hmores.ano`/
-        `mes`) y con SU obra, como `_mensuales_con_delegacion`."""
+        `mes`) y con SU obra, como `_mensuales_con_delegacion`.
+
+        F-086 (D2): con la marca, dos ramas con `UNION ALL` (`_dos_ramas`,
+        design §2); sigue siendo UNA lectura."""
         if self._marca_deleg is None:
             sql = (
                 "SELECT h.ide AS ide, h.reside AS reside, "
@@ -681,18 +708,14 @@ class SigridWriteClient:
             params = [self._tip, int(ano), int(mes), int(empresa),
                       f"{prefijo}%"]
         else:
-            d = self._params_deleg()
-            sql = (
+            sql, params = self._dos_ramas(
                 "SELECT h.ide AS ide, h.reside AS reside, "
                 "h.synckey AS synckey, CAST(h.tex AS NVARCHAR(400)) AS tex "
                 "FROM hmores h JOIN hmo m ON m.ide = h.hmoide "
-                "JOIN con c ON c.ide = m.ide JOIN con co ON co.ide = "
-                f"CASE WHEN {_ES_DELEG} THEN h.obride ELSE m.obride END "
-                "WHERE c.tip = ? AND ISNULL(m.reside, 0) = 0 "
-                f"AND {_PERIODO_DELEG} AND co.emp = ? AND h.synckey LIKE ? "
-                "ORDER BY h.ide")
-            params = [*d, self._tip, *d, int(ano), int(mes), *d,
-                      int(ano), int(mes), int(empresa), f"{prefijo}%"]
+                "JOIN con c ON c.ide = m.ide JOIN con co ON co.ide = {obra} "
+                "WHERE c.tip = ? AND ISNULL(m.reside, 0) = 0 AND {periodo} "
+                "AND co.emp = ? AND h.synckey LIKE ?",
+                ano, mes, empresa, [f"{prefijo}%"])
         filas = self._lectura("lineas_por_synckey_del_periodo", sql, params)
         return [LineaVinculadoSigrid(
             hmores_ide=int(f["ide"]), recurso_ide=int(f["reside"]),

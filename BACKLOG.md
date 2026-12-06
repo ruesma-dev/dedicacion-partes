@@ -3,7 +3,7 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **82 features**, 30 abiertas y 52 terminadas. Por columna: 0 en Review, 1 en Blocked, 0 en In progress, 0 en Spec aprobada, 3 en To do, 26 en Backlog y 52 en Done.
+Resumen: **82 features**, 29 abiertas y 53 terminadas. Por columna: 0 en Review, 1 en Blocked, 0 en In progress, 0 en Spec aprobada, 3 en To do, 25 en Backlog y 53 en Done.
 
 ## Review
 
@@ -35,7 +35,6 @@ _Ninguna feature con la spec lista._
 
 | # | Feature | Prioridad | Rigor | Rama |
 |---|---|---|---|---|
-| F-086 | Lectura de líneas del mes más rápida con el parte de delegación: que no pierda el índice del periodo (F-053, M1: unas 3,5 veces más lenta) | 4 | critico |  |
 | F-083 | Caja de obra sin partida cuando el presupuesto tiene dos «CAJAS DE OBRA» (dos árboles de CI): desempatar por el árbol del titular y de sus vinculados | 5 | critico |  |
 | F-084 | Casado de partida por nombre: comparar primero exacto y después fonético, solo contra la descripción corta; empates sin propuesta, «ING.» como ingeniero y regla de los gastos de viaje | 6 | critico |  |
 | F-085 | Caja, km y demás cantidades en el editor sin cerrarlo y volver a abrirlo: las casillas de los vinculados aparecen en cuanto se guarda el %; y cada subfila de obra enseña su parte del reparto, no el total del mes | 7 | estandar |  |
@@ -66,6 +65,7 @@ _Ninguna feature con la spec lista._
 
 | # | Feature | Cierre | OK humano | Prioridad | Rigor |
 |---|---|---|---|---|---|
+| F-086 | Lectura de líneas del mes más rápida con el parte de delegación: que no pierda el índice del periodo (F-053, M1: unas 3,5 veces más lenta) | 2026-12-06 | 2026-12-06 | 4 | critico |
 | F-053 | Delegados: su reparto va al parte de GASTOS GENERALES del año, cada línea a su obra e imputada a la partida CP.7 | 2026-12-05 | 2026-12-05 | 16 | critico |
 | F-070 | La cabecera del cuadrante se queda fija arriba al hacer scroll | 2026-12-04 | 2026-12-04 | 10 | estandar |
 | F-079 | En Sigrid, las líneas del parte se ven agrupadas por persona y no por concepto | 2026-12-03 | 2026-12-03 | 6 | critico |
@@ -126,15 +126,6 @@ _Ninguna feature con la spec lista._
 estado **bloqueada** · spec aprobada el 2026-11-27 · prioridad 4 · rigor `critico` · SDD sí · rama `feature/F-071-trabajador-mes-parcial`
 
 Petición del humano del 2026-11-05: «añade feature de como tratar a alguien que ha trabajado parcialmente el mes, ya sea por empezar con mes avanzado o causar baja en la empresa». Por decidir en la spec: cómo se detecta (fechas de alta y baja del recurso en Sigrid; hoy F-023 D1 solo usa la fecha de baja para excluirlo como inactivo, así que quien causa baja a mitad de mes puede no salir en el cuadrante del mes); si sigue saliendo en el cuadrante del mes de su alta o baja; si el 100 % se mantiene o se prorratea por días; qué importe mensual (`pre` de la hora M* y de sus vinculados) se registra en Sigrid; y cómo se le avisa al usuario. Probablemente toca api (sync y regla del 100 %), transfer (importe que se escribe) y front (aviso). AMPLIADA el mismo día con la solución que quiere el humano: «que se pueda poner baja del trabajador o alta en una fecha y que se calcule el % a escribir modificado por el % trabajado del mes». O sea, en el cuadrante se puede indicar una fecha de alta o de baja del trabajador en el mes, y lo que se escribe en Sigrid es el % de cada obra multiplicado por la fracción del mes trabajada. Por decidir en la spec: si la fecha se mete a mano, se propone desde Sigrid o ambas; si la fracción va por días naturales o laborables; si se ajusta el % (`can`) o el importe; y cómo cuadra con la regla del 100 % y con los vinculados. REDEFINIDA por el humano el 2026-11-10: «debe buscar el alta y baja del trabajador en sesame/cegid para calcular proporcionalmente cuanto ha estado en el mes si causa alta o baja de la empresa y llevar ese %. no el que se ponga en la app». Las fechas de alta y baja NO se meten a mano en el cuadrante: se leen de Sesame o de Cegid, y el % que se escribe en Sigrid es el del reparto multiplicado por la fracción del mes en alta. Por decidir en la spec: qué sistema manda si Sesame y Cegid no coinciden; cómo se accede (azure-apps/partes.md 5.3 bis para sesame-api; Cegid, por ver si hay acceso); días naturales o laborables; cómo se le enseña al usuario el ajuste antes de registrar; y cómo cuadra con la regla del 100 % y con los vinculados. Cruza la frontera del proyecto: leer `azure-apps/` antes de diseñar. Apunte de F-069 (design §10, 2026-11-21): no debe tocar la caja (`can` 1); en `VP`/`VIAJE` repartiría sobre el `can` ajustado. AMPLIADA el 2026-11-22 (petición de negocio, punto 5): «coger de Sesame la fecha de alta y baja, y llevar el % de contratación × % de la obra». Además de la fracción del mes en alta, entra el **% de contratación** (jornada parcial): lo que se escribe es el % de la obra × el % de contratación (y × la fracción del mes, si hay alta o baja). Por decidir en la spec: de dónde sale el % de contratación (Sesame o Cegid) y si aplica también a los vinculados.
-
-### F-086 · Lectura de líneas del mes más rápida con el parte de delegación: que no pierda el índice del periodo (F-053, M1: unas 3,5 veces más lenta)
-
-estado **pendiente** · prioridad 4 · rigor `critico` · SDD sí
-
-Petición del humano el 2026-12-05 («abre mejora»), tras la prueba de humo de F-053 (M1, SOLO LECTURA, hecha por el líder ese día a petición del humano). La lectura de líneas existentes del mes con el parte de delegación (`SigridWriteClient._mensuales_con_delegacion`, F-053 R23 y D2 bis) devuelve las mismas filas que la de antes (20 mensuales y 23 vinculados en 11/2026, empresa 1) pero tarda unas 3,5 veces más: 1,0-1,3 s antes y 3,9-4,5 s con F-053, en tres vueltas alternadas; el par de lecturas de «Traer de Sigrid» pasa de unos 2,2 s a unos 6 s (2,7 veces). El umbral de M1 era «más de 60 s o más de tres veces»: el total queda por debajo y la lectura mensual sola lo supera. Lejos del corte de 230 s de `sigrid-api`, pero corre en cada «Traer de Sigrid», en las sobrantes y en cada preflight.
-CAUSA PROBABLE (sin medir aún): el predicado `_PERIODO_DELEG` mete `_ES_DELEG` (un `LIKE` sobre `con.res` `OR` la `synckey` concatenada con `CAST(m.ano AS VARCHAR(4))`) dentro de un `OR` con el periodo del parte, y además el `JOIN` de la obra va por un `CASE`; el motor deja de usar el índice de `hmo(ano, mes)` y recorre más de lo necesario.
-PROPUESTA DEL LÍDER, a cerrar en la spec: separar en dos lecturas (o un `UNION ALL`): las líneas de los partes normales por `m.ano`/`m.mes` sin el `OR` (el SQL de antes de F-053, más la exclusión de los partes de delegación), y las del parte de delegación por `h.ano`/`h.mes` restringidas a los `ide` de los partes de delegación del año, que ya se leen aparte (`partes_de_delegacion`). Medir antes y después con el script de M1 (`progress/manual_F-053.md`). El resultado tiene que ser el mismo conjunto de filas: lo prueban los tests de F-053 de R23.
-Servicio: transfer (`infrastructure/sigrid/sigrid_write_client.py`). Ninguna copia de `partes` cambia. Rigor `critico` propuesto por el líder: es la lectura que decide qué está ya registrado, los conflictos y las sobrantes.
 
 ### F-083 · Caja de obra sin partida cuando el presupuesto tiene dos «CAJAS DE OBRA» (dos árboles de CI): desempatar por el árbol del titular y de sus vinculados
 
@@ -307,6 +298,16 @@ Decision D5 de F-008, que se estaba cayendo por la rendija: viajaba dentro de T3
 estado **to do (comprometida)** · prioridad 34 · rigor `estandar` · SDD no · rama `feature/F-075-excel-cabecera-logo`
 
 Petición de negocio transmitida por el humano el 2026-11-22 (punto 3): «la cabecera excel con logo». El Excel de exportación (F-040, F-045) lleva una cabecera con el logo de Ruesma. Por decidir: qué logo y de dónde sale (fichero versionado en el repositorio, sin datos sensibles), qué más va en la cabecera (título, mes, empresa, fecha de generación) y en qué pestañas. Solo api (export a Excel). El 2026-11-24 el humano la baja al final del backlog («f75 bájala a la última de todo»).
+
+### F-086 · Lectura de líneas del mes más rápida con el parte de delegación: que no pierda el índice del periodo (F-053, M1: unas 3,5 veces más lenta)
+
+estado **terminada** · cerrada el 2026-12-06 · spec aprobada el 2026-12-05 · OK del humano el 2026-12-06 · prioridad 4 · rigor `critico` · SDD sí · rama `feature/F-086-lectura-mes-delegacion`
+
+Petición del humano el 2026-12-05 («abre mejora»), tras la prueba de humo de F-053 (M1, SOLO LECTURA, hecha por el líder ese día a petición del humano). La lectura de líneas existentes del mes con el parte de delegación (`SigridWriteClient._mensuales_con_delegacion`, F-053 R23 y D2 bis) devuelve las mismas filas que la de antes (20 mensuales y 23 vinculados en 11/2026, empresa 1) pero tarda unas 3,5 veces más: 1,0-1,3 s antes y 3,9-4,5 s con F-053, en tres vueltas alternadas; el par de lecturas de «Traer de Sigrid» pasa de unos 2,2 s a unos 6 s (2,7 veces). El umbral de M1 era «más de 60 s o más de tres veces»: el total queda por debajo y la lectura mensual sola lo supera. Lejos del corte de 230 s de `sigrid-api`, pero corre en cada «Traer de Sigrid», en las sobrantes y en cada preflight.
+CAUSA PROBABLE (sin medir aún): el predicado `_PERIODO_DELEG` mete `_ES_DELEG` (un `LIKE` sobre `con.res` `OR` la `synckey` concatenada con `CAST(m.ano AS VARCHAR(4))`) dentro de un `OR` con el periodo del parte, y además el `JOIN` de la obra va por un `CASE`; el motor deja de usar el índice de `hmo(ano, mes)` y recorre más de lo necesario.
+PROPUESTA DEL LÍDER, a cerrar en la spec: separar en dos lecturas (o un `UNION ALL`): las líneas de los partes normales por `m.ano`/`m.mes` sin el `OR` (el SQL de antes de F-053, más la exclusión de los partes de delegación), y las del parte de delegación por `h.ano`/`h.mes` restringidas a los `ide` de los partes de delegación del año, que ya se leen aparte (`partes_de_delegacion`). Medir antes y después con el script de M1 (`progress/manual_F-053.md`). El resultado tiene que ser el mismo conjunto de filas: lo prueban los tests de F-053 de R23.
+Servicio: transfer (`infrastructure/sigrid/sigrid_write_client.py`). Ninguna copia de `partes` cambia. Rigor `critico` propuesto por el líder: es la lectura que decide qué está ya registrado, los conflictos y las sobrantes.
+NOTA DEL LÍDER (2026-12-05, tras la spec aprobada): la «CAUSA PROBABLE» de arriba no se sostuvo, en Sigrid no hay índice de `hmo(ano, mes)` (design §2); y el criterio «tests de F-053 sin cambiar» lo sustituye D1 (a), decidida por el humano: cambian solo las aserciones de texto y parámetros de los cinco tests de design §6.4.
 
 ### F-053 · Delegados: su reparto va al parte de GASTOS GENERALES del año, cada línea a su obra e imputada a la partida CP.7
 
