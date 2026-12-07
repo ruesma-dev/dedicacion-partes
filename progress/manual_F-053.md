@@ -177,7 +177,14 @@ Ya con F-053 en `dev`, desde la copia principal. `OBRA_PRUEBAS_FORZAR=false` sol
   ahí, a mano (109 y 51 líneas, CP.7/CP.07 de cada obra, hora MDEL); hasta 12/2025 iban al mensual de cada obra. Noviembre, libre.
 - **M2: CUMPLE** (modo pruebas, `/health` del transfer local `modo_pruebas: true`). 0694: CP.7; 0725: CP.07; aviso de alta del parte de
   delegación de la 0404 (PT26/00430); `escribir` con `can` 0,2, cuenta 0404.CIMO01. Nada escrito.
-- **M3:** pendiente de confirmación del humano (crea de verdad la cabecera PT26/00430 en la 0404, que el script no borra; ver O4 de M4).
+- **M3: CUMPLE**, lanzada por el líder con autorización expresa del humano («m3 lánzalo pero si vas a escribir hazlo en el año 2100»),
+  modo pruebas, **año 2100** en vez de 2026 (no gasta numeración de 2026 ni bloquea diciembre de 2026 en la 0404). Creado en la 0404 el
+  **PT00/00001** (`hmo` 2889089): mes 12, `fec` 21001231, En registro, `synckey porcentajes:delegacion:2100`, descripción con la marca y
+  `(PRUEBA-PORC)`. Cuatro líneas (`hmores` 417411-417414): `obride` 0404, 2100/11, `fec` 21001130, `can` 0,2, `pre` 9000, CP.7 (0694) y
+  CP.07 (0725), `synckey porcentajes:9930xx/9931xx`, `tex` `PRUEBA-PORC`. Repetir los dos `ejecutar`: todo `ya_registrado`, ni parte ni
+  líneas nuevas. Comandos: los de M3 con `--ano 2100`. Limpieza (`limpiar --confirmar`) solo con OK del humano; la cabecera se queda.
 - **M5:** el preflight real (SOLO LECTURA) quedó hecho en la prueba de humo del 2026-12-05; falta verlo en la app desplegada (lo hace el humano).
-- **M6: NO ENCONTRADO** el 2026-12-07 pese a que el humano lo dio por creado: en GG (empresa 1) solo hay de 2026 los mensuales de enero a
+- **M6:** el humano dice que el parte de diciembre «es el que has encontrado» (el PT26/00109). Preflight real SOLO LECTURA de un
+  trabajador normal (1079538) al 65 % en GG en 12/2026: **omitido**, «el único parte En registro de la obra GG en 12/2026 es el de
+  delegación PT26/00109: no se registra en él ni se crea otro» (R22). Pendiente de decisión del humano. Antes: **NO ENCONTRADO** el 2026-12-07 pese a que el humano lo dio por creado: en GG (empresa 1) solo hay de 2026 los mensuales de enero a
   noviembre y el PT26/00109; ningún parte de diciembre aparte.
