@@ -169,3 +169,15 @@ Ya con F-053 en `dev`, desde la copia principal. `OBRA_PRUEBAS_FORZAR=false` sol
 - **M1 (O9, primera ejecución real de la concatenación de D2 bis):** sin error y con las mismas filas (20 mensuales, 23 vinculados). Tiempo, tres
   vueltas alternadas: mensual 1,0-1,3 s (`dev`) frente a 3,9-4,5 s (F-053), unas 3,5 veces; el par, ~2,2 s frente a ~6 s (2,7 veces). El total
   queda bajo el umbral y la lectura mensual sola lo supera: **el humano decidió abrir mejora (F-086)**, no bloquea el despliegue.
+
+## Verificaciones del líder tras desplegar, 2026-12-07 (a petición del humano: «verifica tú m2 a m5»)
+
+- **Confirmación del humano (2026-12-07):** el PT26/00109 de GG es el parte en el que debe escribir la feature de delegados, o crearlo si no
+  existe. Es lo implementado (D2, D2 bis). En Sigrid (SOLO LECTURA), los dos delegados (537323 y 2080292) tienen 2026 entero hasta octubre
+  ahí, a mano (109 y 51 líneas, CP.7/CP.07 de cada obra, hora MDEL); hasta 12/2025 iban al mensual de cada obra. Noviembre, libre.
+- **M2: CUMPLE** (modo pruebas, `/health` del transfer local `modo_pruebas: true`). 0694: CP.7; 0725: CP.07; aviso de alta del parte de
+  delegación de la 0404 (PT26/00430); `escribir` con `can` 0,2, cuenta 0404.CIMO01. Nada escrito.
+- **M3:** pendiente de confirmación del humano (crea de verdad la cabecera PT26/00430 en la 0404, que el script no borra; ver O4 de M4).
+- **M5:** el preflight real (SOLO LECTURA) quedó hecho en la prueba de humo del 2026-12-05; falta verlo en la app desplegada (lo hace el humano).
+- **M6: NO ENCONTRADO** el 2026-12-07 pese a que el humano lo dio por creado: en GG (empresa 1) solo hay de 2026 los mensuales de enero a
+  noviembre y el PT26/00109; ningún parte de diciembre aparte.
