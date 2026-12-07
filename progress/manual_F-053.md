@@ -188,3 +188,10 @@ Ya con F-053 en `dev`, desde la copia principal. `OBRA_PRUEBAS_FORZAR=false` sol
   trabajador normal (1079538) al 65 % en GG en 12/2026: **omitido**, «el único parte En registro de la obra GG en 12/2026 es el de
   delegación PT26/00109: no se registra en él ni se crea otro» (R22). Pendiente de decisión del humano. Antes: **NO ENCONTRADO** el 2026-12-07 pese a que el humano lo dio por creado: en GG (empresa 1) solo hay de 2026 los mensuales de enero a
   noviembre y el PT26/00109; ningún parte de diciembre aparte.
+- **Vinculados de los delegados (2026-12-07, a petición del humano: «también los recursos derivados»):** preflight real SOLO LECTURA
+  (`OBRA_PRUEBAS_FORZAR=false` solo en ese proceso, sin `ejecutar`) de 537323 al 25 % en la 0702 con sus cuatro vinculados (gasoil
+  CO0001, teléfono TF0014, vehículo VE0038, caja CA0031). En 11/2026, titular y los cuatro a `escribir` en el **PT26/00109**, partida CP.7
+  (método `titular`), horas OGAS, OTEL, MESVE y CO. En 1/2027, los mismos al **parte de delegación de 2027**, con el aviso de alta
+  («la obra GG no tiene parte de delegación de 2027: se creará … antes de las líneas»). Es R17 + D2: **CUMPLE**, nada que cambiar. En
+  Sigrid el PT26/00109 tiene además, a mano, los vinculados de los dos y 4 oficiales de 1ª albañil en 9/2026 (MO/0021, 0027, 0035, 0036):
+  R22 supone que nadie más lo usa; las líneas ajenas no afectan al transfer (solo reconoce las `porcentajes:`).
