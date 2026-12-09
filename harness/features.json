@@ -1421,7 +1421,7 @@
         "Los comentarios guardados de las cantidades del mes del trabajador (p. ej. el km) salen en la columna I de la primera fila de su grupo en cada hoja, también en la fila «SIN CARGA», con la misma etiqueta «<tipo_res|tipo> <cod>: <texto>» que los de los vinculados, probado con datos tal como los entrega la ruta real del export (repositorio), no montados a mano.",
         "Las celdas combinadas del grupo y las columnas A-H no cambian; la fila «SIN CARGA» solo gana en la columna I los comentarios del mes del trabajador, si los tiene."
       ],
-      "status": "in_progress",
+      "status": "in_review",
       "sdd": false,
       "rigor": "estandar",
       "priority": 1,

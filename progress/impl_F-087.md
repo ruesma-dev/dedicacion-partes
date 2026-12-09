@@ -19,8 +19,7 @@ columnas A-H y celdas combinadas sin cambios.
 «ponlos en la primera fila, deben salir siempre los comentarios»: los de
 `CuadranteTrabajador.importes` van detrás de lo que ya lleve la PRIMERA fila
 del grupo del trabajador en cada hoja (también la «SIN CARGA»; quien sale en
-Obras y Postventa, en las dos). `ImporteMes` no trae `tipo_res`: etiqueta
-`«<tipo> <cod>: <texto>»` («KM VP01: visita a proveedor y obra»).
+Obras y Postventa, en las dos). Etiqueta: ver «Ronda 2».
 
 ## Decisiones de diseño
 - `contenido.py` sigue puro: `texto_comentarios(ln)` (línea + vinculados),
@@ -36,7 +35,7 @@ Obras y Postventa, en las dos). `ImporteMes` no trae `tipo_res`: etiqueta
 - `services/dedicacion-api/README.md`, `docs/ARCHITECTURE.md` (línea `excel/`).
 - Tests: cabecera «Comentarios» en `test_f040_excel.py`,
   `test_f045_excel_pestanas.py`, `test_f076_excel_sin_resto.py`; nuevo
-  `tests/test_f087_excel_comentarios.py` (9 tests).
+  `tests/test_f087_excel_comentarios.py` (8 tests; ronda 2: `test_f087_comentarios_mes_ruta_real.py`, 3).
 - Commits: `51d34e4`, `66c8f18` (primera versión), `b382510` (human_review),
   informes aparte.
 
@@ -98,6 +97,77 @@ E   AssertionError: Obras
 
 **3) Verde con HEAD** (árbol real): las cuatro suites, `70 passed`.
 
+## Ronda 2 (CHANGES_REQUESTED, review 2)
+**Cambio 1, la etiqueta del mes no llegaba al Excel real** (confirmado:
+`_a_importe` dejaba `tipo` y `cod` en `None`; la app los rehace aparte en
+`schemas.py` con `importes_del_mes`). Arreglo en la fuente:
+- `PgImporteRepository._consulta` selecciona además `tipo`, `tipo_res` y
+  `cod` de `RecursoVinculadoORM` (el JOIN ya estaba); `_a_importe(f, tipo,
+  tipo_res, cod)` los pasa a `ImporteMes`, que gana `tipo_res` (por defecto
+  `None`). `de_trabajador` y `del_periodo` los rellenan.
+- Observación (a), decisión del líder: misma etiqueta en los dos tipos de
+  comentario: `texto_comentarios_mes` usa `tipo_res or tipo`.
+- JSON de la app sin cambios: `ImporteOut` sale de `importes_del_mes`, que
+  rehace cada `ImporteMes` desde las subfilas y de lo guardado solo toma
+  `cantidad`, `copiado` y `comentario`. Ni `ImporteOut` ni `schemas.py` se
+  tocan. Copiar el mes, guardar y traer de Sigrid solo leen esos tres campos
+  o el dict por `vinculado_ide`: ninguno compara `ImporteMes` enteros
+  salidos del repositorio contra otros armados a mano.
+
+**Observaciones (b) y (c), «deben salir siempre»:** `ObtenerCuadrante.ejecutar`
+gana `todos_los_importes: bool = False`, y solo la ruta `export.xlsx` lo pasa
+a `True`. El export lee siempre `del_periodo`, aunque nadie de la empresa
+tenga subfilas (b), y saca todas las filas guardadas del trabajador, también
+las de un vinculado que ya no está en sus líneas (c). La app no cambia: sin
+el flag, F-069 R10 queda igual (`test_f069_r10_…_solo_con_vinculados` sigue
+verde, 0 lecturas sin subfilas). Coste: una consulta más por export, solo
+cuando no hay subfilas.
+
+**Observación (d):** `test_f087_excel_comentarios.py` tiene 8 tests, no 9.
+En esta ronda se suma `test_f087_comentarios_mes_ruta_real.py`, con 3.
+
+**Test con el dato que produce la ruta real** (`test_f087_comentarios_mes_ruta_real.py`):
+`GET …/export.xlsx` (fixture `api` de F-024, app real) → `ObtenerCuadrante` →
+`PgImporteRepository` real sobre `_SesionFiel` → `OpenpyxlExcelExporter`
+real, y se relee el xlsx. `_SesionFiel` devuelve, para cada columna que pide
+la consulta (`column_descriptions`), lo que daría la base: la entidad
+`ImporteVinculadoORM` o el campo del recurso por nombre. Si la consulta no
+pide `tipo`, `tipo_res` y `cod`, no llegan. Ningún `ImporteMes` se monta a
+mano. Casos cubiertos: Ana, con líneas pero sin subfilas, con dos comentarios
+del mes (uno con `tipo_res` y otro sin él) y uno solo de espacios; Eva, SIN
+CARGA, en las tres hojas; y la lectura del repositorio (`del_periodo` y
+`de_trabajador`).
+
+**RED de la ronda 2** (árbol real, antes de cada arreglo):
+`.venv/Scripts/python.exe -m pytest -p no:cacheprovider tests/test_f087_comentarios_mes_ruta_real.py -q --tb=short`
+1. Con el código de `00f7533`: (b) impide leerlos y falta `tipo_res`.
+```
+E   AssertionError: Obras
+E   assert None == 'Vehículo propio VP01: visita a proveedor y obra\nCO CO01: peaje'
+E   AssertionError: Obras
+E   assert None == 'Vehículo propio VP02: sin obra este mes'
+E   AttributeError: 'ImporteMes' object has no attribute 'tipo_res'
+3 failed, 1 warning in 8.14s
+```
+2. Con el flag del export ya puesto, sin la etiqueta: **falla porque falta
+   la etiqueta**.
+```
+E   assert 'visita a pro...y obra\npeaje' == 'Vehículo pro...O CO01: peaje'
+E     - Vehículo propio VP01: visita a proveedor y obra
+E     - CO CO01: peaje
+E     + visita a proveedor y obra
+E     + peaje
+E   assert 'sin obra este mes' == 'Vehículo pro...obra este mes'
+E   AttributeError: 'ImporteMes' object has no attribute 'tipo_res'
+3 failed, 1 warning in 9.54s
+```
+3. Con todo: `3 passed`. Con F-087, F-069 y F-024: `173 passed`.
+Commit `f3f861c`. Ficheros de producción nuevos en esta ronda:
+`domain/models.py`, `infrastructure/db/repositories.py`,
+`application/use_cases.py`, `interface_adapters/api/routes.py` y
+`contenido.py`. README y ARCHITECTURE ya decían «los de sus cantidades del
+mes en la primera fila»: siguen valiendo.
+
 ## Salida de `init.sh`
 `bash harness/init.sh` (HEAD `47cfa99` + este informe): `ENTORNO LISTO`, sin [KO].
 - pytest con cobertura: `2344 passed, 47 skipped in 2023.39s`; api: `1957 passed in 204.53s`; front y transfer en verde (caché, sin cambios).
@@ -119,3 +189,5 @@ E   AssertionError: Obras
 | Mutantes | pendiente de la pasada de campaña (informativa) |
 | Tiempo de la suite | 2023 s la pasada con cobertura (máquina compartida con otra suite); 204 s la de la api |
 | Capa e2e | N/A: ningún servicio declara el bloque e2e |
+
+**`init.sh` de la ronda 2** (lanzado por el líder: la sesión del implementer se cortó por un error de cuenta tras el commit `f3f861c`): `ENTORNO LISTO`, sin [KO]; `PUERTA COBERTURA` 100,0 % (30/30); `PUERTA TAMAÑO` impl 191/220.
