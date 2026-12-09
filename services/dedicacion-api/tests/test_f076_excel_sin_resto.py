@@ -36,7 +36,7 @@ _OBRAS, _POSTVENTA = False, True
 _PERIODO = Periodo(anio=2026, mes=9)
 _BLANCO, _AZUL = "FFFFFFFF", "FFDDEBF7"
 _CABECERA = ["Empleado", "Categoría", "Código", "Obra", "% dedicación",
-             "Total empleado", "Desviación", "Estado", "Observaciones"]
+             "Total empleado", "Desviación", "Estado", "Comentarios"]
 _N_HOJA = {"Obras": 1, "Postventa": 2, "Detalle": 3}
 _RAIZ_REPO = Path(__file__).resolve().parents[3]
 

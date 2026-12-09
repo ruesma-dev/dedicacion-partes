@@ -1,5 +1,6 @@
 # infrastructure/excel/contenido.py
-"""Modelo de presentación del Excel de exportación (F-040, F-045, F-076).
+"""Modelo de presentación del Excel de exportación (F-040, F-045, F-076,
+F-087).
 
 Puro: no importa openpyxl. Convierte el cuadrante que entrega la API en lo
 que pinta `exporter.py`:
@@ -10,7 +11,13 @@ que pinta `exporter.py`:
     sin ninguna línea) para cada pestaña «Obras» y «Postventa»
     (`grupos_pestana`): solo sus líneas de esa parte, sin línea agregada de
     la otra (F-076);
-  - los textos de porcentaje y de estado.
+  - los textos de porcentaje y de estado;
+  - el texto de la columna «Comentarios» de cada línea (F-087): el
+    comentario de la línea y, detrás, los de sus subfilas de vinculados,
+    cada uno como «<tipo> <código>: <comentario>» (`tipo_res`, o `tipo` si
+    falta), separados por un salto de línea; sin ninguno, «». Los
+    comentarios de los importes por % del mes del trabajador no son de una
+    obra y no entran.
 
 Las cifras (total, estado, desviación) son las de la regla del 100 %
 (`domain.estados`): aquí no hay umbral ni épsilon propios, solo formato. En
@@ -37,6 +44,7 @@ class LineaDetalle:
     obra: str                 # columna Obra del Detalle (con prefijo si postventa)
     nombre: str               # descripción sin prefijo (F-045 D10: se conserva)
     porcentaje: Decimal | None
+    comentarios: str = ""     # columna «Comentarios» (F-087); «» sin ninguno
 
 
 @dataclass(frozen=True)
@@ -98,7 +106,23 @@ def _linea_detalle(ln: Linea, prefijo: str) -> LineaDetalle:
               else ln.descripcion),
         nombre=ln.descripcion,
         porcentaje=ln.porcentaje,
+        comentarios=texto_comentarios(ln),
     )
+
+
+def texto_comentarios(ln: Linea) -> str:
+    """F-087: el comentario de la línea y, detrás, el de cada subfila de
+    vinculado que lo tenga, precedido de su tipo y su código, uno por
+    renglón. Los vacíos o solo con espacios no cuentan."""
+    partes = [ln.comentario.strip()] if (ln.comentario or "").strip() else []
+    for v in ln.vinculados:
+        texto = (v.comentario or "").strip()
+        if not texto:
+            continue
+        etiqueta = " ".join(
+            x for x in (v.tipo_res or v.tipo, v.cod) if x and x.strip())
+        partes.append(f"{etiqueta}: {texto}" if etiqueta else texto)
+    return "\n".join(partes)
 
 
 def _grupo(
