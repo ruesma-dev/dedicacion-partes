@@ -1,40 +1,40 @@
 # F-087 · Informe del implementer (`express`)
 
 ## Hecho
-La columna I del Excel (las tres hojas) pasa de «Observaciones» vacía a
-«Comentarios»: cada fila de obra lleva el comentario guardado de su línea
-(`Linea.comentario`) y, detrás, en la misma celda y un renglón por cada uno,
-los de sus subfilas de vinculados (`SubfilaVinculado.comentario`). Sin
-comentarios (y en la fila «SIN CARGA») la celda queda vacía; mismo ajuste de
-texto, dentro del autofiltro, sin combinar. Columnas A-H sin cambios.
+Columna I del Excel (Obras, Postventa, Detalle): «Observaciones» vacía pasa a
+«Comentarios». Cada fila de obra lleva el comentario de su línea y, detrás,
+un renglón por cada subfila de vinculado con comentario, como
+`«<tipo_res|tipo> <cod>: <texto>»` (p. ej. «Caja CJ01: tres viajes»; sin tipo
+ni código, el texto solo). `tipo_res` porque es lo legible que trae el
+cuadrante y `cod` porque distingue dos del mismo tipo. Vacíos o solo espacios
+no cuentan. Mismo ajuste, dentro del autofiltro, sin combinar; A-H iguales.
 
-Etiqueta del vinculado (elección): `«<tipo_res> <cod>: <comentario>»`, p. ej.
-«Caja CJ01: tres viajes»; si falta `tipo_res` se usa `tipo` (código de
-`auxrestip`), y si faltan los dos y el `cod`, va el texto solo. Se elige
-`tipo_res` porque es la descripción legible que ya trae el cuadrante y `cod`
-porque distingue dos vinculados del mismo tipo. Comentarios vacíos o solo con
-espacios no cuentan; se recortan los espacios de los lados.
-
-Fuera, a propósito: los comentarios de importes por % del mes del trabajador
-(`CuadranteTrabajador.importes`) no entran, no son de una obra (el test
-`_muestra` lleva uno en el trabajador SIN CARGA y su celda sale vacía).
+## Cambio pedido en human_review (2026-12-09)
+«ponlos en la primera fila, deben salir siempre los comentarios»: los de
+`CuadranteTrabajador.importes` van detrás de lo que ya lleve la PRIMERA fila
+del grupo del trabajador en cada hoja (también la «SIN CARGA»; quien sale en
+Obras y Postventa, en las dos). `ImporteMes` no trae `tipo_res`: etiqueta
+`«<tipo> <cod>: <texto>»` («KM VP01: visita a proveedor y obra»). En
+`contenido.py` (puro): `texto_comentarios_mes`, `_etiquetado` (compartida
+con los vinculados) y `_con_mes`, que se aplica en `_grupo`. Commit `b382510`.
 
 ## Ficheros
-- `services/dedicacion-api/infrastructure/excel/contenido.py`: campo
-  `LineaDetalle.comentarios` y función pura `texto_comentarios`; docstring.
-- `services/dedicacion-api/infrastructure/excel/exporter.py`: cabecera
-  «Comentarios», escribe `linea.comentarios` en I; docstring.
-- `services/dedicacion-api/README.md`: descripción del export.
-- Tests: cabecera esperada en `test_f040_excel.py`, `test_f045_excel_pestanas.py`,
-  `test_f076_excel_sin_resto.py`; nuevo `tests/test_f087_excel_comentarios.py`.
+- `services/dedicacion-api/infrastructure/excel/contenido.py`, `exporter.py`.
+- `services/dedicacion-api/README.md`, `docs/ARCHITECTURE.md` (línea `excel/`).
+- Tests: cabecera en `test_f040`, `test_f045`, `test_f076`; `test_f087_excel_comentarios.py`.
 
 ## Tests por `acceptance`
-- Cabecera «Comentarios» en las tres hojas → `test_f087_cabecera_comentarios_en_las_tres_hojas`.
-- Línea + vinculados, solo vinculado, solo línea, ninguno → `test_f087_linea_y_vinculados_en_orden_uno_por_renglon`, `test_f087_solo_vinculado_solo_linea_y_ninguno`, `test_f087_celdas_de_comentarios_por_hoja`.
-- SIN CARGA vacía, combinadas y resto de columnas igual → `test_f087_grupos_llevan_los_comentarios_y_sin_carga_vacio`, `test_f087_el_resto_de_columnas_no_cambia`, más los de F-045 R21 (celda vacía sin comentarios).
+- Cabecera y celdas por hoja → `test_f087_cabecera_comentarios_en_las_tres_hojas`, `test_f087_celdas_de_comentarios_por_hoja`.
+- Línea, vinculado, los dos, ninguno → `test_f087_linea_y_vinculados_en_orden_uno_por_renglon`, `test_f087_solo_vinculado_solo_linea_y_ninguno`.
+- Mes: con línea, sin comentario de línea, SIN CARGA, dos pestañas, vacío ignorado → `test_f087_comentarios_del_mes_con_etiqueta_sin_vacios`, `test_f087_grupos_mes_en_la_primera_fila_tambien_sin_carga`.
+- Resto de columnas y combinadas iguales → `test_f087_el_resto_de_columnas_no_cambia`.
+Las cuatro suites del Excel: 70 passed; `ruff` limpio en lo tocado.
 
 ## Salida de `init.sh`
-`ENTORNO LISTO` sin [KO] (api 2344 passed/47 skipped, más 1956 + 824 + 2364 passed). `PUERTA CARRIL`: 3/3 ficheros, 50/150 líneas. `PUERTA COBERTURA`: 100.0 % (12/12 líneas cambiadas). `PUERTA TAMAÑO` 40/40.
+Primera versión: `ENTORNO LISTO`, carril 3/3, cobertura 100 % (12/12).
+Ahora: **`PUERTA CARRIL` en rojo**, `python -m harness.carril`: «4 ficheros >
+tope 3». `docs/ARCHITECTURE.md` (commit del líder `0c7c907`) es el 4.º fichero
+que cuenta; ya salía del carril antes de este cambio. No se fuerza.
 
 ## Pendiente
-Nada. Commits `51d34e4` (código + tests ajustados) y `66c8f18` (tests nuevos).
+Decidir: subir el nivel de F-087 (salida que da la puerta) o sacar un fichero.
