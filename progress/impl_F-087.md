@@ -34,7 +34,7 @@ Fuera, a propósito: los comentarios de importes por % del mes del trabajador
 - SIN CARGA vacía, combinadas y resto de columnas igual → `test_f087_grupos_llevan_los_comentarios_y_sin_carga_vacio`, `test_f087_el_resto_de_columnas_no_cambia`, más los de F-045 R21 (celda vacía sin comentarios).
 
 ## Salida de `init.sh`
-PENDIENTE_INIT
+`ENTORNO LISTO` sin [KO] (api 2344 passed/47 skipped, más 1956 + 824 + 2364 passed). `PUERTA CARRIL`: 3/3 ficheros, 50/150 líneas. `PUERTA COBERTURA`: 100.0 % (12/12 líneas cambiadas). `PUERTA TAMAÑO` 40/40.
 
 ## Pendiente
 Nada. Commits `51d34e4` (código + tests ajustados) y `66c8f18` (tests nuevos).
