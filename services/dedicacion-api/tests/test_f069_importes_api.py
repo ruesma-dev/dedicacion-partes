@@ -160,14 +160,33 @@ def test_f069_r3_borrar_solo_el_del_vinculado_y_periodo():
         "%(vinculado_ide_1)s")
 
 
+class _SesionFielImportes(_Sesion):
+    """Doble fiel a la consulta de lectura (observación 3 de la review de
+    F-087): por cada fila guardada devuelve una tupla con lo que pide la
+    consulta, en su orden: la entidad `ImporteVinculadoORM` o la columna del
+    recurso por su nombre. Si la consulta cambia de columnas, la respuesta
+    cambia con ella, como en la base."""
+
+    def execute(self, stmt):
+        self.sentencias.append(stmt)
+        cols = stmt.column_descriptions
+        tuplas = [tuple(im if d["type"] is ImporteVinculadoORM
+                        else recurso[d["name"]] for d in cols)
+                  for im, recurso in self.filas]
+        return SimpleNamespace(all=lambda: tuplas)
+
+
 def test_f069_r3_lecturas_por_trabajador_y_del_periodo():
     f = ImporteVinculadoORM(periodo_id=3, vinculado_ide=20,
                             cantidad=Decimal("12.5"), copiado=True,
                             comentario=None)
-    s = _Sesion([(f, 5)])
+    s = _SesionFielImportes([(f, {"trabajador_ide": 5, "tipo": "VP",
+                                  "tipo_res": "Vehículo propio",
+                                  "cod": "VP01"})])
     repo = PgImporteRepository(s)
     esperado = {20: ImporteMes(vinculado_ide=20, cantidad=Decimal("12.5"),
-                               copiado=True)}
+                               copiado=True, tipo="VP",
+                               tipo_res="Vehículo propio", cod="VP01")}
     assert repo.de_trabajador(3, 5) == esperado
     assert "recurso_vinculado.trabajador_ide = " in _sql(s.sentencias[0])
     assert repo.del_periodo(3) == {5: esperado}

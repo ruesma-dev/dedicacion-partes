@@ -169,25 +169,46 @@ Commit `f3f861c`. Ficheros de producción nuevos en esta ronda:
 mes en la primera fila»: siguen valiendo.
 
 ## Salida de `init.sh`
-`bash harness/init.sh` (HEAD `47cfa99` + este informe): `ENTORNO LISTO`, sin [KO].
-- pytest con cobertura: `2344 passed, 47 skipped in 2023.39s`; api: `1957 passed in 204.53s`; front y transfer en verde (caché, sin cambios).
-- `PUERTA COBERTURA: 100.0% de 22 líneas cambiadas cubiertas (22/22, umbral 80%, nivel estandar)`.
-- `PUERTA TAMAÑO` impl 118/220; `PUERTA CARRIL: N/A (estandar)`; `CAPA E2E: N/A`.
+Vigente (ronda 2, HEAD `9b7b1ba`, la pasada que midió el reviewer en su tercera
+review): `ENTORNO LISTO`, sin [KO].
+- pytest con cobertura: `2344 passed, 47 skipped`; api: `1960 passed`; front y transfer en verde.
+- `PUERTA COBERTURA: 100.0% (30/30)`, umbral 80 %, nivel estandar.
+- `PUERTA TAMAÑO` impl 191/220; `PUERTA CARRIL: N/A (estandar)`; `CAPA E2E: N/A`.
+- Pasada de campaña (tras migrar el test de la observación 3): `ENTORNO
+  LISTO`, sin [KO]; raíz `2344 passed, 47 skipped in 2088.69s`; api `1960
+  passed in 293.70s`; COBERTURA 30/30; TAMAÑO impl 210/220. La primera
+  vuelta cayó en el intermitente conocido `test_f059_r9_timeout_mata_el_arbol…`
+  (falta `nieto.pid` con la máquina cargada; ya visto en F-078 y F-081; no lo
+  toca el diff): a solas, 2 de 3 en verde; la segunda vuelta, entera en verde.
+
+## Pasada de campaña (tras el APPROVED de la review 3)
+- `python -m harness.mutacion --feature F-087` (venv raíz) sobre `9b7b1ba`:
+  18 generados, 16 candidatos (uno por línea, sin muestreo: 16 <= tope 20),
+  **16 muertos, 0 supervivientes, 0 timeouts**, 1175 s con 4 workers.
+  Detalle en `progress/mutacion_F-087.md`. Sin supervivientes que analizar.
+  `models.py` y `repositories.py` no dan mutantes (firmas, columnas del
+  `select`, desempaquetados): declarado en ese informe con los tests que
+  los cubren.
+- Observación 1 de la review 3: «Salida de `init.sh`» y «Evidencias» puestas
+  con los números vigentes.
+- Observación 3: migrada. `test_f069_r3_lecturas_por_trabajador_y_del_periodo`
+  usa ahora `_SesionFielImportes` (en `test_f069_importes_api.py`), que
+  responde por `column_descriptions` como `_SesionFiel` y exige `tipo`,
+  `tipo_res` y `cod` en el `ImporteMes` leído. Solo tests: `74 passed`
+  (f069 + f087 ruta real, venv de la api).
 
 ## Pendiente
-- Campaña de mutación (informativa en `estandar`): no se lanza aquí; va en la
-  pasada de campaña tras el APPROVED del reviewer (`implementer.md`).
 - MANUAL del humano: bajar el Excel de un mes con comentarios desde la api
-  local de esta rama y mirar la columna I (ver `progress/current.md`).
+  local de esta rama y mirar la columna I (ver `progress/current.md`). Ojo
+  (observación 2 de la review 3): una cantidad del mes guardada de un
+  vinculado que ya no está en las líneas sale en el Excel y no en la app.
 - `azure-apps`: nada; su documento no describe las columnas del Excel.
 
 ## Evidencias
 | Evidencia | Valor |
 |---|---|
-| Tests ejecutados | 2344 passed / 47 skipped (con cobertura) + api 1957 passed; 0 fallos |
-| Cobertura de líneas cambiadas | 100,0 % (22/22), umbral 80 % |
-| Mutantes | pendiente de la pasada de campaña (informativa) |
-| Tiempo de la suite | 2023 s la pasada con cobertura (máquina compartida con otra suite); 204 s la de la api |
+| Tests ejecutados | 2344 passed / 47 skipped (con cobertura) + api 1960 passed; 0 fallos |
+| Cobertura de líneas cambiadas | 100,0 % (30/30), umbral 80 % |
+| Mutantes | 18 generados, 16 evaluados: 16 muertos, 0 supervivientes, 0 timeouts (informativa en `estandar`) |
+| Tiempo de la suite | 2089 s la raíz con cobertura; 294 s la api (máquina cargada) |
 | Capa e2e | N/A: ningún servicio declara el bloque e2e |
-
-**`init.sh` de la ronda 2** (lanzado por el líder: la sesión del implementer se cortó por un error de cuenta tras el commit `f3f861c`): `ENTORNO LISTO`, sin [KO]; `PUERTA COBERTURA` 100,0 % (30/30); `PUERTA TAMAÑO` impl 191/220.
