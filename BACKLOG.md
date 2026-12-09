@@ -3,7 +3,7 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **82 features**, 29 abiertas y 53 terminadas. Por columna: 0 en Review, 1 en Blocked, 0 en In progress, 0 en Spec aprobada, 5 en To do, 23 en Backlog y 53 en Done.
+Resumen: **83 features**, 30 abiertas y 53 terminadas. Por columna: 0 en Review, 1 en Blocked, 1 en In progress, 0 en Spec aprobada, 5 en To do, 23 en Backlog y 53 en Done.
 
 ## Review
 
@@ -17,7 +17,9 @@ _Nada esperando revisión._
 
 ## In progress
 
-_Ninguna feature en implementación._
+| # | Feature | La tiene | Prioridad | Rigor | Rama |
+|---|---|---|---|---|---|
+| F-087 | Excel de exportación: la columna «Observaciones» (vacía) pasa a «Comentarios» y lleva los comentarios guardados en la app | implementer | 1 | express | `feature/F-087-comentarios-en-el-excel` |
 
 ## Spec aprobada
 
@@ -120,6 +122,12 @@ _Ninguna feature con la spec lista._
 | F-030 | Incidencias en el cuadrante: texto en lugar del % con desplegable de las de partes (y dedicación por días) | sin fecha | sin anotar | 14 | critico |
 
 ## Detalle
+
+### F-087 · Excel de exportación: la columna «Observaciones» (vacía) pasa a «Comentarios» y lleva los comentarios guardados en la app
+
+estado **en curso** · prioridad 1 · rigor `express` · SDD no · rama `feature/F-087-comentarios-en-el-excel`
+
+Petición del humano el 2026-12-09 («hay un problema, cuando se extrae el excel no lleva los datos que hay en la app en comentarios. está la columna observaciones vacía. cámbiala por comentarios. prioridad 1»). CAUSA (leída por el líder): la columna I «Observaciones» del Excel nace vacía a propósito (F-045 D11 y R21, cuando la app no guardaba comentarios); desde F-069 la app guarda el comentario de cada línea (`Linea.comentario`, R9) y el de cada subfila de vinculado por obra (`SubfilaVinculado.comentario`), y el cuadrante que recibe `OpenpyxlExcelExporter.exportar` ya los trae, pero `contenido.py` no los pasa. LO APROBADO por el humano el 2026-12-09 (PARADA 1, respuesta a la pregunta del líder): la columna I se llama «Comentarios» en las tres hojas (Obras, Postventa y Detalle) y cada fila de obra lleva el comentario de la línea y, detrás, los de sus subfilas de vinculados en la misma celda (p. ej. «Caja: …»), opción «Línea + vinculados»; mismo ajuste de texto, dentro del autofiltro, sin combinar. Servicio: solo la api (`infrastructure/excel/contenido.py` y `exporter.py`); ni Sigrid, ni transfer, ni front. Rigor `express`. Prioridad 1 y «ya»: F-077 queda aparcada (`blocked` por decisión del humano, «Ya, aparcando F-077») mientras se hace esta.
 
 ### F-071 · Trabajador con alta o baja en el mes: el % a escribir se ajusta a la fracción del mes trabajada, con las fechas de Sesame/Cegid
 
