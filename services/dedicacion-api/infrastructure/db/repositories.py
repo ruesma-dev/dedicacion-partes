@@ -830,9 +830,13 @@ class PgVinculadoRepository:
 # ----------------------------------------------------------------------
 # Cantidades del mes de los vinculados por % (F-069)
 # ----------------------------------------------------------------------
-def _a_importe(f: ImporteVinculadoORM) -> ImporteMes:
-    # D19: una fila puede no tener cantidad (solo el comentario).
-    return ImporteMes(vinculado_ide=f.vinculado_ide,
+def _a_importe(f: ImporteVinculadoORM, tipo: str | None = None,
+               tipo_res: str | None = None,
+               cod: str | None = None) -> ImporteMes:
+    # D19: una fila puede no tener cantidad (solo el comentario). F-087: con
+    # el tipo y el código de su recurso, si la consulta los trae.
+    return ImporteMes(vinculado_ide=f.vinculado_ide, tipo=tipo,
+                      tipo_res=tipo_res, cod=cod,
                       cantidad=None if f.cantidad is None
                       else Decimal(f.cantidad),
                       copiado=bool(f.copiado), comentario=f.comentario)
@@ -862,7 +866,10 @@ class PgImporteRepository:
         self._s = session
 
     def _consulta(self, periodo_id: int) -> Any:
-        return (select(ImporteVinculadoORM, RecursoVinculadoORM.trabajador_ide)
+        # F-087: con tipo, tipo_res y cod del recurso (etiqueta del Excel).
+        return (select(ImporteVinculadoORM, RecursoVinculadoORM.trabajador_ide,
+                       RecursoVinculadoORM.tipo, RecursoVinculadoORM.tipo_res,
+                       RecursoVinculadoORM.cod)
                 .join(RecursoVinculadoORM, RecursoVinculadoORM.ide
                       == ImporteVinculadoORM.vinculado_ide)
                 .where(ImporteVinculadoORM.periodo_id == periodo_id)
@@ -872,12 +879,14 @@ class PgImporteRepository:
                       ) -> dict[int, ImporteMes]:
         filas = self._s.execute(self._consulta(periodo_id).where(
             RecursoVinculadoORM.trabajador_ide == trabajador_ide)).all()
-        return {f.vinculado_ide: _a_importe(f) for f, _ in filas}
+        return {f.vinculado_ide: _a_importe(f, *rv) for f, _, *rv in filas}
 
     def del_periodo(self, periodo_id: int) -> dict[int, dict[int, ImporteMes]]:
         out: dict[int, dict[int, ImporteMes]] = {}
-        for f, trabajador in self._s.execute(self._consulta(periodo_id)).all():
-            out.setdefault(trabajador, {})[f.vinculado_ide] = _a_importe(f)
+        for f, trabajador, *rv in self._s.execute(
+                self._consulta(periodo_id)).all():
+            out.setdefault(trabajador, {})[f.vinculado_ide] = _a_importe(
+                f, *rv)
         return out
 
     def guardar(self, periodo_id: int, importe: ImporteMes,

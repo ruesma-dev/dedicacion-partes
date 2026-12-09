@@ -124,9 +124,9 @@ def texto_comentarios(ln: Linea) -> str:
 def texto_comentarios_mes(fila: CuadranteTrabajador) -> str:
     """F-087 (human_review): los comentarios de las cantidades del mes del
     trabajador (`importes`), con la misma etiqueta, uno por renglón.
-    `ImporteMes` no trae `tipo_res`: la etiqueta es su `tipo`."""
+    Misma etiqueta que los vinculados: `tipo_res`, o `tipo` si falta."""
     return "\n".join(
-        p for p in (_etiquetado(i.tipo, i.cod, i.comentario)
+        p for p in (_etiquetado(i.tipo_res or i.tipo, i.cod, i.comentario)
                     for i in fila.importes) if p)
 
 

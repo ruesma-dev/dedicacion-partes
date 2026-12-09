@@ -639,8 +639,9 @@ def exportar(
 ) -> Response:
     filtro = _filtro(contenedor, empresa)
     with contenedor.uow() as uow:
-        cuadrante = ObtenerCuadrante().ejecutar(uow, anio, mes, filtro,
-                                                usuario=usuario)
+        # F-087: todos los comentarios del mes, haya subfilas o no.
+        cuadrante = ObtenerCuadrante().ejecutar(
+            uow, anio, mes, filtro, usuario=usuario, todos_los_importes=True)
     contenido = contenedor.exporter.exportar(cuadrante.periodo, cuadrante.filas)
     plantilla = cargar_config()["export"]["nombre_fichero"]
     nombre = plantilla.format(anio=anio, mes=mes, empresa=cuadrante.empresa)
