@@ -1418,9 +1418,10 @@
       "acceptance": [
         "`bash harness/init.sh` en verde; review APROBADA contra `CHECKPOINTS.md`.",
         "En las tres hojas del Excel la cabecera de la columna I es «Comentarios» y cada fila de obra lleva el comentario guardado de su línea y, detrás, los de sus subfilas de vinculados; sin comentarios, la celda queda vacía.",
-        "Una fila «SIN CARGA» y las celdas combinadas del grupo siguen como antes; el resto de columnas no cambia."
+        "Los comentarios guardados de las cantidades del mes del trabajador (p. ej. el km) salen en la columna I de la primera fila de su grupo en cada hoja, también en la fila «SIN CARGA», con la misma etiqueta «<tipo_res|tipo> <cod>: <texto>» que los de los vinculados, probado con datos tal como los entrega la ruta real del export (repositorio), no montados a mano.",
+        "Las celdas combinadas del grupo y las columnas A-H no cambian; la fila «SIN CARGA» solo gana en la columna I los comentarios del mes del trabajador, si los tiene."
       ],
-      "status": "in_review",
+      "status": "in_progress",
       "sdd": false,
       "rigor": "estandar",
       "priority": 1,
