@@ -1420,7 +1420,7 @@
         "En las tres hojas del Excel la cabecera de la columna I es «Comentarios» y cada fila de obra lleva el comentario guardado de su línea y, detrás, los de sus subfilas de vinculados; sin comentarios, la celda queda vacía.",
         "Una fila «SIN CARGA» y las celdas combinadas del grupo siguen como antes; el resto de columnas no cambia."
       ],
-      "status": "in_progress",
+      "status": "in_review",
       "sdd": false,
       "rigor": "express",
       "priority": 1,
