@@ -2,7 +2,10 @@
 """Tests offline de F-087: la columna I del Excel se llama «Comentarios» y
 lleva el comentario guardado de cada línea (`Linea.comentario`, F-069 R9) y,
 detrás, los de sus subfilas de vinculados (`SubfilaVinculado.comentario`),
-uno por renglón y cada vinculado como «<tipo_res o tipo> <cod>: …».
+uno por renglón y cada vinculado como «<tipo_res o tipo> <cod>: …». Los de
+las cantidades del mes del trabajador (`CuadranteTrabajador.importes`) van
+detrás, en la primera fila de su grupo en cada hoja, también en la «SIN
+CARGA» (cambio pedido en human_review, 2026-12-09).
 
 Dos niveles, como F-045 y F-076: contenido (`texto_comentarios` y los
 grupos) y libro (exportador releído con openpyxl). Nombres inventados; sin
@@ -24,6 +27,7 @@ from infrastructure.excel.contenido import (
     grupos_detalle,
     grupos_pestana,
     texto_comentarios,
+    texto_comentarios_mes,
 )
 from infrastructure.excel.exporter import OpenpyxlExcelExporter
 from openpyxl import load_workbook
@@ -37,6 +41,11 @@ _FURGO = SubfilaVinculado(vinculado_ide=2, tipo="VE", tipo_res=None,
                           cod="VE07", comentario="ida y vuelta")
 _SIN = SubfilaVinculado(vinculado_ide=3, tipo="TF", tipo_res="Teléfono",
                         cod="TF02", comentario="   ")
+_VP = ImporteMes(vinculado_ide=7, tipo="KM", cod="VP01", unidad="km",
+                 cantidad=Decimal(120), comentario=" visita a proveedor y obra")
+_VACIO = ImporteMes(vinculado_ide=8, tipo="CO", cod="CO02", comentario="  ")
+_PEAJE = ImporteMes(vinculado_ide=9, tipo="CO", cod="CO01", comentario="peaje")
+_MES_ALFA = "KM VP01: visita a proveedor y obra"
 
 
 def _con(linea, comentario=None, vinculados=()):
@@ -44,26 +53,34 @@ def _con(linea, comentario=None, vinculados=()):
                                vinculados=tuple(vinculados))
 
 
+def _con_mes(fila, *importes):
+    return dataclasses.replace(fila, importes=tuple(importes))
+
+
 def _muestra() -> list[CuadranteTrabajador]:
-    """Línea con comentario y vinculados; solo vinculado; solo línea;
-    ninguno (con un vinculado sin comentario); postventa con comentario;
-    y un trabajador sin líneas (SIN CARGA)."""
+    """ALFA: línea con comentario y vinculados; solo vinculado; solo línea;
+    ninguno (con un vinculado sin comentario); y comentarios del mes (uno
+    vacío). BETA: postventa con comentario, sin mes. DELTA: obra sin
+    comentario y postventa con él, y mes (sale en las dos pestañas). GAMMA:
+    sin líneas (SIN CARGA) y con mes."""
     return [
-        _fila(1, "ALFA PRUEBA UNO",
+        _con_mes(_fila(1, "ALFA PRUEBA UNO",
               _con(_linea("0101", "Obra Ficticia Norte", "40"),
                    "revisar horas", [_CAJA, _SIN, _FURGO]),
               _con(_linea("0102", "Obra Ficticia Sur", "30"),
                    None, [_SIN, _CAJA]),
               _con(_linea("0103", "Obra Ficticia Este", "20"), "solo línea"),
               _con(_linea("0104", "Obra Ficticia Oeste", "10"), "  ",
-                   [_SIN])),
+                   [_SIN])), _VP, _VACIO),
         _fila(2, "BETA PRUEBA DOS",
               _con(_linea("0702", "Hotel Inventado", "100", postventa=True),
                    "garantía")),
-        CuadranteTrabajador(
-            trabajador=_fila(3, "GAMMA PRUEBA TRES").trabajador, lineas=[],
-            importes=(ImporteMes(vinculado_ide=9, tipo="KM",
-                                 cantidad=Decimal(5), comentario="no va"),)),
+        _con_mes(_fila(4, "DELTA PRUEBA CUATRO",
+                       _linea("0105", "Obra Ficticia Centro", "60"),
+                       _con(_linea("0703", "Hotel Soñado", "40",
+                                   postventa=True), "humedad")),
+                 _PEAJE),
+        _con_mes(_fila(3, "GAMMA PRUEBA TRES"), _VP, _PEAJE),
     ]
 
 
@@ -94,14 +111,28 @@ def test_f087_vinculado_sin_tipo_ni_codigo_solo_el_texto():
     assert texto_comentarios(ln) == "suelto"
 
 
-def test_f087_grupos_llevan_los_comentarios_y_sin_carga_vacio():
+def test_f087_comentarios_del_mes_con_etiqueta_sin_vacios():
+    filas = _muestra()
+    assert texto_comentarios_mes(filas[0]) == _MES_ALFA
+    assert texto_comentarios_mes(filas[1]) == ""
+    assert texto_comentarios_mes(filas[3]) == (
+        f"{_MES_ALFA}\nCO CO01: peaje")
+
+
+def test_f087_grupos_mes_en_la_primera_fila_tambien_sin_carga():
     detalle = grupos_detalle(_muestra(), "Postv-")
-    assert [ln.comentarios for ln in detalle[0].lineas][2] == "solo línea"
+    assert [ln.comentarios for ln in detalle[0].lineas] == [
+        "revisar horas\nCaja CJ01: tres viajes\nVE VE07: ida y vuelta\n"
+        + _MES_ALFA, "Caja CJ01: tres viajes", "solo línea", ""]
     assert detalle[1].lineas[0].comentarios == "garantía"
-    assert detalle[2].estado == "SIN CARGA"
-    assert detalle[2].lineas[0].comentarios == ""
+    assert [ln.comentarios for ln in detalle[2].lineas] == [
+        "CO CO01: peaje", "humedad"]
+    assert detalle[3].estado == "SIN CARGA"
+    assert detalle[3].lineas[0].comentarios == f"{_MES_ALFA}\nCO CO01: peaje"
     postv = grupos_pestana(_muestra(), "Postv-", postventa=True)
-    assert postv[0].lineas[0].comentarios == "garantía"
+    assert [g.lineas[0].comentarios for g in postv] == [
+        "garantía", "humedad\nCO CO01: peaje",
+        f"{_MES_ALFA}\nCO CO01: peaje"]
 
 
 # ----------------------------------------------------------------------
@@ -119,15 +150,13 @@ def test_f087_cabecera_comentarios_en_las_tres_hojas():
 
 def test_f087_celdas_de_comentarios_por_hoja():
     libro = _libro()
-    esperado_obras = [
-        "revisar horas\nCaja CJ01: tres viajes\nVE VE07: ida y vuelta",
-        "Caja CJ01: tres viajes", "solo línea", None,
-        None,   # GAMMA: SIN CARGA
-    ]
+    alfa = ["revisar horas\nCaja CJ01: tres viajes\nVE VE07: ida y vuelta\n"
+            + _MES_ALFA, "Caja CJ01: tres viajes", "solo línea", None]
+    gamma = f"{_MES_ALFA}\nCO CO01: peaje"   # SIN CARGA, en las tres
     esperado = {
-        "Obras": esperado_obras,
-        "Postventa": ["garantía", None],
-        "Detalle": esperado_obras[:4] + ["garantía", None],
+        "Obras": alfa + ["CO CO01: peaje", gamma],
+        "Postventa": ["garantía", "humedad\nCO CO01: peaje", gamma],
+        "Detalle": alfa + ["garantía", "CO CO01: peaje", "humedad", gamma],
     }
     for nombre, valores in esperado.items():
         hoja = libro[nombre]
@@ -144,8 +173,8 @@ def test_f087_celdas_de_comentarios_por_hoja():
 
 def test_f087_el_resto_de_columnas_no_cambia():
     """Mismo libro sin comentarios: columnas A-H idénticas."""
-    sin = [dataclasses.replace(f, lineas=[_con(ln) for ln in f.lineas])
-           for f in _muestra()]
+    sin = [dataclasses.replace(f, lineas=[_con(ln) for ln in f.lineas],
+                               importes=()) for f in _muestra()]
     con_libro = _libro()
     sin_libro = load_workbook(io.BytesIO(
         OpenpyxlExcelExporter().exportar(_PERIODO, sin)))

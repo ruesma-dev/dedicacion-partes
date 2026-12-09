@@ -19,8 +19,9 @@ Tres hojas:
 Las tres acaban en la columna I «Comentarios» (F-087; antes «Observaciones»,
 vacía, F-045 D11): una celda por fila de datos, sin combinar, con ajuste de
 texto y dentro del autofiltro, con los comentarios guardados en la app de
-esa línea y de sus vinculados (el texto lo arma `contenido.py`). Sin
-comentarios, y en la fila «SIN CARGA», la celda queda vacía.
+esa línea y de sus vinculados y, en la primera fila de cada trabajador
+(también la «SIN CARGA»), los de sus cantidades del mes (el texto lo arma
+`contenido.py`). Sin comentarios, la celda queda vacía.
 
 Lo que se escribe sale de `contenido.py`; aquí solo se pinta.
 """
