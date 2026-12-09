@@ -186,7 +186,9 @@ Ya con F-053 en `dev`, desde la copia principal. `OBRA_PRUEBAS_FORZAR=false` sol
 - **M5:** el preflight real (SOLO LECTURA) quedó hecho en la prueba de humo del 2026-12-05; falta verlo en la app desplegada (lo hace el humano).
 - **M6:** el humano dice que el parte de diciembre «es el que has encontrado» (el PT26/00109). Preflight real SOLO LECTURA de un
   trabajador normal (1079538) al 65 % en GG en 12/2026: **omitido**, «el único parte En registro de la obra GG en 12/2026 es el de
-  delegación PT26/00109: no se registra en él ni se crea otro» (R22). Pendiente de decisión del humano. Antes: **NO ENCONTRADO** el 2026-12-07 pese a que el humano lo dio por creado: en GG (empresa 1) solo hay de 2026 los mensuales de enero a
+  delegación PT26/00109: no se registra en él ni se crea otro» (R22). **CERRADA por el humano el 2026-12-09 («ok»):** comportamiento aceptado. Los delegados y sus vinculados van al PT26/00109; los
+  trabajadores normales de GG en diciembre esperan al mensual de diciembre, que Administración crea cada mes (PT25/00473 en 2025,
+  PT26/00429 en noviembre). Que el transfer lo cree él, solo con una mejora aparte que cambie R22. Antes: **NO ENCONTRADO** el 2026-12-07 pese a que el humano lo dio por creado: en GG (empresa 1) solo hay de 2026 los mensuales de enero a
   noviembre y el PT26/00109; ningún parte de diciembre aparte.
 - **Vinculados de los delegados (2026-12-07, a petición del humano: «también los recursos derivados»):** preflight real SOLO LECTURA
   (`OBRA_PRUEBAS_FORZAR=false` solo en ese proceso, sin `ejecutar`) de 537323 al 25 % en la 0702 con sus cuatro vinculados (gasoil
