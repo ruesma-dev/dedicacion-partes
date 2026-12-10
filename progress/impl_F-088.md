@@ -32,32 +32,21 @@ Spec aprobada el 2026-12-10 (D1-D7 en la (a)). Rama
   T5-T6 (juntas: comparten fichero de tests y arnés), `ce370f6` T7-T8.
 
 ## Decisiones de diseño
-1. **Guarda `typeof descargarExcelRegistro === "function"`** en
-   `registroEjecutar` (el patrón de `pintarBotonRegistro`): los arneses node de
-   antes (`hotfix`, `f054`, `f078`…) cargan `registroEjecutar` sin la descarga
-   y siguen idénticos, sin una petición de más en su `fetch`. Además, un
-   `try/catch` alrededor de la llamada: ni un error síncrono para `ejecutar`.
-2. **La ruta valida el cuerpo antes de abrir la base** (`validar_cuerpo` en la
-   ruta; el caso vuelve a validar, es barato): R10 pide 422 «sin abrir la
-   `uow`» y la `uow` la abre la ruta.
-3. `EnvioDelRegistro.ejecutar` devuelve `ResultadoEnvio` (un `NamedTuple`,
-   o sea una tupla) con un cuarto campo `pruebas` (R21), en vez de la tupla de
-   tres del design: así la ruta no mira el cuerpo.
-4. Fila de incidencia `CI*` en «Se envía a registrar»: «Qué se hará» lleva las
-   líneas unidas por « · » (R13) y «Aviso / motivo» la incidencia («V
-   Vacaciones del 3 al 7» o «incidencia N»); Cód. hora, el código de la
-   incidencia; Parte, los de sus líneas sin repetir. En «Incidencias» (f) el
-   Motivo es «<incidencia>: <líneas>», el texto del design.
-5. Cierre en «Se envía»: «Aviso / motivo» = «racha iniciada el dd/mm (parte
-   P)». Las `rachas` no salen en «Se envía» (R11-R14 no las nombran): sus
-   avisos van a «Incidencias» (h), uno por aviso.
-6. En «Incidencias», los vinculados (d) van tras las acciones de la obra, en
-   el orden del `pf`, todos (también uno sin acción); en «Se envía», detrás de
-   su acción (R12), como el modal.
-7. `can` solo números (`int`/`float`, no `bool` ni texto); destino ausente,
-   celda vacía (R20). Un no-lista donde va una lista de la obra, 422 (R10
-   habla de elementos; la lista entera mal formada se trata igual).
-8. `URL.revokeObjectURL` justo tras `click()` (design §6), sin temporizador.
+1. Guarda `typeof descargarExcelRegistro === "function"` y `try/catch` en
+   `registroEjecutar` (patrón de `pintarBotonRegistro`): los arneses node de
+   antes siguen idénticos y ni un error síncrono para `ejecutar`.
+2. La ruta valida el cuerpo antes de abrir la base (R10: 422 sin `uow`).
+3. `EnvioDelRegistro.ejecutar` devuelve `ResultadoEnvio` (`NamedTuple`) con
+   un cuarto campo `pruebas` (R21): la ruta no mira el cuerpo.
+4. `CI*` en «Se envía»: «Qué se hará» = líneas por « · », «Aviso / motivo» =
+   la incidencia, Cód. hora = su código, Parte = las de sus líneas sin repetir.
+   En «Incidencias» (f), «<incidencia>: <líneas>».
+5. Cierre en «Se envía»: «racha iniciada el dd/mm (parte P)»; los avisos de
+   `rachas` solo en «Incidencias» (h), uno por aviso.
+6. Vinculados: en «Incidencias» (d) tras las acciones de la obra; en «Se
+   envía», detrás de su acción (R12), como el modal.
+7. `can` solo `int`/`float`; destino ausente, vacío; una lista de la obra que
+   no es lista, 422. `URL.revokeObjectURL` justo tras `click()`.
 
 ## Fase RED (trazas reales)
 T1 — `.venv/Scripts/python -m pytest tests/test_f088_envio_registro.py -k "r11 or r12 or r13 or r14 or r15 or r16 or r19 or r20" -q`:
@@ -111,31 +100,24 @@ E         At index 0 diff: 'ejecutar' != 'excel'
 `26 passed in 6.36s`.
 
 ## Tests por requisito
-- R1-R7 (front): `r1_r2_…`, `r1_sin_empresa…`, `r3_*` (3), `r4_ejecutar_no_espera…`
-  y la matriz `r4_el_desenlace…` (12), `r5_*` (2), `r6_*` (4), `r7_el_pie…`.
-- R8 `test_f088_r8_*` (6: nombre con empresa del query y por defecto, modo
-  pruebas, hora de Madrid, clave de config, `Contenedor`, `tzdata`); R9
-  `test_f088_r9_…` (estático) y `_sin_tocar_nada` en todas las rutas (cero
-  llamadas al registro, cero `commit`); R10 17 cuerpos malos (+6 tipos raros, ronda 2) ⇒ 422 sin abrir
-  la `uow`, nulos/desconocidos ⇒ 200, periodo inexistente ⇒ 404.
-- R11-R16, R19-R20: 16 tests de `filas_envio`; R17-R18: 13 de
-  `filas_incidencias` (a-j, lo que no entra, orden, Confirmada, incompletos);
-  R21-R22: 4 del libro; R24: `test_f088_r24_el_endpoint_en_los_tres_documentos`.
-- R23: **lista de tests cambiados: ninguno** (`git diff 5ae0bae -- '*/tests/'`
-  solo añade los dos ficheros nuevos). Suite del front entera: `850 passed`;
-  suite de la api entera: `2020 passed` (antes de T7; tras T7, +1).
+- R1-R7 (front, 26): `r1_r2_…`, `r3_*`, `r4_*` (matriz de desenlaces, 12),
+  `r5_*`, `r6_*`, `r7_el_pie…`. R8 `r8_*` (6); R9 `r9_…` y `_sin_tocar_nada`
+  en todas las rutas; R10 cuerpos malos y tipos raros ⇒ 422 sin `uow`,
+  nulos/desconocidos/`{}` ⇒ 200, periodo inexistente ⇒ 404.
+- R11-R16, R19-R20 sobre `filas_envio`; R17-R18 sobre `filas_incidencias`
+  (a-j, lo que no entra, orden, Confirmada, Parte); R21-R22 el libro; R24
+  los tres documentos.
+- R23: **tests cambiados de otras features: ninguno** (`git diff 8974e7c --
+  '*/tests/'` solo toca los dos ficheros nuevos de F-088).
 
 ## Salida de `init.sh`
-Ronda 1 (HEAD `6f93b6b`): verde, 0 `[KO]`. Ronda 2, `bash harness/init.sh` en
-HEAD `b80b2f3`: **1 `[KO]`, ajeno al código**: `PUERTA TAMAÑO: … requirements.md:
-154 líneas > tope 150`, por la enmienda de R16 que el líder escribió en
-`6b3f7a7` (+5 líneas). El implementer no reescribe la spec: queda para el
-líder (por eso esta ronda se devuelve `blocked`). Lo demás, en verde:
-- Raíz `2344 passed, 47 skipped in 943.71s`; api `2029 passed in 185.67s`
-  (sin caché); front y transfer en verde (caché: no han cambiado).
-- `PUERTA COBERTURA: 100.0% de 414 líneas cambiadas cubiertas (414/414, umbral 80% (global), nivel estandar)`
-- `PUERTA CARRIL: N/A`; `CAPA E2E: N/A`; avisos previos: F-071 `blocked`, ruff
-  460 (deuda previa; los dos ficheros de F-088 solo con el `I001` de antes).
+Ronda 3, `bash harness/init.sh` en HEAD `793ef59`: **verde, 0 `[KO]`**.
+Raíz `2344 passed, 47 skipped in 2159.85s`; api `2030 passed in 384.44s`;
+front y transfer en verde (caché). `PUERTA COBERTURA: 100.0% de 415 líneas
+cambiadas cubiertas (415/415, umbral 80% (global), nivel estandar)`; `PUERTA
+TAMAÑO` dentro; `PUERTA CARRIL: N/A`; `CAPA E2E: N/A`. Avisos previos: F-071
+`blocked`, ruff 460 (deuda previa). Rondas 1 y 2: verde (la 2, salvo la
+PUERTA TAMAÑO de `requirements.md`, que compactó el líder).
 
 ## Verificaciones MANUAL pendientes
 T9 (M1, humano), local y en modo pruebas, pasos exactos en `tasks.md` T9:
@@ -149,10 +131,10 @@ siempre. Anotar si el navegador pide permiso de descargas automáticas
 - Lo realmente escrito en Sigrid, la copia en la nube y el segundo plano:
   F-073.
 - Push de la rama y de `azure-apps` (`9528210`): del humano.
-- Campaña de mutación (informativa en `estandar`): la pide el líder tras la
-  review.
 - Ruff: los ficheros nuevos, limpios; en `routes.py` queda el `B008` del
-  `Body(...)` (mismo patrón que las rutas de registro de antes).
+  `Body(...)` (mismo patrón que las rutas de registro de antes). Dos líneas
+  de 80-81 caracteres en `envio_registro.py` (139 y 621), no señaladas por
+  la review: sin tocar.
 
 ## Ronda 2 (tras la review 1, CHANGES_REQUESTED)
 Commits: `14c3d64` T12, `73c1141` T13, `b80b2f3` T14 (tareas nuevas en
@@ -206,13 +188,31 @@ E         At index 0 diff: ('0101', '', '') != ('0101', '', 'PT/0001 · PV/0002'
   `6 failed, 63 deselected, 1 warning in 11.27s`.
 Verde: archivo entero `69 passed`.
 
+## Ronda 3 (tras la review 2, APPROVED)
+Commits `033741f` T15, `793ef59` T16, `8493a63` (tests de la campaña),
+`e1b9d40` (informe de mutación). Producción: solo `envio_registro.py`.
+- **T15 (enmienda de R16 en R18, «Sí, también ahí»).** `_fila_accion` recibe
+  la Parte: `_partes_obra(o)` para las acciones de trabajador; los vinculados,
+  su `parte_cod` (sin cambio). RED con los dobles publicados (`_accion`,
+  `_vinculado`, `_parte`), `-k r18_parte`:
+```
+E         At index 0 diff: ('0101', 'Omitida', '', '') != ('0101', 'Omitida', '', 'PT/0001 · PV/0002')
+FAILED tests/test_f088_envio_registro.py::test_f088_r18_parte_de_las_acciones_desde_obra_partes
+1 failed, 69 deselected in 37.88s
+```
+  Verde: archivo entero `70 passed`.
+- **T16 (observación 1).** La llamada a `FilaIncidencia` de «Incidencia no se
+  escribe», partida en dos líneas como las demás; `70 passed`.
+- **Campaña** (abajo): los supervivientes 1 y 2 eran huecos reales; dos tests
+  nuevos los matan, reproducido a mano con cada mutante aplicado (422 ≠ 200;
+  «55, %»). El 3, equivalente. Detalle en `progress/mutacion_F-088.md`.
+
 ## Evidencias
 | Evidencia | Valor |
 |---|---|
-| Tests nuevos | api 69 (61 + 8 de la ronda 2) + front 26 = 95, todos `passed` |
-| Suites | ronda 2: raíz `2344 passed, 47 skipped` (943,7 s); api `2029 passed` (185,7 s); front `850 passed` (247,2 s, ronda 1, sin cambios) |
-| Cobertura de los módulos nuevos | `application/envio_registro.py` 100 % (329 sentencias), `infrastructure/excel/envio_registro.py` 100 % (48), con `coverage run` solo sobre el test de F-088 |
-| Cobertura de líneas cambiadas | 100,0 % (414/414) en la ronda 2, `PUERTA COBERTURA` de `init.sh` |
-| Mutación | no lanzada: la pide el líder tras la review (informativa en `estandar`) |
-| Capa e2e | N/A (`CAPA E2E: N/A`, ningún servicio declara el bloque e2e) |
+| Tests nuevos | api 72 + front 26 = 98, todos `passed` |
+| Suites | ronda 3: raíz `2344 passed, 47 skipped` (2159,9 s, máquina cargada); api `2030 passed` (384,4 s, en `793ef59`); front `850 passed` (sin cambios) |
+| Cobertura de líneas cambiadas | 100,0 % (415/415), `PUERTA COBERTURA` de `init.sh` |
+| Mutación (informativa) | `python -m harness.mutacion --feature F-088` en `793ef59`: 212 generados, 124 candidatos (uno por línea), 20 evaluados (semilla 20260820): **17 muertos, 3 supervivientes, 0 timeouts**, 1764,9 s, 4 workers. Supervivientes: 2 huecos cerrados con test (`8493a63`), 1 equivalente. Ficheros sin mutantes (`errors.py`, `deps.py`, `routes.py`): declarados |
+| Capa e2e | N/A (`CAPA E2E: N/A`) |
 | JS | sin cobertura ni mutación de líneas (no es Python): lo cubren los 26 tests node con el código real |
