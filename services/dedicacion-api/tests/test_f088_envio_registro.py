@@ -192,6 +192,16 @@ def _linea_inc(id_: int, rol: str, accion: str, fec: int, **kw) -> dict:
             | ({"ajena": True} if a["ajena"] else {}))
 
 
+def _parte(cod: str | None, **kw) -> dict:
+    """`asdict(ParteDestino)` (lo que publica `partes` el transfer)."""
+    base = {"ano": 2026, "mes": 10, "obra_cod": "0101", "existe": True,
+            "ide": 3001, "cod": cod, "creado": False, "estado": 1,
+            "complementario": False, "cerrados": [], "del_periodo": [],
+            "aviso": None, "delegacion": False}
+    base.update(kw)
+    return base
+
+
 def _racha(id_: int, **kw) -> dict:
     """`asdict(RachaResumen)`."""
     base = {"id": id_, "papel": "abre", "inicio_fec": None,
@@ -317,6 +327,28 @@ def test_f088_r16_columnas_en_orden():
         "Parte", "Aviso / motivo", "Confirmación"]
 
 
+def test_f088_r16_parte_de_las_acciones_desde_obra_partes():
+    """Enmienda de R16 (2026-12-10): la `AccionLinea` no trae el parte; la
+    columna «Parte» de las acciones de trabajador son los `cod` de
+    `obra.partes`, sin repetir y unidos por « · ». Los vinculados, el suyo."""
+    pf = {"obras": [_obra(OBRA_A, partes=[
+        _parte("PT/0001"), _parte(None, existe=False),
+        _parte("PV/0002", obra_cod="9101"), _parte("PT/0001", mes=9),
+    ], acciones=[
+        _accion(1, nombre="ALFA PRUEBA UNO"),
+        _accion(2, "omitir", nombre="BETA PRUEBA DOS", motivo="sin hora"),
+    ], vinculados=[
+        _vinculado(1, 802, tipo="VEH", cod="V09", parte_cod="PT/7"),
+    ]), _obra(OBRA_B, acciones=[_accion(3, nombre="ALFA PRUEBA UNO")])]}
+    filas = _envio(pf)
+    assert [(f.obra_cod, f.vinculado, f.parte) for f in filas] == [
+        ("0101", "", "PT/0001 · PV/0002"),
+        ("0101", "VEH V09", "PT/7"),
+        ("0101", "", "PT/0001 · PV/0002"),
+        ("0202", "", ""),
+    ]
+
+
 def test_f088_r12_vinculados_detras_de_su_accion():
     pf = {"obras": [_obra(OBRA_A, acciones=[
         _accion(1, nombre="ALFA PRUEBA UNO"),
@@ -389,6 +421,7 @@ def test_f088_r20_los_dobles_tienen_la_forma_que_publica_el_transfer():
     assert list(_conflicto("k", 14, vinculado={"tipo": "VEH"})) == (
         _campos_transfer(_MODELOS, "Conflicto"))
     assert "vinculado" not in _conflicto("k", 14)
+    assert list(_parte("P")) == _campos_transfer(_MODELOS, "ParteDestino")
     # Lo que filtra el adaptador: ni `recurso_ide` ni `destino` en las `CI*`.
     assert set(CLAVES_INCIDENCIA) >= {"id", "rol", "accion", "hora_codigo"}
     assert not {"recurso_ide", "destino"} & set(CLAVES_INCIDENCIA)

@@ -373,6 +373,18 @@ def _partes(lineas: Iterable[Mapping]) -> str:
     return ", ".join(vistos)
 
 
+def _partes_obra(o: Mapping) -> str:
+    """Enmienda de R16 (2026-12-10): la «Parte» de una acción de trabajador,
+    que no trae el parte: los `cod` de `obra.partes`, sin repetir, unidos
+    por « · »."""
+    vistos: list[str] = []
+    for p in _lista(o, "partes"):
+        cod = _txt(p.get("cod"))
+        if cod and cod not in vistos:
+            vistos.append(cod)
+    return " · ".join(vistos)
+
+
 def _quien_sobrante(s: Mapping, nombres: Mapping[int, str]) -> tuple[str, str]:
     v = s.get("vinculado")
     if isinstance(v, Mapping):
@@ -419,13 +431,13 @@ def _envio_obra(o: Mapping, pisar: set[str], nombres: Mapping[int, str],
                           "", "", _txt(o.get("error")), "")]
     filas: list[FilaEnvio] = []
     vinculados = _lista(o, "vinculados")
+    partes = _partes_obra(o)
     for a in _lista(o, "acciones"):
         filas.append(FilaEnvio(
             cod, nombre, _quien(a, nombres), "", _destino(a.get("destino")),
             _QUE_ACCION.get(a.get("accion"), _txt(a.get("accion"))),
             _num(a.get("can")), _txt(a.get("hora_codigo")),
-            _txt(a.get("partida_cod")), _txt(a.get("partida_origen")),
-            _txt(a.get("parte_cod")),
+            _txt(a.get("partida_cod")), _txt(a.get("partida_origen")), partes,
             _txt(a.get("aviso") or a.get("motivo")),
             _confirmacion(_conflictos_de(o, a.get("registro_id"), None),
                           pisar)))
