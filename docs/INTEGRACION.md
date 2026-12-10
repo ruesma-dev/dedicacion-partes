@@ -296,6 +296,18 @@ resultado de cada uno y el resumen. Escribe solo en la base `dedicacion`:
 **no llama al transfer ni a `sigrid-api`**. Interna como las demás. La regla
 está en `docs/ARCHITECTURE.md#regla-completar`.
 
+Desde F-088 la api sirve además, **solo para el front**, `POST
+/api/v1/periodos/{anio}/{mes}/registro/enviado.xlsx` (`{preflight,
+pisar_claves, cero_claves}`: lo que tiene la ventana «Registrar en Sigrid»,
+con el mismo parámetro `empresa`). Devuelve un Excel con las hojas
+«Incidencias» y «Se envía a registrar» y nombre
+`registro_sigrid_AAAAMM_empN_AAAAMMDD-HHMMSS.xlsx` (hora de Madrid): lo
+pedido, no el resultado en Sigrid. Solo lo pinta: **no escribe** (ni en
+Sigrid ni en la base `dedicacion`), **no llama al transfer ni a
+`sigrid-api`** y no repite el preflight; solo lee de la base los nombres de
+los trabajadores y las incidencias del mes. Cuerpo que no vale, 422. Interna
+como las demás.
+
 Desde F-046, `POST /api/v1/periodos/{anio}/{mes}/cerrar` y `…/reabrir`
 (**solo para el front**, internas como las demás) solo los atiende la api si
 el `X-Usuario` está en `USUARIOS_CIERRE_PERIODO` (§3); al resto responde

@@ -76,7 +76,7 @@ Hexagonal estricto:
   del esquema + `esquema.py`, que deriva de él el DDL del arranque, +
   repositorios),
   `sigrid/` (cliente de `sigrid-api`), `excel/` (export con el modelo de negocio:
-  Obras y Postventa agrupadas por trabajador, cada una solo con sus líneas y con el total y el estado de esa parte (sin línea agregada de la otra), y Detalle con todas las líneas, las tres con una columna Comentarios con el de la línea y los de sus vinculados y, en la primera fila de cada trabajador, los de sus cantidades del mes, F-087), `transfer/` (cliente HTTP del transfer).
+  Obras y Postventa agrupadas por trabajador, cada una solo con sus líneas y con el total y el estado de esa parte (sin línea agregada de la otra), y Detalle con todas las líneas, las tres con una columna Comentarios con el de la línea y los de sus vinculados y, en la primera fila de cada trabajador, los de sus cantidades del mes, F-087; y `envio_registro.py`, el libro de lo que se manda a registrar en Sigrid, con las hojas «Incidencias» y «Se envía a registrar», F-088), `transfer/` (cliente HTTP del transfer).
 - `interface_adapters/api/` — FastAPI: `routes.py`, `schemas.py`, `deps.py`
   (contenedor de dependencias), `app.py`.
 
@@ -90,6 +90,10 @@ atómica de asignaciones por trabajador, `deshacer` (solo lo propio,
 `registro/preflight` + `registro/ejecutar` (del mes, de un trabajador con
 `trabajador_ide` o de un paquete con `trabajador_ides`, F-078; el botón
 general del front registra siempre el paquete, nunca el mes entero),
+`registro/enviado.xlsx` (F-088, solo para el front: el Excel de lo que el
+modal manda a registrar, con el `pf` y las casillas en el cuerpo; solo lo
+pinta, **no escribe ni llama al transfer** ni a Sigrid y solo lee de la base
+los nombres del mes),
 `incidencias` (catálogo del
 desplegable) y, por trabajador, `trabajadores/{ide}/incidencias` (sustituir
 las suyas, [`#regla-incidencia`](#regla-incidencia), F-030), `empresas` (las del selector,
@@ -154,7 +158,12 @@ llega a 240 px, la página vuelve a desplazarse entera. La ventana
 detalle del paquete arriba, quietos; en medio, `.zona-registro` con las
 obras, avisos, incidencias, rachas, «No coincide» y sobrantes, con las
 cabeceras de sus tablas fijas; y el pie con «Cancelar» y «Registrar» abajo.
-Al repintarla tras cambiar una partida conserva el desplazamiento.
+Al repintarla tras cambiar una partida conserva el desplazamiento. Al pulsar
+«Registrar», justo antes de `registro/ejecutar` y sin esperarla, pide
+`registro/enviado.xlsx` con lo que tiene la ventana y el navegador descarga
+solo el Excel (`registro_sigrid_AAAAMM_empN_AAAAMMDD-HHMMSS.xlsx`) en su
+carpeta de descargas, que la página no elige; si falla, un aviso, y el
+registro sigue igual (F-088).
 
 ### `dedicacion-transfer` — la única pluma
 

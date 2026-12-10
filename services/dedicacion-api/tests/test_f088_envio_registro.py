@@ -919,3 +919,16 @@ def test_f088_r8_tzdata_en_requirements():
     req = (Path(__file__).resolve().parents[1] / "requirements.txt").read_text(
         encoding="utf-8")
     assert "tzdata>=2024.1" in req
+
+
+# ============================ documentación ============================== #
+def test_f088_r24_el_endpoint_en_los_tres_documentos():
+    from pathlib import Path
+    raiz = Path(__file__).resolve().parents[3]
+    for ruta in ("docs/ARCHITECTURE.md", "docs/INTEGRACION.md",
+                 "services/dedicacion-api/README.md"):
+        texto = " ".join((raiz / ruta).read_text(encoding="utf-8").split())
+        assert "registro/enviado.xlsx" in texto, ruta
+        assert ("no escribe ni llama al transfer" in texto
+                or "**no escribe** (ni en Sigrid" in texto
+                or "**no escribe ni llama al transfer**" in texto), ruta
