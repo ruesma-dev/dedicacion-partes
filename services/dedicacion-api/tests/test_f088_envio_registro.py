@@ -1,0 +1,420 @@
+# tests/test_f088_envio_registro.py
+"""F-088 · El Excel de lo que se manda a registrar en Sigrid (api).
+
+Tres niveles (specs/F-088-incidencias-registro-excel/design.md §4-§5):
+
+  - Filas (`application/envio_registro.py`): «Se envía a registrar»
+    (R11-R16) e «Incidencias» (R17-R18), con los nombres del mes (R19) y
+    elementos incompletos (R20).
+  - Libro (`infrastructure/excel/envio_registro.py`): hojas, títulos,
+    cabeceras y formato (R21-R22).
+  - Ruta (`POST …/registro/enviado.xlsx`): respuesta, validación y que no
+    llama al registro ni hace `commit` (R8-R10).
+
+Los dobles del `pf` llevan la forma serializada real del transfer (`asdict`
+de `AccionLinea`, `AccionVinculado`, `Conflicto`, `AccionIncidencia`,
+`RachaResumen`, `CierreRacha`, `NoCoincide` y `Sobrante`, con las opcionales
+a `null` o `[]`; docs/CONVENTIONS.md). Nombres y obras inventados. Sin red,
+sin BBDD y sin ficheros: el libro vive en memoria.
+"""
+from __future__ import annotations
+
+import copy
+from application.envio_registro import (
+    FilaEnvio,
+    FilaIncidencia,
+    filas_envio,
+    filas_incidencias,
+)
+from domain.models import Incidencia
+
+# ============================ dobles del pf ============================== #
+OBRA_A = {"ide": 100, "codigo": "0101", "nombre": "Obra Ficticia Norte"}
+OBRA_B = {"ide": 200, "codigo": "0202", "nombre": "Obra Ficticia Sur"}
+
+
+def _accion(registro_id: int, accion: str = "escribir", **kw) -> dict:
+    """`asdict(AccionLinea)` con sus opcionales a `null`."""
+    base = {
+        "registro_id": registro_id, "accion": accion, "ano": 2026, "mes": 10,
+        "fecha_int": 20261031, "nombre": None, "motivo": None,
+        "recurso_ide": None, "hora_ide": None, "hora_codigo": None,
+        "can": None, "pre": None, "tot": None, "es_postventa": False,
+        "destino": "obra", "paride": 0, "partida_cod": None,
+        "partida_metodo": None, "partida_origen": None, "partida_res": None,
+        "aviso": None, "hmores_ide": None, "linea_cero": None, "caa_ide": 0,
+        "caa_cod": None, "caa_motivo": None, "caa_aviso": None,
+        "caa_origen": None, "caa_nota": None, "tex_nuevo": None,
+        "partida_no_valida": None, "delegado": False,
+    }
+    base.update(kw)
+    return base
+
+
+def _vinculado(registro_id: int, recurso_ide: int, accion: str = "escribir",
+               **kw) -> dict:
+    """`asdict(AccionVinculado)`."""
+    base = {
+        "registro_id": registro_id, "recurso_ide": recurso_ide,
+        "accion": accion, "ano": 2026, "mes": 10, "fecha_int": 20261031,
+        "tipo": None, "tipo_res": None, "cod": None, "nombre": None,
+        "motivo": None, "hora_ide": None, "hora_codigo": None, "can": None,
+        "pre": None, "tot": None, "destino": "obra", "paride": 0,
+        "partida_cod": None, "partida_res": None, "partida_metodo": None,
+        "partida_origen": None, "parte_cod": None, "aviso": None,
+        "hmores_ide": None, "linea_cero": None, "caa_ide": 0,
+        "caa_cod": None, "caa_motivo": None, "caa_aviso": None,
+        "caa_origen": None, "caa_nota": None, "km": None, "precio_km": None,
+        "reparto": None, "tex_nuevo": None, "partida_no_valida": None,
+        "delegado": False,
+    }
+    base.update(kw)
+    return base
+
+
+def _linea_sigrid(ide: int, hora: str, can: float, fec: int) -> dict:
+    """`asdict(LineaSigrid)`."""
+    return {"ide": ide, "reside": 14, "fecha_int": fec, "horide": None,
+            "hora_codigo": hora, "can": can, "tot": None, "synckey": None,
+            "nuestra": False, "paride": 0, "hmoide": None, "parte_cod": None,
+            "parte_est": None, "pre": None, "caaide": None, "tex": None,
+            "enlazada": False, "obride": None, "ano": None, "mes": None}
+
+
+def _conflicto(clave: str, recurso_ide: int, motivo: str = "pisado",
+               **kw) -> dict:
+    """`asdict(Conflicto)`."""
+    base = {
+        "clave": clave, "recurso_ide": recurso_ide, "nombre": None,
+        "ano": 2026, "mes": 10, "parte_cod": None, "horide": None,
+        "hora_codigo": None, "lineas": [], "contexto": [], "nuevas": [],
+        "registros": [], "motivo": motivo, "suma_existente": 0.0,
+        "suma_total": 0.0, "exceso": 0.0, "edita_ide": None,
+        "a_cero_ides": [], "vinculado": None,
+    }
+    base.update(kw)
+    return base
+
+
+def _linea_inc(id_: int, rol: str, accion: str, fec: int, **kw) -> dict:
+    """`asdict(AccionIncidencia)`."""
+    base = {
+        "id": id_, "rol": rol, "accion": accion, "fecha_int": fec,
+        "recurso_ide": None, "ano": 2026, "mes": 10, "hora_ide": None,
+        "hora_codigo": None, "pre": 0.0, "paride": 0, "motivo": None,
+        "parte_cod": None, "hmores_ide": None, "destino": "obra",
+        "aviso": None, "caa_ide": 0, "caa_cod": None, "caa_motivo": None,
+        "caa_aviso": None, "caa_origen": None, "caa_nota": None,
+        "fec_antes": None, "hmoide": None, "synckey_leida": None,
+        "can_leido": None, "ajena": False, "hmoide_destino": None,
+        "obride": None, "cenide": None,
+    }
+    base.update(kw)
+    return base
+
+
+def _racha(id_: int, **kw) -> dict:
+    """`asdict(RachaResumen)`."""
+    base = {"id": id_, "papel": "abre", "inicio_fec": None,
+            "inicio_parte": None, "cierre": "cierra", "cierre_fec": None,
+            "cierre_parte": None, "duena_id": id_, "avisos": []}
+    base.update(kw)
+    return base
+
+
+def _cierre(recurso_ide: int, accion: str, fec: int, **kw) -> dict:
+    """`asdict(CierreRacha)`."""
+    base = {
+        "recurso_ide": recurso_ide, "codigo": "CIV", "inicio_ide": 9001,
+        "inicio_fec": 20260915, "inicio_parte": None, "accion": accion,
+        "fecha_int": fec, "synckey": "porcentajes:cierre:9001",
+        "incidencia_id": None, "motivo": "", "parte_cod": None,
+        "hmoide": None, "obride": None, "cenide": None, "paride": None,
+        "caaide": None, "hmores_ide": None, "hora_ide": None, "pre": 0.0,
+        "requiere_confirmar": False, "clave": None,
+    }
+    base.update(kw)
+    return base
+
+
+def _no_coincide(recurso_ide: int, lineas: list[dict], **kw) -> dict:
+    """`asdict(NoCoincide)` (con `LineaVista`)."""
+    base = {"tipo": "solo_sigrid", "recurso_ide": recurso_ide,
+            "incidencia_id": None, "lineas": lineas,
+            "motivo": "solo en Sigrid", "en_sigrid": []}
+    base.update(kw)
+    return base
+
+
+def _sobrante(clave: str, recurso_ide: int, confirmable: bool = True,
+              **kw) -> dict:
+    """`asdict(Sobrante)`."""
+    base = {
+        "clave": clave, "hmores_ide": int(clave.split(":")[1]),
+        "recurso_ide": recurso_ide, "vinculado": None, "obra_ide": 900,
+        "obra_cod": "0909", "parte_cod": "PT/0001", "parte_est": 1,
+        "hora": "HN", "paride": 0, "partida_cod": None, "can": 0.25,
+        "synckey": None, "confirmable": confirmable, "motivo": None,
+    }
+    base.update(kw)
+    return base
+
+
+def _obra(obra: dict, **kw) -> dict:
+    """Una obra del preflight de la api: `obra` más el `asdict(Preflight)`."""
+    base = {"obra": obra, "ok": True, "error": None,
+            "forzada_pruebas": False,
+            "obra_destino": {"ide": obra["ide"], "codigo": obra["codigo"],
+                             "nombre": obra["nombre"], "empresa": 1},
+            "partes": [], "acciones": [], "conflictos": [], "incidencias": [],
+            "rachas": [], "cierres_racha": [], "no_coincide": [],
+            "vinculados": []}
+    base.update(kw)
+    return base
+
+
+NOMBRES = {14: "ALFA PRUEBA UNO", 15: "BETA PRUEBA DOS"}
+INC_V = Incidencia(obra_ide=100, codigo="CIV", dia_desde=3, dia_hasta=7,
+                   id=501, letra="V", nombre="Vacaciones")
+INCIDENCIAS = {501: (14, INC_V)}
+
+
+def _envio(pf: dict, pisar=(), cero=()) -> list[FilaEnvio]:
+    return filas_envio(pf, set(pisar), set(cero), NOMBRES, INCIDENCIAS)
+
+
+def _inc(pf: dict, pisar=(), cero=()) -> list[FilaIncidencia]:
+    return filas_incidencias(pf, set(pisar), set(cero), NOMBRES, INCIDENCIAS)
+
+
+# ======================= «Se envía a registrar» ========================== #
+def test_f088_r11_obra_con_error_una_fila_y_nada_mas():
+    pf = {"obras": [_obra(OBRA_A, ok=False, error="obra no existe",
+                          acciones=[_accion(1)])], "sobrantes": []}
+    [fila] = _envio(pf)
+    assert (fila.obra_cod, fila.obra_nombre) == ("0101", "Obra Ficticia Norte")
+    assert fila.que_se_hara == "Error de la obra: no se registra"
+    assert fila.aviso_motivo == "obra no existe"
+
+
+def test_f088_r11_r16_una_fila_por_accion_con_sus_columnas():
+    pf = {"obras": [_obra(OBRA_A, acciones=[
+        _accion(1, nombre="ALFA PRUEBA UNO", recurso_ide=14, can=0.55,
+                hora_codigo="HN", partida_cod="CI.1.20",
+                partida_origen="parte P · 09/2026 · obra 0101",
+                aviso="aviso de la caja"),
+        _accion(2, "omitir", nombre="BETA PRUEBA DOS", recurso_ide=15,
+                destino="postventa", can=0.3333, motivo="sin hora"),
+        _accion(3, "ya_registrado", nombre="ALFA PRUEBA UNO", can=0.1),
+        _accion(4, "rara", nombre="ALFA PRUEBA UNO"),
+    ])]}
+    filas = _envio(pf)
+    assert [f.que_se_hara for f in filas] == [
+        "Se escribe", "Se omite", "Ya registrada", "rara"]
+    f = filas[0]
+    assert f == FilaEnvio(
+        obra_cod="0101", obra_nombre="Obra Ficticia Norte",
+        trabajador="ALFA PRUEBA UNO", vinculado="", destino="Obra",
+        que_se_hara="Se escribe", can=0.55, hora="HN", partida="CI.1.20",
+        origen="parte P · 09/2026 · obra 0101", parte="",
+        aviso_motivo="aviso de la caja", confirmacion="")
+    assert filas[1].destino == "Postventa"
+    assert filas[1].aviso_motivo == "sin hora"
+    assert filas[1].can == 0.3333
+
+
+def test_f088_r16_columnas_en_orden():
+    from application.envio_registro import COLUMNAS_ENVIO
+    assert COLUMNAS_ENVIO == [
+        "Obra", "Nombre obra", "Trabajador", "Vinculado", "Destino",
+        "Qué se hará", "%", "Cód. hora", "Partida", "Origen de la partida",
+        "Parte", "Aviso / motivo", "Confirmación"]
+
+
+def test_f088_r12_vinculados_detras_de_su_accion():
+    pf = {"obras": [_obra(OBRA_A, acciones=[
+        _accion(1, nombre="ALFA PRUEBA UNO"),
+        _accion(2, nombre="BETA PRUEBA DOS"),
+    ], vinculados=[
+        _vinculado(2, 801, "omitir", tipo="TEL", tipo_res="Teléfono",
+                   cod="T01", nombre="BETA PRUEBA DOS", motivo="sin hora"),
+        _vinculado(1, 802, tipo="VEH", cod="V09", nombre="ALFA PRUEBA UNO",
+                   can=0.5, hora_codigo="VEH", parte_cod="PT/7"),
+    ])]}
+    filas = _envio(pf)
+    assert [(f.trabajador, f.vinculado, f.que_se_hara) for f in filas] == [
+        ("ALFA PRUEBA UNO", "", "Se escribe"),
+        ("ALFA PRUEBA UNO", "VEH V09", "Se escribe"),
+        ("BETA PRUEBA DOS", "", "Se escribe"),
+        ("BETA PRUEBA DOS", "Teléfono T01", "Se omite"),
+    ]
+    assert filas[1].parte == "PT/7" and filas[1].can == 0.5
+    assert filas[3].aviso_motivo == "sin hora"
+
+
+def test_f088_r13_incidencias_agrupadas_por_id_y_cierres():
+    pf = {"obras": [_obra(OBRA_A, incidencias=[
+        _linea_inc(501, "ini", "escribir", 20261003, recurso_ide=14,
+                   hora_codigo="V", parte_cod="P"),
+        _linea_inc(777, "ini", "omitir", 20261010, recurso_ide=15,
+                   hora_codigo="CIE", motivo="parte cerrado"),
+        _linea_inc(501, "fin", "ya_registrado", 20261007, recurso_ide=14,
+                   hora_codigo="CIZ"),
+    ], cierres_racha=[
+        _cierre(14, "escribir", 20260930, parte_cod="PT/9"),
+        _cierre(15, "ya_registrado", 20260930),
+        _cierre(14, "aviso", 20260930, motivo="no hay parte"),
+    ])]}
+    filas = _envio(pf)
+    assert [f.que_se_hara for f in filas] == [
+        "inicio V 03/10: se escribe en el parte P · fin CIZ 07/10: ya registrada",
+        "inicio CIE 10/10: no se escribe: parte cerrado",
+        "se cierra el 30/09 en el parte PT/9",
+        "ya cerrada el 30/09",
+        "no se cierra: no hay parte",
+    ]
+    assert filas[0].trabajador == "ALFA PRUEBA UNO"
+    assert filas[0].aviso_motivo == "V Vacaciones del 3 al 7"
+    assert filas[0].hora == "CIV"
+    assert filas[0].obra_cod == "0101"
+    # Sin la incidencia en el mes: «incidencia N» y el nombre por recurso.
+    assert filas[1].aviso_motivo == "incidencia 777"
+    assert filas[1].trabajador == "BETA PRUEBA DOS"
+    assert filas[1].hora == "CIE"
+    assert (filas[2].trabajador, filas[2].hora, filas[2].parte) == (
+        "ALFA PRUEBA UNO", "CIV", "PT/9")
+    assert filas[2].aviso_motivo == "racha iniciada el 15/09"
+
+
+def test_f088_r13_texto_de_cada_accion_de_linea_de_incidencia():
+    pf = {"obras": [_obra(OBRA_A, incidencias=[
+        _linea_inc(501, "ini", "editar", 20261004, fec_antes=20261003,
+                   hora_codigo="V", parte_cod="P"),
+        _linea_inc(501, "devolver", "continua", 20261005),
+        _linea_inc(501, "fin", "abierta", 20261031),
+    ])]}
+    [fila] = _envio(pf)
+    assert fila.que_se_hara == (
+        "inicio V 04/10: se cambia del 3 al 4 en el parte P · "
+        "se devuelve 05/10: continúa la racha (sin línea) · "
+        "fin 31/10: queda abierta (sin CIZ este mes)")
+
+
+def test_f088_r13_cierre_pendiente():
+    pf = {"obras": [_obra(OBRA_A, cierres_racha=[
+        _cierre(14, "pendiente", 20260930)])]}
+    [fila] = _envio(pf)
+    assert fila.que_se_hara == "pendiente de confirmar: no se ha escrito"
+
+
+def test_f088_r14_sobrantes_al_final():
+    pf = {"obras": [_obra(OBRA_A, acciones=[_accion(1, nombre="X")])],
+          "sobrantes": [
+              _sobrante("cero:11", 14, partida_cod="CI.9"),
+              _sobrante("cero:12", 15),
+              _sobrante("cero:13", 14, confirmable=False,
+                        motivo="parte de otro sistema"),
+              _sobrante("cero:14", 802, vinculado={
+                  "tipo": "VEH", "cod": "V09", "titular_ide": 15}),
+          ]}
+    filas = _envio(pf, cero=["cero:11", "cero:14"])
+    assert [f.que_se_hara for f in filas] == [
+        "Se escribe", "Se pone a 0", "No se toca", "No se puede poner a 0",
+        "Se pone a 0"]
+    s = filas[1]
+    assert (s.obra_cod, s.trabajador, s.hora, s.partida, s.parte, s.can) == (
+        "0909", "ALFA PRUEBA UNO", "HN", "CI.9", "PT/0001", 0.25)
+    assert filas[2].partida == "sin partida"
+    assert filas[3].aviso_motivo == "parte de otro sistema"
+    assert (filas[4].trabajador, filas[4].vinculado) == (
+        "BETA PRUEBA DOS", "VEH V09")
+    assert all(f.confirmacion == "" for f in filas)
+
+
+def test_f088_r14_sobrante_sin_obra_cod_usa_el_ide():
+    pf = {"obras": [], "sobrantes": [_sobrante("cero:11", 14, obra_cod=None)]}
+    [fila] = _envio(pf)
+    assert fila.obra_cod == "900"
+
+
+def test_f088_r15_confirmacion_de_trabajador_y_de_vinculado():
+    pf = {"obras": [_obra(OBRA_A, acciones=[
+        _accion(1, nombre="ALFA PRUEBA UNO", recurso_ide=14),
+        _accion(2, nombre="BETA PRUEBA DOS", recurso_ide=15),
+        _accion(3, nombre="BETA PRUEBA DOS", recurso_ide=15),
+    ], vinculados=[
+        _vinculado(1, 802, tipo="VEH", cod="V09", nombre="ALFA PRUEBA UNO"),
+        _vinculado(1, 803, tipo="TEL", cod="T01", nombre="ALFA PRUEBA UNO"),
+    ], conflictos=[
+        _conflicto("14|HN|P", 14, registros=[1]),
+        _conflicto("sobrecarga:14", 14, "sobrecarga", registros=[1]),
+        _conflicto("sin_partida:2", 15, "sin_partida", registros=[2]),
+        _conflicto("802|VEH|P", 802, registros=[1],
+                   vinculado={"tipo": "VEH", "cod": "V09"}),
+    ])]}
+    filas = _envio(pf, pisar=["14|HN|P", "802|VEH|P"])
+    assert [(f.vinculado, f.confirmacion) for f in filas] == [
+        ("", "Pisar: confirmada · Sobrecarga: sin confirmar"),
+        ("VEH V09", "Pisar: confirmada"),
+        ("TEL T01", ""),
+        ("", "Sin partida: sin confirmar"),
+        ("", ""),
+    ]
+
+
+def test_f088_r15_confirmacion_de_un_cierre():
+    pf = {"obras": [_obra(OBRA_A, cierres_racha=[
+        _cierre(14, "escribir", 20260930, requiere_confirmar=True,
+                clave="cierre:9001"),
+        _cierre(15, "escribir", 20260930, requiere_confirmar=True,
+                clave="cierre:9002"),
+        _cierre(15, "escribir", 20260930),
+    ])]}
+    filas = _envio(pf, pisar=["cierre:9001"])
+    assert [f.confirmacion for f in filas] == [
+        "Cierre: confirmada", "Cierre: sin confirmar", ""]
+
+
+def test_f088_r19_nombres_por_recurso_y_desconocidos():
+    pf = {"obras": [_obra(OBRA_A, cierres_racha=[
+        _cierre(99, "escribir", 20260930)])],
+          "sobrantes": [_sobrante("cero:11", 98)]}
+    filas = _envio(pf)
+    assert [f.trabajador for f in filas] == ["recurso 99", "recurso 98"]
+
+
+def test_f088_r19_accion_sin_nombre_usa_el_del_mes():
+    pf = {"obras": [_obra(OBRA_A, acciones=[_accion(1, recurso_ide=15)])]}
+    [fila] = _envio(pf)
+    assert fila.trabajador == "BETA PRUEBA DOS"
+
+
+def test_f088_r20_elementos_incompletos_no_rompen():
+    pf = {"obras": [
+        {"obra": None, "ok": True, "acciones": [{"accion": "escribir"}],
+         "vinculados": [{}], "conflictos": [{"registros": None}],
+         "incidencias": [{"id": None}], "cierres_racha": [{}]},
+        {"ok": False},
+    ], "sobrantes": [{}]}
+    filas = _envio(pf)
+    assert filas[0] == FilaEnvio("", "", "", "", "", "Se escribe", None,
+                                 "", "", "", "", "", "")
+    assert any(f.que_se_hara == "Error de la obra: no se registra"
+               for f in filas)
+    # La sobrante vacía: «No se puede poner a 0» y celdas vacías.
+    assert filas[-1].que_se_hara == "No se puede poner a 0"
+    assert filas[-1].obra_cod == "" and filas[-1].trabajador == ""
+
+
+def test_f088_r20_el_pf_no_cambia():
+    pf = {"obras": [_obra(OBRA_A, acciones=[_accion(1)])], "sobrantes": []}
+    antes = copy.deepcopy(pf)
+    _envio(pf)
+    _inc(pf)
+    assert pf == antes
+
+
+def test_f088_r20_can_que_no_es_un_numero_queda_vacio():
+    pf = {"obras": [_obra(OBRA_A, acciones=[
+        _accion(1, can=1), _accion(2, can=True), _accion(3, can="0.5")])]}
+    assert [f.can for f in _envio(pf)] == [1.0, None, None]

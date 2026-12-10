@@ -97,3 +97,9 @@ class ImporteInvalido(ErrorDominio):
     de su unidad, un comentario de más de 200, un vinculado que no es del
     trabajador o no es de cantidad, una caja sin línea en esa obra o un
     vinculado repetido. 422 con el motivo, sin guardar nada."""
+
+
+class CuerpoExportInvalido(ErrorDominio):
+    """El cuerpo de `POST …/registro/enviado.xlsx` no vale (F-088, R10): no
+    es un objeto, le falta `preflight` o una de sus listas no es una lista de
+    objetos, o las claves no son listas de textos. 422 sin libro."""
