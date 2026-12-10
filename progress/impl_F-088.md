@@ -131,7 +131,16 @@ E         At index 0 diff: 'ejecutar' != 'excel'
   suite de la api entera: `2020 passed` (antes de T7; tras T7, +1).
 
 ## Salida de `init.sh`
-PENDIENTE_INIT
+`bash harness/init.sh` en HEAD `6f93b6b`: **verde, 0 `[KO]`**, «ENTORNO LISTO».
+- Raíz: `2344 passed, 47 skipped in 1158.04s`.
+- Servicios: api, front y transfer «pytest en verde» (api y front, con la
+  caché del verde de las 15:28 y 15:31 de hoy, que ya ejecutó este código:
+  api `2021 passed`).
+- `PUERTA COBERTURA: 100.0% de 398 líneas cambiadas cubiertas (398/398, umbral 80% (global), nivel estandar)`
+- `PUERTA TAMAÑO: F-088 dentro de los topes (requirements 149/150, design 244/250, impl 162/220)`
+- `PUERTA CARRIL: N/A (F-088 es de nivel estandar: no declara límites)`
+- `CAPA E2E: N/A (ningún servicio declara el bloque e2e)`
+- Avisos previos: F-071 `blocked`; ruff 449 (deuda previa).
 
 ## Verificaciones MANUAL pendientes
 T9 (M1, humano), local y en modo pruebas, pasos exactos en `tasks.md` T9:
@@ -154,9 +163,9 @@ siempre. Anotar si el navegador pide permiso de descargas automáticas
 | Evidencia | Valor |
 |---|---|
 | Tests nuevos | api 61 + front 26 = 87, todos `passed` |
-| Suites de servicio | api `2020 passed` (125,8 s, antes de T7); front `850 passed` (247,2 s) |
+| Suites | raíz `2344 passed, 47 skipped` (1158 s); api `2021 passed` (199,5 s); front `850 passed` (247,2 s) |
 | Cobertura de los módulos nuevos | `application/envio_registro.py` 100 % (329 sentencias), `infrastructure/excel/envio_registro.py` 100 % (48), con `coverage run` solo sobre el test de F-088 |
-| Cobertura de líneas cambiadas | PENDIENTE_COBERTURA |
+| Cobertura de líneas cambiadas | 100,0 % (398/398), `PUERTA COBERTURA` de `init.sh` |
 | Mutación | no lanzada: la pide el líder tras la review (informativa en `estandar`) |
-| Capa e2e | PENDIENTE_E2E |
+| Capa e2e | N/A (`CAPA E2E: N/A`, ningún servicio declara el bloque e2e) |
 | JS | sin cobertura ni mutación de líneas (no es Python): lo cubren los 26 tests node con el código real |
