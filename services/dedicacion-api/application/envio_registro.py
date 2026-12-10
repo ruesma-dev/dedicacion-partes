@@ -468,8 +468,111 @@ def _envio_obra(o: Mapping, pisar: set[str], nombres: Mapping[int, str],
 def filas_incidencias(pf: Mapping, pisar: set[str], cero: set[str],
                       nombres: Mapping[int, str],
                       incidencias: MapaIncidencias) -> list[FilaIncidencia]:
-    """R17-R18 (se completa en T2)."""
-    return []
+    """R17-R18: una fila por cada elemento que pide atención, y por nada
+    más, obra a obra como el `pf` (error de la obra; acciones omitidas o
+    con aviso; vinculados igual; conflictos; `CI*` con alguna línea
+    omitida; cierres por confirmar o que no se hacen; avisos de racha) y,
+    al final, lo que no coincide con Sigrid y las sobrantes."""
+    filas: list[FilaIncidencia] = []
+    for o in _obras(pf):
+        filas.extend(_incidencias_obra(o, pisar, nombres, incidencias))
+    for o in _obras(pf):
+        cod, nombre = _obra_de(o)
+        for n in _lista(o, "no_coincide"):
+            lineas = _lista(n, "lineas")
+            if not lineas:
+                continue
+            texto = "; ".join(" · ".join(x for x in (
+                f"{_txt(l.get('codigo'))} {_dia_mes(l.get('fecha_int'))}"
+                .strip(),
+                f"parte {l['parte_cod']}" if l.get("parte_cod") else "",
+                f"línea {_txt(l.get('ide'))}") if x) for l in lineas)
+            filas.append(FilaIncidencia(
+                cod, nombre, _nombre_recurso(n.get("recurso_ide"), nombres),
+                "", "", "No coincide con Sigrid", None, "", "", "",
+                f"{_txt(n.get('motivo'))}: {texto}", ""))
+    for s in _lista(pf, "sobrantes"):
+        trabajador, vinculado = _quien_sobrante(s, nombres)
+        filas.append(FilaIncidencia(
+            _obra_sobrante(s), "", trabajador, vinculado, "",
+            "Sobrante en Sigrid", _num(s.get("can")), _txt(s.get("hora")),
+            _txt(s.get("partida_cod")) or "sin partida",
+            _txt(s.get("parte_cod")), _txt(s.get("motivo")),
+            "Sí" if s.get("clave") in cero else "No"))
+    return filas
+
+
+def _fila_accion(cod: str, nombre: str, a: Mapping, vinculado: str,
+                 nombres: Mapping[int, str]) -> FilaIncidencia | None:
+    """R17 b-d: la omitida («Omitida», con la partida que no vale si la
+    trae) o la que se escribe con aviso («Aviso»); el resto, ninguna."""
+    if a.get("accion") == "omitir":
+        tipo, motivo = "Omitida", a.get("motivo")
+        partida = a.get("partida_no_valida") or a.get("partida_cod")
+    elif a.get("accion") == "escribir" and a.get("aviso"):
+        tipo, motivo, partida = "Aviso", a.get("aviso"), a.get("partida_cod")
+    else:
+        return None
+    return FilaIncidencia(
+        cod, nombre, _quien(a, nombres), vinculado,
+        _destino(a.get("destino")), tipo, _num(a.get("can")),
+        _txt(a.get("hora_codigo")), _txt(partida), _txt(a.get("parte_cod")),
+        _txt(motivo), "")
+
+
+def _incidencias_obra(o: Mapping, pisar: set[str], nombres: Mapping[int, str],
+                      incidencias: MapaIncidencias) -> list[FilaIncidencia]:
+    cod, nombre = _obra_de(o)
+    if not o.get("ok"):
+        return [FilaIncidencia(cod, nombre, "", "", "", "Error de la obra",
+                               None, "", "", "", _txt(o.get("error")), "")]
+    filas: list[FilaIncidencia] = []
+    for a in _lista(o, "acciones"):
+        fila = _fila_accion(cod, nombre, a, "", nombres)
+        if fila is not None:
+            filas.append(fila)
+    for v in _lista(o, "vinculados"):
+        fila = _fila_accion(cod, nombre, v, _rotulo_vinculado(v), nombres)
+        if fila is not None:
+            filas.append(fila)
+    for c in _lista(o, "conflictos"):
+        filas.append(FilaIncidencia(
+            cod, nombre, _quien(c, nombres),
+            _rotulo_vinculado(c.get("vinculado"), con_tipo_res=False), "",
+            _tipo_conflicto(c), _can_conflicto(c), _txt(c.get("hora_codigo")),
+            "", _txt(c.get("parte_cod")), _texto_conflicto(c),
+            "Sí" if c.get("clave") in pisar else "No"))
+    for id_, lineas in _grupos_incidencia(o):
+        if not any(l.get("accion") == "omitir" for l in lineas):
+            continue
+        d = _datos_incidencia(id_, lineas, nombres, incidencias)
+        texto = " · ".join(_texto_linea_incidencia(l) for l in lineas)
+        filas.append(FilaIncidencia(
+            cod, nombre, d.trabajador, "", _destino(lineas[0].get("destino")),
+            "Incidencia no se escribe", None, d.codigo, "", _partes(lineas),
+            f"{d.descripcion}: {texto}" if d.descripcion else texto, ""))
+    for c in _lista(o, "cierres_racha"):
+        accion = c.get("accion")
+        if accion == "escribir" and c.get("requiere_confirmar"):
+            tipo = "Cierre de racha por confirmar"
+            confirmada = "Sí" if c.get("clave") in pisar else "No"
+        elif accion not in ("escribir", "ya_registrado", "pendiente"):
+            tipo, confirmada = "Cierre de racha no se hace", ""
+        else:
+            continue
+        filas.append(FilaIncidencia(
+            cod, nombre, _nombre_recurso(c.get("recurso_ide"), nombres), "",
+            "", tipo, None, _txt(c.get("codigo")), "",
+            _txt(c.get("parte_cod")), _texto_cierre(c), confirmada))
+    for r in _lista(o, "rachas"):
+        d = _datos_incidencia(r.get("id"), [], nombres, incidencias)
+        for aviso in r.get("avisos") or []:
+            filas.append(FilaIncidencia(
+                cod, nombre, d.trabajador, "", "", "Aviso de racha", None,
+                d.codigo, "", "",
+                f"{d.descripcion}: {aviso}" if d.descripcion
+                else _txt(aviso), ""))
+    return filas
 
 
 # ============================ caso de uso ================================ #

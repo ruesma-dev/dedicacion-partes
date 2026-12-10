@@ -418,3 +418,222 @@ def test_f088_r20_can_que_no_es_un_numero_queda_vacio():
     pf = {"obras": [_obra(OBRA_A, acciones=[
         _accion(1, can=1), _accion(2, can=True), _accion(3, can="0.5")])]}
     assert [f.can for f in _envio(pf)] == [1.0, None, None]
+
+
+# ============================ «Incidencias» =============================== #
+def _tipos(filas: list[FilaIncidencia]) -> list[str]:
+    return [f.tipo for f in filas]
+
+
+def test_f088_r17_a_obra_con_error():
+    pf = {"obras": [_obra(OBRA_A, ok=False, error="obra no existe")]}
+    [f] = _inc(pf)
+    assert (f.obra_cod, f.tipo, f.motivo) == (
+        "0101", "Error de la obra", "obra no existe")
+
+
+def test_f088_r17_b_c_acciones_omitida_y_con_aviso():
+    pf = {"obras": [_obra(OBRA_A, acciones=[
+        _accion(1, "omitir", nombre="ALFA PRUEBA UNO", can=0.4,
+                hora_codigo="HN", motivo="la partida no vale",
+                partida_cod="CI.1", partida_no_valida="CI.9"),
+        _accion(2, "omitir", nombre="BETA PRUEBA DOS", partida_cod="CI.2",
+                motivo="sin hora"),
+        _accion(3, "escribir", nombre="ALFA PRUEBA UNO", aviso="sin partida",
+                destino="postventa"),
+        _accion(4, "escribir", nombre="ALFA PRUEBA UNO"),
+        _accion(5, "ya_registrado", nombre="ALFA PRUEBA UNO", aviso="x"),
+    ])]}
+    filas = _inc(pf)
+    assert _tipos(filas) == ["Omitida", "Omitida", "Aviso"]
+    assert filas[0] == FilaIncidencia(
+        "0101", "Obra Ficticia Norte", "ALFA PRUEBA UNO", "", "Obra",
+        "Omitida", 0.4, "HN", "CI.9", "", "la partida no vale", "")
+    assert filas[1].partida == "CI.2"
+    assert (filas[2].destino, filas[2].motivo) == ("Postventa", "sin partida")
+
+
+def test_f088_r17_d_vinculados():
+    pf = {"obras": [_obra(OBRA_A, acciones=[_accion(1, nombre="ALFA")],
+                          vinculados=[
+        _vinculado(1, 802, "omitir", tipo="VEH", cod="V09", nombre="ALFA",
+                   motivo="sin hora", partida_no_valida="CI.8"),
+        _vinculado(1, 803, "escribir", tipo="TEL", cod="T01", nombre="ALFA",
+                   aviso="sin cuenta"),
+        _vinculado(1, 804, "escribir", tipo="TEL", cod="T02", nombre="ALFA"),
+    ])]}
+    filas = _inc(pf)
+    assert [(f.vinculado, f.tipo, f.motivo, f.partida) for f in filas] == [
+        ("VEH V09", "Omitida", "sin hora", "CI.8"),
+        ("TEL T01", "Aviso", "sin cuenta", ""),
+    ]
+
+
+def test_f088_r17_e_conflictos_por_motivo():
+    pf = {"obras": [_obra(OBRA_A, conflictos=[
+        _conflicto("sin_partida:1", 14, "sin_partida", nombre="ALFA",
+                   hora_codigo="HN", parte_cod="P1",
+                   nuevas=[{"can": 0.25}]),
+        _conflicto("sobrecarga:14", 14, "sobrecarga", nombre="ALFA",
+                   nuevas=[{"can": 0.3}, {"can": 0.25}],
+                   contexto=[_linea_sigrid(5, "HN", 0.6, 20261031)],
+                   suma_existente=0.6, suma_total=1.15, exceso=0.15),
+        _conflicto("14|HN|P", 14, "pisado", nombre="ALFA",
+                   lineas=[_linea_sigrid(7, "HN", 0.5, 20261031),
+                           _linea_sigrid(9, "HN", 0.2, 20261015)],
+                   a_cero_ides=[9]),
+        _conflicto("x:1", 14, None, nombre="ALFA",
+                   lineas=[_linea_sigrid(3, "HN", 1, 20261031)], edita_ide=3,
+                   vinculado={"tipo": "VEH", "cod": "V09"}),
+        _conflicto("y:1", 14, "nuevo_motivo", nombre="ALFA"),
+    ])]}
+    filas = _inc(pf, pisar=["sobrecarga:14", "x:1"])
+    assert _tipos(filas) == [
+        "Sin partida", "Sobrecarga", "Pisar", "Pisar", "Confirmar"]
+    assert [f.confirmada for f in filas] == ["No", "Sí", "No", "Sí", "No"]
+    assert filas[0].motivo == "se escribiría sin partida de imputación"
+    assert (filas[0].can, filas[0].hora, filas[0].parte) == (0.25, "HN", "P1")
+    assert filas[1].can == 0.55
+    assert filas[1].motivo == (
+        "ya tiene 60 % (HN 60 %), se añade 55 % y sumaría 115 %, 15 % por "
+        "encima de la jornada")
+    assert filas[2].motivo == (
+        "se edita la línea 7 (HN 50 %, fec 20261031); quedan a 0: línea 9 "
+        "(HN 20 %, fec 20261015)")
+    assert filas[3].motivo == "se edita la línea 3 (HN 100 %, fec 20261031)"
+    assert filas[3].vinculado == "VEH V09"
+    assert filas[4].motivo == "nuevo_motivo"
+
+
+def test_f088_r17_e_pisado_sin_lineas_y_porcentaje_con_decimales():
+    pf = {"obras": [_obra(OBRA_A, conflictos=[
+        _conflicto("a", 14, "pisado"),
+        _conflicto("b", 14, "sobrecarga", nuevas=[{"can": 0.3333}],
+                   suma_existente=0.7, suma_total=1.0333, exceso=0.0333),
+    ])]}
+    filas = _inc(pf)
+    assert filas[0].motivo == "se edita una línea ya registrada"
+    assert filas[0].can is None
+    assert filas[1].motivo == (
+        "ya tiene 70 %, se añade 33,33 % y sumaría 103,33 %, 3,33 % por "
+        "encima de la jornada")
+
+
+def test_f088_r17_f_incidencia_con_alguna_linea_omitida():
+    pf = {"obras": [_obra(OBRA_A, incidencias=[
+        _linea_inc(501, "ini", "omitir", 20261003, motivo="parte cerrado"),
+        _linea_inc(501, "fin", "omitir", 20261007, motivo="parte cerrado"),
+        _linea_inc(502, "ini", "escribir", 20261010),
+        _linea_inc(503, "ini", "continua", 20261001),
+        _linea_inc(503, "fin", "abierta", 20261031),
+    ])]}
+    [f] = _inc(pf)
+    assert (f.tipo, f.trabajador, f.hora) == (
+        "Incidencia no se escribe", "ALFA PRUEBA UNO", "CIV")
+    assert f.motivo == (
+        "V Vacaciones del 3 al 7: inicio 03/10: no se escribe: parte cerrado"
+        " · fin 07/10: no se escribe: parte cerrado")
+
+
+def test_f088_r17_g_cierres():
+    pf = {"obras": [_obra(OBRA_A, cierres_racha=[
+        _cierre(14, "escribir", 20260930, requiere_confirmar=True,
+                clave="cierre:1"),
+        _cierre(15, "escribir", 20260930, requiere_confirmar=True,
+                clave="cierre:2"),
+        _cierre(14, "aviso", 20260930, motivo="no hay parte"),
+        _cierre(14, "escribir", 20260930),
+        _cierre(14, "ya_registrado", 20260930),
+        _cierre(14, "pendiente", 20260930),
+    ])]}
+    filas = _inc(pf, pisar=["cierre:2"])
+    assert _tipos(filas) == ["Cierre de racha por confirmar",
+                             "Cierre de racha por confirmar",
+                             "Cierre de racha no se hace"]
+    assert [f.confirmada for f in filas] == ["No", "Sí", ""]
+    assert (filas[0].trabajador, filas[0].hora) == ("ALFA PRUEBA UNO", "CIV")
+    assert filas[0].motivo == "se cierra el 30/09"
+    assert filas[2].motivo == "no se cierra: no hay parte"
+
+
+def test_f088_r17_h_avisos_de_racha():
+    pf = {"obras": [_obra(OBRA_A, rachas=[
+        _racha(501, avisos=["uno", "dos"]), _racha(777),
+        _racha(778, avisos=["tres"])])]}
+    filas = _inc(pf)
+    assert [(f.tipo, f.trabajador, f.motivo, f.hora) for f in filas] == [
+        ("Aviso de racha", "ALFA PRUEBA UNO", "V Vacaciones del 3 al 7: uno",
+         "CIV"),
+        ("Aviso de racha", "ALFA PRUEBA UNO", "V Vacaciones del 3 al 7: dos",
+         "CIV"),
+        ("Aviso de racha", "", "incidencia 778: tres", ""),
+    ]
+
+
+def test_f088_r17_i_j_no_coincide_y_sobrantes_al_final_y_el_orden():
+    vista = {"ide": 31, "codigo": "CIV", "fecha_int": 20261003,
+             "parte_cod": "P9"}
+    pf = {"obras": [
+        _obra(OBRA_A, acciones=[_accion(1, "omitir", nombre="A")],
+              no_coincide=[_no_coincide(14, [vista, {**vista, "ide": 32,
+                                                     "parte_cod": None}]),
+                           _no_coincide(15, [])]),
+        _obra(OBRA_B, acciones=[_accion(2, "omitir", nombre="B")]),
+    ], "sobrantes": [
+        _sobrante("cero:11", 14),
+        _sobrante("cero:12", 15, confirmable=False, motivo="otro sistema"),
+    ]}
+    filas = _inc(pf, cero=["cero:11"])
+    assert [(f.obra_cod, f.tipo) for f in filas] == [
+        ("0101", "Omitida"), ("0202", "Omitida"),
+        ("0101", "No coincide con Sigrid"),
+        ("0909", "Sobrante en Sigrid"), ("0909", "Sobrante en Sigrid")]
+    nc = filas[2]
+    assert nc.trabajador == "ALFA PRUEBA UNO"
+    assert nc.motivo == ("solo en Sigrid: CIV 03/10 · parte P9 · línea 31; "
+                         "CIV 03/10 · línea 32")
+    assert [f.confirmada for f in filas[3:]] == ["Sí", "No"]
+    assert (filas[3].can, filas[3].hora, filas[3].parte, filas[3].partida) == (
+        0.25, "HN", "PT/0001", "sin partida")
+    assert filas[4].motivo == "otro sistema"
+
+
+def test_f088_r18_columnas_en_orden():
+    from application.envio_registro import COLUMNAS_INCIDENCIAS
+    assert COLUMNAS_INCIDENCIAS == [
+        "Obra", "Nombre obra", "Trabajador", "Vinculado", "Destino", "Tipo",
+        "%", "Cód. hora", "Partida", "Parte", "Motivo", "Confirmada"]
+
+
+def test_f088_r18_confirmada_vacia_salvo_conflictos_cierres_y_sobrantes():
+    pf = {"obras": [_obra(OBRA_A, acciones=[
+        _accion(1, "omitir", nombre="A", motivo="m")])]}
+    [f] = _inc(pf, pisar=["1"], cero=["1"])
+    assert f.confirmada == ""
+
+
+def test_f088_r17_nada_que_avisar():
+    pf = {"obras": [_obra(OBRA_A, acciones=[_accion(1, nombre="A")],
+                          incidencias=[_linea_inc(501, "ini", "escribir",
+                                                  20261003)],
+                          cierres_racha=[_cierre(14, "ya_registrado",
+                                                 20260930)],
+                          rachas=[_racha(501)])],
+          "sobrantes": []}
+    assert _inc(pf) == []
+
+
+def test_f088_r20_incidencias_con_elementos_incompletos():
+    pf = {"obras": [
+        {"ok": True, "acciones": [{"accion": "omitir"}],
+         "vinculados": [{"accion": "omitir"}],
+         "conflictos": [{}], "incidencias": [{"accion": "omitir"}],
+         "cierres_racha": [{"accion": "otro"}], "rachas": [{"avisos": ["a"]}],
+         "no_coincide": [{"lineas": [{}]}]},
+        {"ok": False}], "sobrantes": [{}]}
+    filas = _inc(pf)
+    assert _tipos(filas) == [
+        "Omitida", "Omitida", "Pisar", "Incidencia no se escribe",
+        "Cierre de racha no se hace", "Aviso de racha", "Error de la obra",
+        "No coincide con Sigrid", "Sobrante en Sigrid"]
+    assert filas[0].obra_cod == "" and filas[0].trabajador == ""
