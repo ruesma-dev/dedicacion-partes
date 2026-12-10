@@ -3,7 +3,7 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **83 features**, 29 abiertas y 54 terminadas. Por columna: 0 en Review, 1 en Blocked, 0 en In progress, 0 en Spec aprobada, 5 en To do, 23 en Backlog y 54 en Done.
+Resumen: **84 features**, 30 abiertas y 54 terminadas. Por columna: 0 en Review, 1 en Blocked, 0 en In progress, 0 en Spec aprobada, 6 en To do, 23 en Backlog y 54 en Done.
 
 ## Review
 
@@ -27,6 +27,7 @@ _Ninguna feature con la spec lista._
 
 | # | Feature | Prioridad | Rigor | Rama |
 |---|---|---|---|---|
+| F-088 | Botón en el modal de «Registrar en Sigrid» para exportar a Excel las incidencias en el momento | 1 | estandar |  |
 | F-084 | Casado de partida por nombre: comparar primero exacto y después fonético, solo contra la descripción corta; empates sin propuesta, «ING.» como ingeniero y regla de los gastos de viaje | 6 | critico |  |
 | F-085 | Caja, km y demás cantidades en el editor sin cerrarlo y volver a abrirlo: las casillas de los vinculados aparecen en cuanto se guarda el %; y cada subfila de obra enseña su parte del reparto, no el total del mes | 7 | estandar | `feature/F-085-casillas-vinculados-en-el-editor` |
 | F-073 | Informe Excel de cada registro en Sigrid: lo escrito, lo omitido y por qué, guardado en Descargas y en la nube | 8 | critico | `feature/F-073-informe-registro-excel` |
@@ -122,6 +123,12 @@ _Ninguna feature con la spec lista._
 
 ## Detalle
 
+### F-088 · Botón en el modal de «Registrar en Sigrid» para exportar a Excel las incidencias en el momento
+
+estado **to do (comprometida)** · prioridad 1 · rigor `estandar` · SDD sí
+
+Petición del humano el 2026-12-10: «que las incidencias al registrar se puedan exportar a un Excel con un botón en el momento desde el modal». Ya estaba dentro de F-073 (ampliación del 2026-11-22, punto 9 de negocio: «listado de incidencias al registrar en un Excel, que se pueda sacar del modal al registrar»); el humano decidió separarla («separa f88») y ponerla la siguiente («ponla la siguiente»). LO PEDIDO: en el modal del registro, un botón que descarga en el momento un Excel con las incidencias que enseña el modal (avisos, líneas omitidas y fallidas, con obra, trabajador o vinculado y motivo). Por decidir en la spec: si el botón está también en la previsualización (preflight, antes de escribir) o solo al terminar; qué columnas lleva; si incluye lo escrito o solo las incidencias; y quién genera el Excel (la api ya tiene el export con openpyxl; el front no lleva lógica de negocio). FUERA (se queda en F-073): la copia en la nube, el informe completo guardado de cada registro y el registro en segundo plano. Servicios previstos: api (genera el Excel) y front (el botón); ni Sigrid ni transfer.
+
 ### F-071 · Trabajador con alta o baja en el mes: el % a escribir se ajusta a la fracción del mes trabajada, con las fechas de Sesame/Cegid
 
 estado **bloqueada** · spec aprobada el 2026-11-27 · prioridad 4 · rigor `critico` · SDD sí · rama `feature/F-071-trabajador-mes-parcial`
@@ -154,7 +161,7 @@ Petición del humano el 2026-12-03: «añade una feature para ver cómo meter m�
 
 estado **to do (comprometida)** · prioridad 8 · rigor `critico` · SDD sí · rama `feature/F-073-informe-registro-excel`
 
-Petición del humano del 2026-11-10, tras registrar todo octubre de una vez: «añade una feature que guarde en descargas local y en cloud un excel con lo que se ha registrado si ha ido bien, y lo que no. etc.. para revisar». Al terminar un registro (por obra o el mes entero), un Excel con una fila por línea: trabajador o vinculado, obra, partida, %, importe, parte y línea de Sigrid, y resultado (escrita, editada, ya estaba, puesta a 0, omitida o fallida) con su motivo (sin partida, conflicto, sin importe mensual…). Se descarga en el navegador y se guarda una copia en la nube. Por decidir en la spec: qué es «la nube» (SharePoint u OneDrive de Ruesma, o un blob de Azure); quién lo genera (la api ya tiene el export a Excel); y qué pasa si el registro no termina. Contexto del 2026-11-10: el registro de octubre (56 obras) tardó unos 3,5 min en el servidor, pero el proxy del front cortó la espera antes (502 a los ~3,5 min) y el usuario no vio el resultado. Mirar en la spec si el registro debe ir en segundo plano, con progreso, para que el informe llegue aunque la petición corte. AMPLIADA el 2026-11-22 (petición de negocio, punto 9): «listado de incidencias al registrar en un Excel, que se pueda sacar del modal al registrar». El Excel se puede descargar desde el propio modal del registro (también del preflight, antes de escribir, con lo que se va a escribir y los avisos), no solo al terminar.
+Petición del humano del 2026-11-10, tras registrar todo octubre de una vez: «añade una feature que guarde en descargas local y en cloud un excel con lo que se ha registrado si ha ido bien, y lo que no. etc.. para revisar». Al terminar un registro (por obra o el mes entero), un Excel con una fila por línea: trabajador o vinculado, obra, partida, %, importe, parte y línea de Sigrid, y resultado (escrita, editada, ya estaba, puesta a 0, omitida o fallida) con su motivo (sin partida, conflicto, sin importe mensual…). Se descarga en el navegador y se guarda una copia en la nube. Por decidir en la spec: qué es «la nube» (SharePoint u OneDrive de Ruesma, o un blob de Azure); quién lo genera (la api ya tiene el export a Excel); y qué pasa si el registro no termina. Contexto del 2026-11-10: el registro de octubre (56 obras) tardó unos 3,5 min en el servidor, pero el proxy del front cortó la espera antes (502 a los ~3,5 min) y el usuario no vio el resultado. Mirar en la spec si el registro debe ir en segundo plano, con progreso, para que el informe llegue aunque la petición corte. AMPLIADA el 2026-11-22 (petición de negocio, punto 9): «listado de incidencias al registrar en un Excel, que se pueda sacar del modal al registrar». El Excel se puede descargar desde el propio modal del registro (también del preflight, antes de escribir, con lo que se va a escribir y los avisos), no solo al terminar. SEPARADO el 2026-12-10 (petición del humano: «separa f88»): el botón del modal que exporta a Excel las incidencias del registro pasa a F-088; F-073 se queda con el informe completo de cada registro (lo escrito y lo omitido), la copia en la nube y el registro en segundo plano.
 
 ### F-077 · Km en euros: la casilla del km se teclea en € (lo que queda de F-077 tras F-080)
 
