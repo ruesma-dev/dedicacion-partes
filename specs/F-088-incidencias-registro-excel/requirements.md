@@ -94,15 +94,11 @@ en la (a) por el humano el 2026-12-10 («a»: se descarga al pulsar
   si su `clave` está en `pisar_claves` y «<Tipo>: sin confirmar» si no (Tipo de
   R17 e), varias unidas por « · »; en un cierre con `requiere_confirmar`, lo
   mismo con «Cierre». El resto, vacía. (capa: unit)
-- **R16.** Columnas: «Obra», «Nombre obra», «Trabajador», «Vinculado»,
-  «Destino», «Qué se hará», «%», «Cód. hora», «Partida», «Origen de la
-  partida» (`partida_origen`), «Parte», «Aviso / motivo» (`aviso` o
-  `motivo`), «Confirmación». (capa: unit)
-  **Enmienda del 2026-12-10** (humano, tras la review 1: «Rellenar desde la
-  obra»): en las filas de acciones de trabajador, que no traen el parte,
-  «Parte» se rellena con los `cod` de `obra.partes` de su obra, sin repetir y
-  unidos por « · ». Destino de las `CI*` y Trabajador de una incidencia ajena
-  al mes se quedan vacíos cuando el transfer no los manda («Dejarlas vacías»).
+- **R16.** Columnas: «Obra», «Nombre obra», «Trabajador», «Vinculado», «Destino»,
+  «Qué se hará», «%», «Cód. hora», «Partida», «Origen de la partida»
+  (`partida_origen`), «Parte», «Aviso / motivo» (`aviso` o `motivo`), «Confirmación».
+  Enmienda (humano, 2026-12-10): Parte de una acción de trabajador = `cod` de
+  `obra.partes`, sin repetir y con « · »; Destino de `CI*` y Trabajador ajeno al mes, vacíos. (capa: unit)
 
 ## 4. Hoja «Incidencias» (`application/envio_registro.py`)
 

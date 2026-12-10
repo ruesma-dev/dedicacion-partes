@@ -1437,7 +1437,7 @@
         "Spec SDD aprobada por el humano; `bash harness/init.sh` en verde; review APROBADA contra `CHECKPOINTS.md`.",
         "Al pulsar «Registrar» en el modal, el navegador descarga solo, sin pulsar nada más, un Excel `registro_sigrid_AAAAMM_empN_AAAAMMDD-HHMMSS.xlsx` con dos hojas, «Incidencias» y «Se envía a registrar» (todo lo que se manda, con lo que se hará y sus avisos), generado por la api con lo que tiene el modal; generarlo no llama al transfer ni a Sigrid ni escribe en PostgreSQL, y si falla el registro sigue igual con un aviso (spec aprobada el 2026-12-10, D1-D7 en la (a))."
       ],
-      "status": "blocked",
+      "status": "in_review",
       "sdd": true,
       "rigor": "estandar",
       "priority": 1,
