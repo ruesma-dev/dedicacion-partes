@@ -11,17 +11,24 @@ Tres niveles (specs/F-088-incidencias-registro-excel/design.md §4-§5):
   - Ruta (`POST …/registro/enviado.xlsx`): respuesta, validación y que no
     llama al registro ni hace `commit` (R8-R10).
 
-Los dobles del `pf` llevan la forma serializada real del transfer (`asdict`
-de `AccionLinea`, `AccionVinculado`, `Conflicto`, `AccionIncidencia`,
-`RachaResumen`, `CierreRacha`, `NoCoincide` y `Sobrante`, con las opcionales
-a `null` o `[]`; docs/CONVENTIONS.md). Nombres y obras inventados. Sin red,
-sin BBDD y sin ficheros: el libro vive en memoria.
+Los dobles del `pf` llevan la forma que PUBLICA el transfer (su adaptador
+`interface_adapters/api/app.py`, `_respuesta_preflight`), no el `asdict` sin
+más: las acciones con su `clave`, las líneas `CI*` solo con
+`CLAVES_INCIDENCIA` (más `fec_antes` en una `editar` y `ajena` si lo es) y los
+cierres sin `_CIERRE_PRIVADO` (docs/CONVENTIONS.md, «Tests»). Los servicios no
+comparten intérprete (los dos tienen `application`, `domain`...), así que esas
+constantes y los campos de cada dataclass se LEEN del código del transfer con
+`ast`, sin importarlo: si cambian, cambian los dobles y la guarda
+`test_f088_r20_los_dobles_tienen_la_forma_que_publica_el_transfer` lo dice.
+Nombres y obras inventados. Sin red ni BBDD: el libro vive en memoria.
 """
 from __future__ import annotations
 
+import ast
 import copy
 import io
 from datetime import datetime
+from pathlib import Path
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
@@ -42,13 +49,57 @@ from domain.models import Incidencia, Periodo, Trabajador
 from interface_adapters.api.app import build_app
 from interface_adapters.api.deps import obtener_contenedor
 
+# ================== la forma que publica el transfer ===================== #
+TRANSFER = Path(__file__).resolve().parents[2] / "dedicacion-transfer"
+_APP_TRANSFER = TRANSFER / "interface_adapters" / "api" / "app.py"
+
+
+def _arbol(ruta: Path) -> ast.Module:
+    return ast.parse(ruta.read_text(encoding="utf-8"))
+
+
+def _constante_transfer(nombre: str) -> tuple[str, ...]:
+    """Una tupla de textos del adaptador del transfer, leída sin importarlo."""
+    for nodo in _arbol(_APP_TRANSFER).body:
+        destino = (nodo.targets[0] if isinstance(nodo, ast.Assign)
+                   else getattr(nodo, "target", None))
+        if isinstance(destino, ast.Name) and destino.id == nombre:
+            return tuple(ast.literal_eval(nodo.value))
+    raise AssertionError(f"{nombre} ya no está en {_APP_TRANSFER}")
+
+
+def _campos_transfer(relativa: str, clase: str) -> list[str]:
+    """Los campos de un dataclass del transfer, en orden (los de `asdict`)."""
+    for nodo in _arbol(TRANSFER / relativa).body:
+        if isinstance(nodo, ast.ClassDef) and nodo.name == clase:
+            return [x.target.id for x in nodo.body
+                    if isinstance(x, ast.AnnAssign)
+                    and isinstance(x.target, ast.Name)]
+    raise AssertionError(f"{clase} ya no está en {relativa}")
+
+
+#: `_con_incidencias` publica solo estas claves de cada `AccionIncidencia`.
+CLAVES_INCIDENCIA = _constante_transfer("CLAVES_INCIDENCIA")
+#: `_con_rachas` quita estas de cada `CierreRacha`.
+CIERRE_PRIVADO = _constante_transfer("_CIERRE_PRIVADO")
+_MODELOS = "domain/models/registro_models.py"
+
+
+def _clave_conflicto(a: dict) -> str:
+    """`clave_conflicto` del transfer (`CAMPOS_CLAVE`: recurso, periodo,
+    hora, `paride`; `None` vale 0)."""
+    return (f"{int(a.get('recurso_ide') or 0)}|{a['ano']}{a['mes']:02d}|"
+            f"{int(a.get('hora_ide') or 0)}|{int(a.get('paride') or 0)}")
+
+
 # ============================ dobles del pf ============================== #
 OBRA_A = {"ide": 100, "codigo": "0101", "nombre": "Obra Ficticia Norte"}
 OBRA_B = {"ide": 200, "codigo": "0202", "nombre": "Obra Ficticia Sur"}
 
 
 def _accion(registro_id: int, accion: str = "escribir", **kw) -> dict:
-    """`asdict(AccionLinea)` con sus opcionales a `null`."""
+    """Lo que publica `_respuesta_preflight` de una `AccionLinea`: su
+    `asdict` (opcionales a `null`) más su `clave`."""
     base = {
         "registro_id": registro_id, "accion": accion, "ano": 2026, "mes": 10,
         "fecha_int": 20261031, "nombre": None, "motivo": None,
@@ -62,7 +113,7 @@ def _accion(registro_id: int, accion: str = "escribir", **kw) -> dict:
         "partida_no_valida": None, "delegado": False,
     }
     base.update(kw)
-    return base
+    return base | {"clave": kw.get("clave", _clave_conflicto(base))}
 
 
 def _vinculado(registro_id: int, recurso_ide: int, accion: str = "escribir",
@@ -97,7 +148,8 @@ def _linea_sigrid(ide: int, hora: str, can: float, fec: int) -> dict:
 
 def _conflicto(clave: str, recurso_ide: int, motivo: str = "pisado",
                **kw) -> dict:
-    """`asdict(Conflicto)`."""
+    """Lo que publica `_conflicto` del transfer: el `asdict(Conflicto)`, sin
+    `vinculado` si es `null` (el de un trabajador)."""
     base = {
         "clave": clave, "recurso_ide": recurso_ide, "nombre": None,
         "ano": 2026, "mes": 10, "parte_cod": None, "horide": None,
@@ -107,11 +159,14 @@ def _conflicto(clave: str, recurso_ide: int, motivo: str = "pisado",
         "a_cero_ides": [], "vinculado": None,
     }
     base.update(kw)
+    if base["vinculado"] is None:
+        del base["vinculado"]
     return base
 
 
-def _linea_inc(id_: int, rol: str, accion: str, fec: int, **kw) -> dict:
-    """`asdict(AccionIncidencia)`."""
+def _asdict_incidencia(id_: int, rol: str, accion: str, fec: int,
+                       **kw) -> dict:
+    """`asdict(AccionIncidencia)`, lo que el transfer NO publica entero."""
     base = {
         "id": id_, "rol": rol, "accion": accion, "fecha_int": fec,
         "recurso_ide": None, "ano": 2026, "mes": 10, "hora_ide": None,
@@ -127,6 +182,16 @@ def _linea_inc(id_: int, rol: str, accion: str, fec: int, **kw) -> dict:
     return base
 
 
+def _linea_inc(id_: int, rol: str, accion: str, fec: int, **kw) -> dict:
+    """Lo que publica `_con_incidencias` de una `AccionIncidencia`: solo
+    `CLAVES_INCIDENCIA`, más `fec_antes` si es `editar` y `ajena` si lo es.
+    `recurso_ide` y `destino` NO llegan (aunque se pasen aquí)."""
+    a = _asdict_incidencia(id_, rol, accion, fec, **kw)
+    return ({k: a[k] for k in CLAVES_INCIDENCIA}
+            | ({"fec_antes": a["fec_antes"]} if accion == "editar" else {})
+            | ({"ajena": True} if a["ajena"] else {}))
+
+
 def _racha(id_: int, **kw) -> dict:
     """`asdict(RachaResumen)`."""
     base = {"id": id_, "papel": "abre", "inicio_fec": None,
@@ -136,8 +201,8 @@ def _racha(id_: int, **kw) -> dict:
     return base
 
 
-def _cierre(recurso_ide: int, accion: str, fec: int, **kw) -> dict:
-    """`asdict(CierreRacha)`."""
+def _asdict_cierre(recurso_ide: int, accion: str, fec: int, **kw) -> dict:
+    """`asdict(CierreRacha)`, lo que el transfer NO publica entero."""
     base = {
         "recurso_ide": recurso_ide, "codigo": "CIV", "inicio_ide": 9001,
         "inicio_fec": 20260915, "inicio_parte": None, "accion": accion,
@@ -149,6 +214,14 @@ def _cierre(recurso_ide: int, accion: str, fec: int, **kw) -> dict:
     }
     base.update(kw)
     return base
+
+
+def _cierre(recurso_ide: int, accion: str, fec: int, **kw) -> dict:
+    """Lo que publica `_con_rachas` de un `CierreRacha`: sin
+    `_CIERRE_PRIVADO`."""
+    return {k: v for k, v in _asdict_cierre(recurso_ide, accion, fec,
+                                            **kw).items()
+            if k not in CIERRE_PRIVADO}
 
 
 def _no_coincide(recurso_ide: int, lineas: list[dict], **kw) -> dict:
@@ -267,12 +340,11 @@ def test_f088_r12_vinculados_detras_de_su_accion():
 
 def test_f088_r13_incidencias_agrupadas_por_id_y_cierres():
     pf = {"obras": [_obra(OBRA_A, incidencias=[
-        _linea_inc(501, "ini", "escribir", 20261003, recurso_ide=14,
-                   hora_codigo="V", parte_cod="P"),
-        _linea_inc(777, "ini", "omitir", 20261010, recurso_ide=15,
-                   hora_codigo="CIE", motivo="parte cerrado"),
-        _linea_inc(501, "fin", "ya_registrado", 20261007, recurso_ide=14,
-                   hora_codigo="CIZ"),
+        _linea_inc(501, "ini", "escribir", 20261003, hora_codigo="V",
+                   parte_cod="P"),
+        _linea_inc(777, "ini", "omitir", 20261010, hora_codigo="CIE",
+                   motivo="parte cerrado"),
+        _linea_inc(501, "fin", "ya_registrado", 20261007, hora_codigo="CIZ"),
     ], cierres_racha=[
         _cierre(14, "escribir", 20260930, parte_cod="PT/9"),
         _cierre(15, "ya_registrado", 20260930),
@@ -290,13 +362,45 @@ def test_f088_r13_incidencias_agrupadas_por_id_y_cierres():
     assert filas[0].aviso_motivo == "V Vacaciones del 3 al 7"
     assert filas[0].hora == "CIV"
     assert filas[0].obra_cod == "0101"
-    # Sin la incidencia en el mes: «incidencia N» y el nombre por recurso.
+    # Sin la incidencia en el mes: «incidencia N», y Trabajador vacío: el
+    # transfer no publica el `recurso_ide` de las líneas `CI*` (R16).
     assert filas[1].aviso_motivo == "incidencia 777"
-    assert filas[1].trabajador == "BETA PRUEBA DOS"
+    assert filas[1].trabajador == ""
     assert filas[1].hora == "CIE"
+    # Destino vacío en las `CI*`: tampoco publica su `destino` (R16).
+    assert [f.destino for f in filas[:2]] == ["", ""]
     assert (filas[2].trabajador, filas[2].hora, filas[2].parte) == (
         "ALFA PRUEBA UNO", "CIV", "PT/9")
     assert filas[2].aviso_motivo == "racha iniciada el 15/09"
+
+
+def test_f088_r20_los_dobles_tienen_la_forma_que_publica_el_transfer():
+    """R20 y CONVENTIONS («Tests»): los dobles salen de los dataclasses del
+    transfer (sus campos, leídos del código) y de lo que filtra su
+    adaptador. Si el transfer cambia la forma, este test lo dice."""
+    assert list(_asdict_incidencia(1, "ini", "escribir", 20261001)) == (
+        _campos_transfer(_MODELOS, "AccionIncidencia"))
+    assert list(_asdict_cierre(14, "escribir", 20260930)) == _campos_transfer(
+        "application/services/rachas.py", "CierreRacha")
+    assert list(_accion(1)) == (_campos_transfer(_MODELOS, "AccionLinea")
+                                + ["clave"])
+    assert list(_vinculado(1, 2)) == _campos_transfer(_MODELOS,
+                                                      "AccionVinculado")
+    assert list(_conflicto("k", 14, vinculado={"tipo": "VEH"})) == (
+        _campos_transfer(_MODELOS, "Conflicto"))
+    assert "vinculado" not in _conflicto("k", 14)
+    # Lo que filtra el adaptador: ni `recurso_ide` ni `destino` en las `CI*`.
+    assert set(CLAVES_INCIDENCIA) >= {"id", "rol", "accion", "hora_codigo"}
+    assert not {"recurso_ide", "destino"} & set(CLAVES_INCIDENCIA)
+    assert list(_linea_inc(1, "ini", "escribir", 20261001, recurso_ide=14)) \
+        == list(CLAVES_INCIDENCIA)
+    assert set(_linea_inc(1, "ini", "editar", 20261001, ajena=True)) == (
+        set(CLAVES_INCIDENCIA) | {"fec_antes", "ajena"})
+    cierre = _cierre(14, "escribir", 20260930, clave="cierre:9001")
+    assert not set(cierre) & set(CIERRE_PRIVADO)
+    assert {"recurso_ide", "codigo", "clave", "requiere_confirmar"} <= set(
+        cierre)
+    assert _accion(1, recurso_ide=14, hora_ide=7)["clave"] == "14|202610|7|0"
 
 
 def test_f088_r13_texto_de_cada_accion_de_linea_de_incidencia():
@@ -539,10 +643,16 @@ def test_f088_r17_f_incidencia_con_alguna_linea_omitida():
         _linea_inc(502, "ini", "escribir", 20261010),
         _linea_inc(503, "ini", "continua", 20261001),
         _linea_inc(503, "fin", "abierta", 20261031),
+        _linea_inc(778, "ini", "omitir", 20261012, hora_codigo="CIE",
+                   recurso_ide=15, motivo="sin parte"),
     ])]}
-    [f] = _inc(pf)
-    assert (f.tipo, f.trabajador, f.hora) == (
-        "Incidencia no se escribe", "ALFA PRUEBA UNO", "CIV")
+    f, ajena = _inc(pf)
+    assert (f.tipo, f.trabajador, f.hora, f.destino) == (
+        "Incidencia no se escribe", "ALFA PRUEBA UNO", "CIV", "")
+    # Ajena al mes: Trabajador y Destino vacíos (el transfer no los publica).
+    assert (ajena.trabajador, ajena.destino, ajena.hora) == ("", "", "CIE")
+    assert ajena.motivo == (
+        "incidencia 778: inicio CIE 12/10: no se escribe: sin parte")
     assert f.motivo == (
         "V Vacaciones del 3 al 7: inicio 03/10: no se escribe: parte cerrado"
         " · fin 07/10: no se escribe: parte cerrado")

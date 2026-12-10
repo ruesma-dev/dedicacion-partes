@@ -348,8 +348,9 @@ def _datos_incidencia(id_: Any, lineas: list[dict],
                       nombres: Mapping[int, str],
                       incidencias: MapaIncidencias) -> _DatosIncidencia:
     """R19: la incidencia por su `id` con las del mes (letra, nombre, «del
-    D al D»); si no está, «incidencia N» y el trabajador por el
-    `recurso_ide` de sus líneas."""
+    D al D»); si no está, «incidencia N» y Trabajador vacío: el transfer no
+    publica el `recurso_ide` de las líneas `CI*` (`CLAVES_INCIDENCIA`,
+    R16)."""
     conocida = incidencias.get(id_) if id_ is not None else None
     if conocida is not None:
         trabajador, inc = conocida
@@ -357,13 +358,10 @@ def _datos_incidencia(id_: Any, lineas: list[dict],
             _nombre_recurso(trabajador, nombres),
             f"{inc.letra} {inc.nombre} del {inc.dia_desde} al {inc.dia_hasta}",
             inc.codigo)
-    recurso = next((l.get("recurso_ide") for l in lineas
-                    if l.get("recurso_ide") is not None), None)
     codigo = next((l.get("hora_codigo") for l in lineas
                    if l.get("hora_codigo")), None)
     return _DatosIncidencia(
-        _nombre_recurso(recurso, nombres),
-        "" if id_ is None else f"incidencia {id_}", _txt(codigo))
+        "", "" if id_ is None else f"incidencia {id_}", _txt(codigo))
 
 
 def _partes(lineas: Iterable[Mapping]) -> str:
@@ -446,7 +444,7 @@ def _envio_obra(o: Mapping, pisar: set[str], nombres: Mapping[int, str],
     for id_, lineas in _grupos_incidencia(o):
         d = _datos_incidencia(id_, lineas, nombres, incidencias)
         filas.append(FilaEnvio(
-            cod, nombre, d.trabajador, "", _destino(lineas[0].get("destino")),
+            cod, nombre, d.trabajador, "", "",
             " · ".join(_texto_linea_incidencia(l) for l in lineas), None,
             d.codigo, "", "", _partes(lineas), d.descripcion, ""))
     for c in _lista(o, "cierres_racha"):
@@ -548,8 +546,7 @@ def _incidencias_obra(o: Mapping, pisar: set[str], nombres: Mapping[int, str],
         d = _datos_incidencia(id_, lineas, nombres, incidencias)
         texto = " · ".join(_texto_linea_incidencia(l) for l in lineas)
         filas.append(FilaIncidencia(
-            cod, nombre, d.trabajador, "", _destino(lineas[0].get("destino")),
-            "Incidencia no se escribe", None, d.codigo, "", _partes(lineas),
+            cod, nombre, d.trabajador, "", "", "Incidencia no se escribe", None, d.codigo, "", _partes(lineas),
             f"{d.descripcion}: {texto}" if d.descripcion else texto, ""))
     for c in _lista(o, "cierres_racha"):
         accion = c.get("accion")
