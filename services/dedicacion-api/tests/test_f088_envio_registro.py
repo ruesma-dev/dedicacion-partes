@@ -619,6 +619,31 @@ def test_f088_r17_d_vinculados():
     ]
 
 
+def test_f088_r18_parte_de_las_acciones_desde_obra_partes():
+    """Enmienda de R16 en R18 (humano, 2026-12-10, «Sí, también ahí»): la
+    «Parte» de una «Omitida» o un «Aviso» de trabajador son los `cod` de
+    `obra.partes`, sin repetir, unidos por « · »; la de un vinculado, la
+    suya."""
+    pf = {"obras": [_obra(OBRA_A, partes=[
+        _parte("PT/0001"), _parte(None, existe=False),
+        _parte("PV/0002", obra_cod="9101"), _parte("PT/0001", mes=9),
+    ], acciones=[
+        _accion(1, "omitir", nombre="ALFA PRUEBA UNO", motivo="sin hora"),
+        _accion(2, "escribir", nombre="BETA PRUEBA DOS", aviso="sin partida"),
+    ], vinculados=[
+        _vinculado(1, 802, "omitir", tipo="VEH", cod="V09", nombre="ALFA",
+                   motivo="sin hora", parte_cod="PT/7"),
+    ]), _obra(OBRA_B, acciones=[
+        _accion(3, "omitir", nombre="ALFA PRUEBA UNO", motivo="sin hora")])]}
+    filas = _inc(pf)
+    assert [(f.obra_cod, f.tipo, f.vinculado, f.parte) for f in filas] == [
+        ("0101", "Omitida", "", "PT/0001 · PV/0002"),
+        ("0101", "Aviso", "", "PT/0001 · PV/0002"),
+        ("0101", "Omitida", "VEH V09", "PT/7"),
+        ("0202", "Omitida", "", ""),
+    ]
+
+
 def test_f088_r17_e_conflictos_por_motivo():
     pf = {"obras": [_obra(OBRA_A, conflictos=[
         _conflicto("sin_partida:1", 14, "sin_partida", nombre="ALFA",

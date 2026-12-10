@@ -530,9 +530,11 @@ def filas_incidencias(pf: Mapping, pisar: set[str], cero: set[str],
 
 
 def _fila_accion(cod: str, nombre: str, a: Mapping, vinculado: str,
-                 nombres: Mapping[int, str]) -> FilaIncidencia | None:
+                 parte: str, nombres: Mapping[int, str]
+                 ) -> FilaIncidencia | None:
     """R17 b-d: la omitida («Omitida», con la partida que no vale si la
-    trae) o la que se escribe con aviso («Aviso»); el resto, ninguna."""
+    trae) o la que se escribe con aviso («Aviso»); el resto, ninguna.
+    `parte`: la de la columna «Parte» (enmienda de R16 también en R18)."""
     if a.get("accion") == "omitir":
         tipo, motivo = "Omitida", a.get("motivo")
         partida = a.get("partida_no_valida") or a.get("partida_cod")
@@ -543,8 +545,7 @@ def _fila_accion(cod: str, nombre: str, a: Mapping, vinculado: str,
     return FilaIncidencia(
         cod, nombre, _quien(a, nombres), vinculado,
         _destino(a.get("destino")), tipo, _num(a.get("can")),
-        _txt(a.get("hora_codigo")), _txt(partida), _txt(a.get("parte_cod")),
-        _txt(motivo), "")
+        _txt(a.get("hora_codigo")), _txt(partida), parte, _txt(motivo), "")
 
 
 def _incidencias_obra(o: Mapping, pisar: set[str], nombres: Mapping[int, str],
@@ -554,12 +555,14 @@ def _incidencias_obra(o: Mapping, pisar: set[str], nombres: Mapping[int, str],
         return [FilaIncidencia(cod, nombre, "", "", "", "Error de la obra",
                                None, "", "", "", _txt(o.get("error")), "")]
     filas: list[FilaIncidencia] = []
+    partes = _partes_obra(o)
     for a in _lista(o, "acciones"):
-        fila = _fila_accion(cod, nombre, a, "", nombres)
+        fila = _fila_accion(cod, nombre, a, "", partes, nombres)
         if fila is not None:
             filas.append(fila)
     for v in _lista(o, "vinculados"):
-        fila = _fila_accion(cod, nombre, v, _rotulo_vinculado(v), nombres)
+        fila = _fila_accion(cod, nombre, v, _rotulo_vinculado(v),
+                            _txt(v.get("parte_cod")), nombres)
         if fila is not None:
             filas.append(fila)
     for c in _lista(o, "conflictos"):
