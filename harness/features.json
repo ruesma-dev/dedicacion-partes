@@ -1437,10 +1437,12 @@
         "Spec SDD aprobada por el humano; `bash harness/init.sh` en verde; review APROBADA contra `CHECKPOINTS.md`.",
         "Desde el modal de «Registrar en Sigrid», un botón descarga en el momento un Excel con las incidencias que enseña el modal, sin volver a lanzar el registro ni escribir en Sigrid."
       ],
-      "status": "todo",
+      "status": "spec_ready",
       "sdd": true,
       "rigor": "estandar",
-      "priority": 1
+      "priority": 1,
+      "spec_aprobada": "2026-12-10",
+      "branch": "feature/F-088-incidencias-registro-excel"
     }
   ]
 }

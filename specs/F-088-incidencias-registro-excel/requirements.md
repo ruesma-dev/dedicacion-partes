@@ -7,8 +7,8 @@ registrar» y «además exporta todo lo que ha registrado, no solo incidencias,
 sino el resultado de lo que se manda a registrar para poder revisar luego».
 Toca **api y front**; ni el transfer ni Sigrid (design §1). D1 **decidida**
 en la (a) por el humano el 2026-12-10 («a»: se descarga al pulsar
-«Registrar», sin esperar al resultado). D2-D7 **abiertas**, escritas con su
-(a) (design §10): otra opción ⇒ la spec se rehace antes de implementar.
+«Registrar», sin esperar al resultado). D2-D7 **aprobadas** en la
+(a) por el humano el 2026-12-10 («ok a la spec»; design §10).
 
 ## 0. Glosario
 
