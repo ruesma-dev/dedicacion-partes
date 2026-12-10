@@ -1,6 +1,6 @@
 # infrastructure/excel/exporter.py
 """Exportación a Excel del periodo, con el modelo de negocio (F-040, F-045,
-F-076).
+F-076, F-087).
 
 Tres hojas:
   - "Obras" y "Postventa": una fila por línea de esa parte, agrupadas por
@@ -16,10 +16,12 @@ Tres hojas:
     Total, la Desviación y el Estado del trabajador completo. No hay hoja
     Resumen (F-045 D2).
 
-Las tres acaban en la columna I «Observaciones» (F-045 D11): vacía, una
-celda por fila de datos (también la «SIN CARGA», D12), sin
-combinar, con ajuste de texto y dentro del autofiltro, para escribir en el
-Excel. La app no guarda observaciones: lo escrito vive solo en el fichero.
+Las tres acaban en la columna I «Comentarios» (F-087; antes «Observaciones»,
+vacía, F-045 D11): una celda por fila de datos, sin combinar, con ajuste de
+texto y dentro del autofiltro, con los comentarios guardados en la app de
+esa línea y de sus vinculados y, en la primera fila de cada trabajador
+(también la «SIN CARGA»), los de sus cantidades del mes (el texto lo arma
+`contenido.py`). Sin comentarios, la celda queda vacía.
 
 Lo que se escribe sale de `contenido.py`; aquí solo se pinta.
 """
@@ -55,13 +57,13 @@ _GRUESO = Side(style="medium", color="000000")
 _BORDE = Border(left=_FINO, right=_FINO, top=_FINO, bottom=_FINO)
 _BORDE_ULTIMA = Border(left=_FINO, right=_FINO, top=_FINO, bottom=_GRUESO)
 _CENTRADA = Alignment(vertical="center")
-#: Columna I «Observaciones»: vacía, para escribir en el Excel (F-045 R21).
-_OBSERVACIONES = 9
+#: Columna I «Comentarios»: los de la línea y sus vinculados (F-087).
+_COMENTARIOS = 9
 _AJUSTE = Alignment(wrap_text=True, vertical="top")
 
 _CABECERA_DETALLE = [
     "Empleado", "Categoría", "Código", "Obra", "% dedicación",
-    "Total empleado", "Desviación", "Estado", "Observaciones",
+    "Total empleado", "Desviación", "Estado", "Comentarios",
 ]
 _ANCHOS_DETALLE = (34, 22, 12, 44, 13, 15, 12, 16, 50)
 #: Columnas del Detalle que se combinan por trabajador: A, B, F, G y H.
@@ -112,7 +114,8 @@ class OpenpyxlExcelExporter:
                     celda = hoja.cell(r, col)
                     celda.fill = _BANDAS[n % 2]
                     celda.border = _BORDE_ULTIMA if r == fin else _BORDE
-                hoja.cell(r, _OBSERVACIONES).alignment = _AJUSTE
+                hoja.cell(r, _COMENTARIOS,
+                          linea.comentarios or None).alignment = _AJUSTE
             if fin > ini:
                 for col in _COMBINADAS:
                     _combinar_con_valor(hoja, col, ini, fin)

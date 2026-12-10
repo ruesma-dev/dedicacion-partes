@@ -1,5 +1,6 @@
 # infrastructure/excel/contenido.py
-"""Modelo de presentación del Excel de exportación (F-040, F-045, F-076).
+"""Modelo de presentación del Excel de exportación (F-040, F-045, F-076,
+F-087).
 
 Puro: no importa openpyxl. Convierte el cuadrante que entrega la API en lo
 que pinta `exporter.py`:
@@ -10,7 +11,14 @@ que pinta `exporter.py`:
     sin ninguna línea) para cada pestaña «Obras» y «Postventa»
     (`grupos_pestana`): solo sus líneas de esa parte, sin línea agregada de
     la otra (F-076);
-  - los textos de porcentaje y de estado.
+  - los textos de porcentaje y de estado;
+  - el texto de la columna «Comentarios» de cada línea (F-087): el
+    comentario de la línea y, detrás, los de sus subfilas de vinculados,
+    cada uno como «<tipo> <código>: <comentario>» (`tipo_res`, o `tipo` si
+    falta), separados por un salto de línea; sin ninguno, «». Los de las
+    cantidades del mes del trabajador (`CuadranteTrabajador.importes`) van
+    detrás, en la PRIMERA fila de su grupo en cada hoja, también en la
+    «SIN CARGA» (petición del humano en human_review, 2026-12-09).
 
 Las cifras (total, estado, desviación) son las de la regla del 100 %
 (`domain.estados`): aquí no hay umbral ni épsilon propios, solo formato. En
@@ -19,7 +27,7 @@ Las cifras (total, estado, desviación) son las de la regla del 100 %
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 
 from domain.estados import calcular_desviacion, calcular_estado
@@ -37,6 +45,7 @@ class LineaDetalle:
     obra: str                 # columna Obra del Detalle (con prefijo si postventa)
     nombre: str               # descripción sin prefijo (F-045 D10: se conserva)
     porcentaje: Decimal | None
+    comentarios: str = ""     # columna «Comentarios» (F-087); «» sin ninguno
 
 
 @dataclass(frozen=True)
@@ -98,7 +107,46 @@ def _linea_detalle(ln: Linea, prefijo: str) -> LineaDetalle:
               else ln.descripcion),
         nombre=ln.descripcion,
         porcentaje=ln.porcentaje,
+        comentarios=texto_comentarios(ln),
     )
+
+
+def texto_comentarios(ln: Linea) -> str:
+    """F-087: el comentario de la línea y, detrás, el de cada subfila de
+    vinculado que lo tenga, precedido de su tipo y su código, uno por
+    renglón. Los vacíos o solo con espacios no cuentan."""
+    partes = [_etiquetado(None, None, ln.comentario)]
+    partes += [_etiquetado(v.tipo_res or v.tipo, v.cod, v.comentario)
+               for v in ln.vinculados]
+    return "\n".join(p for p in partes if p)
+
+
+def texto_comentarios_mes(fila: CuadranteTrabajador) -> str:
+    """F-087 (human_review): los comentarios de las cantidades del mes del
+    trabajador (`importes`), con la misma etiqueta, uno por renglón.
+    Misma etiqueta que los vinculados: `tipo_res`, o `tipo` si falta."""
+    return "\n".join(
+        p for p in (_etiquetado(i.tipo_res or i.tipo, i.cod, i.comentario)
+                    for i in fila.importes) if p)
+
+
+def _etiquetado(tipo: str | None, cod: str | None, texto: str | None) -> str:
+    """«<tipo> <cod>: <texto>»; sin tipo ni código, el texto solo; vacío o
+    solo espacios, «»."""
+    texto = (texto or "").strip()
+    if not texto:
+        return ""
+    etiqueta = " ".join(x for x in (tipo, cod) if x and x.strip())
+    return f"{etiqueta}: {texto}" if etiqueta else texto
+
+
+def _con_mes(lineas: list[LineaDetalle], mes: str) -> list[LineaDetalle]:
+    """Los comentarios del mes, detrás de los de la primera fila."""
+    if not mes:
+        return lineas
+    primera = lineas[0]
+    texto = f"{primera.comentarios}\n{mes}" if primera.comentarios else mes
+    return [replace(primera, comentarios=texto), *lineas[1:]]
 
 
 def _grupo(
@@ -112,7 +160,8 @@ def _grupo(
     return GrupoTrabajador(
         empleado=fila.trabajador.nombre,
         categoria=fila.trabajador.categoria or "",
-        lineas=lineas or [_LINEA_VACIA],
+        lineas=_con_mes(lineas or [_LINEA_VACIA],
+                        texto_comentarios_mes(fila)),
         total=total,
         desviacion=(None if estado is EstadoTrabajador.SIN_CARGA
                     else desviacion),

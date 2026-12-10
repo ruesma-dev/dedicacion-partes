@@ -1,0 +1,164 @@
+{
+ "version": 1,
+ "criterio": "codigo_1",
+ "fiable": true,
+ "feature": "F-087",
+ "sha": "9b7b1ba9eded79b72ee0b67eba6bc8a468d5a9be",
+ "nivel": "estandar",
+ "regla": {
+  "por_linea": true,
+  "fraccion": null,
+  "suelo": null,
+  "techo": 20,
+  "origen": "nivel"
+ },
+ "semilla": 20260820,
+ "generados": 18,
+ "candidatos": 16,
+ "evaluados": [
+  {
+   "fichero": "services/dedicacion-api/application/use_cases.py",
+   "linea": 98,
+   "col": 52,
+   "operador": "booleano",
+   "original": "*, usuario: str, todos_los_importes: bool = False,",
+   "mutado": "*, usuario: str, todos_los_importes: bool = True,",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/application/use_cases.py",
+   "linea": 112,
+   "col": 23,
+   "operador": "ternario",
+   "original": "if todos_los_importes or _con_vinculados(filas) else {})",
+   "mutado": "if not (todos_los_importes or _con_vinculados(filas)) else {})",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/infrastructure/excel/contenido.py",
+   "linea": 119,
+   "col": 38,
+   "operador": "logico",
+   "original": "partes += [_etiquetado(v.tipo_res or v.tipo, v.cod, v.comentario)",
+   "mutado": "partes += [_etiquetado(v.tipo_res and v.tipo, v.cod, v.comentario)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/infrastructure/excel/contenido.py",
+   "linea": 129,
+   "col": 43,
+   "operador": "logico",
+   "original": "p for p in (_etiquetado(i.tipo_res or i.tipo, i.cod, i.comentario)",
+   "mutado": "p for p in (_etiquetado(i.tipo_res and i.tipo, i.cod, i.comentario)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/infrastructure/excel/contenido.py",
+   "linea": 136,
+   "col": 19,
+   "operador": "logico",
+   "original": "texto = (texto or \"\").strip()",
+   "mutado": "texto = (texto and \"\").strip()",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/infrastructure/excel/contenido.py",
+   "linea": 137,
+   "col": 7,
+   "operador": "not",
+   "original": "if not texto:",
+   "mutado": "if texto:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/infrastructure/excel/contenido.py",
+   "linea": 139,
+   "col": 52,
+   "operador": "logico",
+   "original": "etiqueta = \" \".join(x for x in (tipo, cod) if x and x.strip())",
+   "mutado": "etiqueta = \" \".join(x for x in (tipo, cod) if x or x.strip())",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/infrastructure/excel/contenido.py",
+   "linea": 140,
+   "col": 37,
+   "operador": "ternario",
+   "original": "return f\"{etiqueta}: {texto}\" if etiqueta else texto",
+   "mutado": "return f\"{etiqueta}: {texto}\" if not etiqueta else texto",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/infrastructure/excel/contenido.py",
+   "linea": 145,
+   "col": 7,
+   "operador": "not",
+   "original": "if not mes:",
+   "mutado": "if mes:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/infrastructure/excel/contenido.py",
+   "linea": 147,
+   "col": 21,
+   "operador": "entero",
+   "original": "primera = lineas[0]",
+   "mutado": "primera = lineas[1]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/infrastructure/excel/contenido.py",
+   "linea": 148,
+   "col": 47,
+   "operador": "ternario",
+   "original": "texto = f\"{primera.comentarios}\\n{mes}\" if primera.comentarios else mes",
+   "mutado": "texto = f\"{primera.comentarios}\\n{mes}\" if not primera.comentarios else mes",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/infrastructure/excel/contenido.py",
+   "linea": 149,
+   "col": 57,
+   "operador": "entero",
+   "original": "return [replace(primera, comentarios=texto), *lineas[1:]]",
+   "mutado": "return [replace(primera, comentarios=texto), *lineas[2:]]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/infrastructure/excel/contenido.py",
+   "linea": 163,
+   "col": 31,
+   "operador": "logico",
+   "original": "lineas=_con_mes(lineas or [_LINEA_VACIA],",
+   "mutado": "lineas=_con_mes(lineas and [_LINEA_VACIA],",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/infrastructure/excel/exporter.py",
+   "linea": 61,
+   "col": 15,
+   "operador": "entero",
+   "original": "_COMENTARIOS = 9",
+   "mutado": "_COMENTARIOS = 10",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/infrastructure/excel/exporter.py",
+   "linea": 118,
+   "col": 44,
+   "operador": "logico",
+   "original": "linea.comentarios or None).alignment = _AJUSTE",
+   "mutado": "linea.comentarios and None).alignment = _AJUSTE",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/interface_adapters/api/routes.py",
+   "linea": 644,
+   "col": 72,
+   "operador": "booleano",
+   "original": "uow, anio, mes, filtro, usuario=usuario, todos_los_importes=True)",
+   "mutado": "uow, anio, mes, filtro, usuario=usuario, todos_los_importes=False)",
+   "veredicto": "muerto"
+  }
+ ]
+}

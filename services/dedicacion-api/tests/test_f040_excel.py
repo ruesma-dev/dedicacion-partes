@@ -13,7 +13,7 @@ Dos niveles (specs/F-040-excel-modelo-juan/design.md §7):
     `test_f045_excel_pestanas.py` y, desde F-076, solo con su parte:
     `test_f076_excel_sin_resto.py`), «Detalle» es la tercera hoja
     (`sheet3.xml`, `_HOJA_DETALLE`) y no hay Resumen. Desde F-045 D11 las
-    tres hojas acaban en la columna I «Observaciones», vacía (ancho 50,
+    tres hojas acaban en la columna I, vacía (ancho 50, «Comentarios» con F-087,
     dentro del autofiltro).
 
 Todos los nombres son inventados. Sin red, sin BBDD y sin ficheros: el libro
@@ -310,7 +310,7 @@ def test_f040_r6_cabecera_del_detalle_sin_obra_codigo():
     det = _libro(_exportar())["Detalle"]
     assert [c.value for c in det[2]] == [
         "Empleado", "Categoría", "Código", "Obra", "% dedicación",
-        "Total empleado", "Desviación", "Estado", "Observaciones"]
+        "Total empleado", "Desviación", "Estado", "Comentarios"]
 
 
 def test_f040_r7_r8_filas_del_detalle_en_orden_y_con_su_codigo():

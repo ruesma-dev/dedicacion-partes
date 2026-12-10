@@ -129,7 +129,9 @@ class SubfilaVinculado:
 class ImporteMes:
     """La cantidad DEL MES de un vinculado por % (F-069, R3, R10): la de
     `importe_vinculado`, o `cantidad` None si no hay fila. Con su tipo,
-    código y unidad para el cuadrante."""
+    código y unidad para el cuadrante. F-087: el repositorio la lee con
+    `tipo`, `tipo_res` y `cod` de su `recurso_vinculado` (la etiqueta de su
+    comentario en el Excel)."""
 
     vinculado_ide: int
     tipo: str | None = None
@@ -138,6 +140,7 @@ class ImporteMes:
     cantidad: Decimal | None = None
     copiado: bool = False
     comentario: str | None = None
+    tipo_res: str | None = None
 
 
 @dataclass(frozen=True)

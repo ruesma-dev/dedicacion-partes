@@ -87,11 +87,15 @@ class Cuadrante:
 class ObtenerCuadrante:
     """Cuadrante de la empresa elegida: sus trabajadores visibles, con TODAS
     sus líneas (F-024), y las obras de la empresa de las obras, sea cual sea
-    la elegida (F-034, R1). `puede_deshacer` es el de `usuario` (F-027)."""
+    la elegida (F-034, R1). `puede_deshacer` es el de `usuario` (F-027).
+
+    F-087: con `todos_los_importes` (el export) lee SIEMPRE las cantidades
+    del mes, aunque ninguna línea tenga subfilas: sus comentarios salen en
+    el Excel. Sin él (la app), como F-069 R10."""
 
     def ejecutar(
         self, uow: UnitOfWork, anio: int, mes: int, filtro: FiltroEmpresa,
-        *, usuario: str,
+        *, usuario: str, todos_los_importes: bool = False,
     ) -> Cuadrante:
         periodo_id, periodo = _periodo_o_error(uow, anio, mes)
         filas = _filas_de_empresa(uow, periodo_id, filtro)
@@ -103,9 +107,9 @@ class ObtenerCuadrante:
         autores = uow.eventos.autores_ultimo_pendiente(periodo_id)
         incidencias = uow.incidencias.de_periodo(periodo_id)  # F-030, R21
         # F-069 (R10): las cantidades del mes, en UNA lectura y solo si
-        # alguna línea tiene vinculados.
+        # alguna línea tiene vinculados (o si las pide el export, F-087).
         importes = (uow.importes.del_periodo(periodo_id)
-                    if _con_vinculados(filas) else {})
+                    if todos_los_importes or _con_vinculados(filas) else {})
         for fila in filas:
             fila.puede_deshacer = deshacer_permitido(
                 autores.get(fila.trabajador.ide), usuario

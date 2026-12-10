@@ -3,8 +3,8 @@
 
 El libro lleva «Obras», «Postventa» y «Detalle» (la hoja de F-040, la
 tercera) y no lleva Resumen (D1 y D2 de la MANUAL T6). Desde D11 las tres
-acaban en la columna I «Observaciones», vacía, una celda por fila de datos
-para escribir en el Excel (R20, R21).
+acaban en la columna I (F-087: «Comentarios»), una celda por fila de datos
+vacía si la línea no tiene comentarios (R20, R21).
 
 Desde F-076 «Obras» lleva solo obras y «Postventa» solo postventa, sin la
 línea agregada «RESTO …», y su Total, Desviación y Estado son los de esa
@@ -19,7 +19,7 @@ Dos niveles (specs/F-045-excel-obras-postventa/design.md §7):
     (R5, R6, R10, R12, R18).
   - Libro (`infrastructure/excel/exporter.py`): hojas, formato, combinadas,
     bandas, «Detalle» como en F-040 más la columna I, y la columna
-    «Observaciones» de las tres hojas (R1-R3, R12-R14, R17, R18, R20, R21).
+    «Comentarios» de las tres hojas (R1-R3, R12-R14, R17, R18, R20, R21).
 
 Los cinco trabajadores son los del prototipo (design §5), con nombres y
 obras inventados. Sin red, sin BBDD y sin ficheros: el libro vive en memoria.
@@ -155,7 +155,7 @@ def test_f045_r18_el_prefijo_sale_de_la_configuracion():
 _PERIODO = Periodo(anio=2026, mes=9)
 _BLANCO, _AZUL = "FFFFFFFF", "FFDDEBF7"
 _CABECERA = ["Empleado", "Categoría", "Código", "Obra", "% dedicación",
-             "Total empleado", "Desviación", "Estado", "Observaciones"]
+             "Total empleado", "Desviación", "Estado", "Comentarios"]
 
 #: (primera, última) fila de cada grupo de `_muestra()`, por hoja.
 _GRUPOS = {
@@ -326,14 +326,14 @@ def test_f045_r18_el_prefijo_de_la_configuracion_llega_al_libro():
 
 
 # ----------------------------------------------------------------------
-# Columna Observaciones (D11, D12)
+# Columna I, hoy «Comentarios» (D11, D12; F-087: sin comentarios, vacía)
 # ----------------------------------------------------------------------
 def test_f045_r20_observaciones_a_la_derecha_en_las_tres_hojas():
     libro = _libro(_exportar())
     vacio = _libro(_exportar([]))
     for hoja in libro.worksheets:
         i2 = hoja["I2"]
-        assert i2.value == "Observaciones", hoja.title
+        assert i2.value == "Comentarios", hoja.title
         assert _rgb(i2.fill.fgColor.rgb) == "FF1F3864"
         assert i2.font.bold and _rgb(i2.font.color.rgb) == "FFFFFFFF"
         assert hoja.column_dimensions["I"].width == 50
@@ -341,7 +341,7 @@ def test_f045_r20_observaciones_a_la_derecha_en_las_tres_hojas():
         assert hoja.max_column == 9
         assert hoja.page_setup.fitToWidth == 1
         assert vacio[hoja.title].auto_filter.ref == "A2:I2"
-        assert vacio[hoja.title]["I2"].value == "Observaciones"
+        assert vacio[hoja.title]["I2"].value == "Comentarios"
 
 
 def test_f045_r21_celda_de_observaciones_vacia_por_linea():
