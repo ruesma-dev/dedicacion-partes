@@ -11,8 +11,8 @@
                                               },
                       "dedicacion-api":  {
                                              "repositorio":  "dedicacion-api",
-                                             "tag":  "r20261207-0034",
-                                             "publicado":  "2026-12-07T00:34:18",
+                                             "tag":  "r20261210-1006",
+                                             "publicado":  "2026-12-10T10:06:56",
                                              "nota":  "Publicado por build_images_dedicacion.ps1.",
                                              "digest":  "sha256:d5b4a18a32c260e7aeb6eafc1b19d66aba789f2ea4a09e2cee02ab6983edb84e"
                                          },
