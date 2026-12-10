@@ -20,13 +20,21 @@ sin BBDD y sin ficheros: el libro vive en memoria.
 from __future__ import annotations
 
 import copy
+import io
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+from openpyxl import load_workbook
+
 from application.envio_registro import (
+    COLUMNAS_ENVIO,
+    COLUMNAS_INCIDENCIAS,
     FilaEnvio,
     FilaIncidencia,
     filas_envio,
     filas_incidencias,
 )
-from domain.models import Incidencia
+from domain.models import Incidencia, Periodo
 
 # ============================ dobles del pf ============================== #
 OBRA_A = {"ide": 100, "codigo": "0101", "nombre": "Obra Ficticia Norte"}
@@ -224,7 +232,6 @@ def test_f088_r11_r16_una_fila_por_accion_con_sus_columnas():
 
 
 def test_f088_r16_columnas_en_orden():
-    from application.envio_registro import COLUMNAS_ENVIO
     assert COLUMNAS_ENVIO == [
         "Obra", "Nombre obra", "Trabajador", "Vinculado", "Destino",
         "Qué se hará", "%", "Cód. hora", "Partida", "Origen de la partida",
@@ -599,7 +606,6 @@ def test_f088_r17_i_j_no_coincide_y_sobrantes_al_final_y_el_orden():
 
 
 def test_f088_r18_columnas_en_orden():
-    from application.envio_registro import COLUMNAS_INCIDENCIAS
     assert COLUMNAS_INCIDENCIAS == [
         "Obra", "Nombre obra", "Trabajador", "Vinculado", "Destino", "Tipo",
         "%", "Cód. hora", "Partida", "Parte", "Motivo", "Confirmada"]
@@ -637,3 +643,76 @@ def test_f088_r20_incidencias_con_elementos_incompletos():
         "Cierre de racha no se hace", "Aviso de racha", "Error de la obra",
         "No coincide con Sigrid", "Sobrante en Sigrid"]
     assert filas[0].obra_cod == "" and filas[0].trabajador == ""
+
+
+# ================================ libro ================================== #
+MOMENTO = datetime(2026, 12, 10, 9, 5, 7, tzinfo=ZoneInfo("Europe/Madrid"))
+
+
+def _libro(envio=(), incidencias=(), pruebas=False):
+    from infrastructure.excel.envio_registro import OpenpyxlRegistroExporter
+    contenido = OpenpyxlRegistroExporter().exportar(
+        Periodo(2026, 10), MOMENTO, pruebas, list(envio), list(incidencias))
+    return load_workbook(io.BytesIO(contenido))
+
+
+def _fila_envio(can, motivo="m") -> FilaEnvio:
+    return FilaEnvio("0101", "Obra Ficticia Norte", "ALFA", "", "Obra",
+                     "Se escribe", can, "HN", "CI.1", "origen", "P1", motivo,
+                     "")
+
+
+def _fila_inc(can, motivo="m") -> FilaIncidencia:
+    return FilaIncidencia("0101", "Obra Ficticia Norte", "ALFA", "", "Obra",
+                          "Omitida", can, "HN", "CI.1", "P1", motivo, "No")
+
+
+def test_f088_r21_dos_hojas_en_orden_con_titulo_y_cabecera():
+    libro = _libro([_fila_envio(0.5)], [_fila_inc(0.5)])
+    assert libro.sheetnames == ["Incidencias", "Se envía a registrar"]
+    inc, env = libro["Incidencias"], libro["Se envía a registrar"]
+    cola = ("Octubre 2026 · enviado a registrar el 10/12/2026 a las 09:05 "
+            "(hora de Madrid): lo pedido, no el resultado en Sigrid")
+    assert inc["A1"].value == f"INCIDENCIAS · {cola}"
+    assert env["A1"].value == f"SE ENVÍA A REGISTRAR · {cola}"
+    assert [c.value for c in inc[2]] == COLUMNAS_INCIDENCIAS
+    assert [c.value for c in env[2]] == COLUMNAS_ENVIO
+    assert inc["A2"].font.bold and inc["A2"].fill.fgColor.rgb.endswith("1F3864")
+    assert [c.value for c in env[3]] == [
+        "0101", "Obra Ficticia Norte", "ALFA", None, "Obra", "Se escribe",
+        0.5, "HN", "CI.1", "origen", "P1", "m", None]
+    assert [c.value for c in inc[3]] == [
+        "0101", "Obra Ficticia Norte", "ALFA", None, "Obra", "Omitida", 0.5,
+        "HN", "CI.1", "P1", "m", "No"]
+
+
+def test_f088_r21_modo_pruebas_en_el_titulo():
+    libro = _libro(pruebas=True)
+    for hoja in libro.worksheets:
+        assert hoja["A1"].value.endswith(
+            "lo pedido, no el resultado en Sigrid · MODO PRUEBAS")
+
+
+def test_f088_r22_porcentaje_formato_y_ajuste():
+    libro = _libro([_fila_envio(0.55), _fila_envio(0.3333),
+                    _fila_envio(None)], [_fila_inc(1), _fila_inc(0.125)])
+    env, inc = libro["Se envía a registrar"], libro["Incidencias"]
+    assert (env["G3"].value, env["G3"].number_format) == (0.55, "0%")
+    assert (env["G4"].value, env["G4"].number_format) == (0.3333, "0.00%")
+    assert env["G5"].value is None
+    assert (inc["G3"].value, inc["G3"].number_format) == (1.0, "0%")
+    assert inc["G4"].number_format == "0.00%"
+    assert env["L3"].alignment.wrap_text and env["F3"].alignment.wrap_text
+    assert inc["K3"].alignment.wrap_text
+
+
+def test_f088_r22_autofiltro_paneles_y_hoja_vacia():
+    libro = _libro([_fila_envio(0.5), _fila_envio(0.5)], [])
+    env, inc = libro["Se envía a registrar"], libro["Incidencias"]
+    assert env.auto_filter.ref == "A2:M4"
+    assert env.freeze_panes == "A3" and inc.freeze_panes == "A3"
+    assert inc["A3"].value == "Sin incidencias"
+    assert inc.auto_filter.ref == "A2:L2"
+    assert env.page_setup.orientation == "landscape"
+    vacio = _libro()
+    assert vacio["Se envía a registrar"]["A3"].value == "Nada que registrar"
