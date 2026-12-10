@@ -79,8 +79,12 @@ declarados, ninguno en `PENDIENTE`.
 
 ## Checkpoints
 
-- **C1** [x] `bash harness/init.sh` en el worktree: RESULTADO_INIT.
-  [x] Existen los ficheros base.
+- **C1** [x] `bash harness/init.sh` en el worktree (tal cual, lo pedido por
+  el líder), en `b783b38`: exit 0, «ENTORNO LISTO», cero `[KO]`, sin
+  flakies. Raíz `2344 passed, 47 skipped` (47:56); api `2032 passed`
+  (ejecutada); front y transfer en verde por caché (el delta no los toca).
+  `PUERTA COBERTURA` 100,0 % (415/415); `PUERTA TAMAÑO` OK (requirements
+  150/150, design 244/250, impl 219/220, review 134/140). [x] Ficheros base.
 - **C2** [x] Una activa (`F-088`, `in_review`; el estado lo mueve el líder).
   [x] Rama `feature/F-088-incidencias-registro-excel`. [x] `current.md` dice
   ronda 3 y campaña hechas, «falta la review corta del delta», y conserva la
