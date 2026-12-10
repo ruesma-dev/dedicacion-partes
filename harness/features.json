@@ -1431,13 +1431,13 @@
     },
     {
       "id": "F-088",
-      "title": "Botón en el modal de «Registrar en Sigrid» para exportar a Excel las incidencias en el momento",
+      "title": "Excel automático al pulsar «Registrar en Sigrid»: lo que se manda a registrar y sus incidencias, descargado en el momento",
       "description": "Petición del humano el 2026-12-10: «que las incidencias al registrar se puedan exportar a un Excel con un botón en el momento desde el modal». Ya estaba dentro de F-073 (ampliación del 2026-11-22, punto 9 de negocio: «listado de incidencias al registrar en un Excel, que se pueda sacar del modal al registrar»); el humano decidió separarla («separa f88») y ponerla la siguiente («ponla la siguiente»). LO PEDIDO: en el modal del registro, un botón que descarga en el momento un Excel con las incidencias que enseña el modal (avisos, líneas omitidas y fallidas, con obra, trabajador o vinculado y motivo). Por decidir en la spec: si el botón está también en la previsualización (preflight, antes de escribir) o solo al terminar; qué columnas lleva; si incluye lo escrito o solo las incidencias; y quién genera el Excel (la api ya tiene el export con openpyxl; el front no lleva lógica de negocio). FUERA (se queda en F-073): la copia en la nube, el informe completo guardado de cada registro y el registro en segundo plano. Servicios previstos: api (genera el Excel) y front (el botón); ni Sigrid ni transfer.",
       "acceptance": [
         "Spec SDD aprobada por el humano; `bash harness/init.sh` en verde; review APROBADA contra `CHECKPOINTS.md`.",
-        "Desde el modal de «Registrar en Sigrid», un botón descarga en el momento un Excel con las incidencias que enseña el modal, sin volver a lanzar el registro ni escribir en Sigrid."
+        "Al pulsar «Registrar» en el modal, el navegador descarga solo, sin pulsar nada más, un Excel `registro_sigrid_AAAAMM_empN_AAAAMMDD-HHMMSS.xlsx` con dos hojas, «Incidencias» y «Se envía a registrar» (todo lo que se manda, con lo que se hará y sus avisos), generado por la api con lo que tiene el modal; generarlo no llama al transfer ni a Sigrid ni escribe en PostgreSQL, y si falla el registro sigue igual con un aviso (spec aprobada el 2026-12-10, D1-D7 en la (a))."
       ],
-      "status": "in_review",
+      "status": "in_progress",
       "sdd": true,
       "rigor": "estandar",
       "priority": 1,
