@@ -22,8 +22,11 @@ from __future__ import annotations
 import copy
 import io
 from datetime import datetime
+from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
+import pytest
+from fastapi.testclient import TestClient
 from openpyxl import load_workbook
 
 from application.envio_registro import (
@@ -34,7 +37,10 @@ from application.envio_registro import (
     filas_envio,
     filas_incidencias,
 )
-from domain.models import Incidencia, Periodo
+from config.settings import Settings
+from domain.models import Incidencia, Periodo, Trabajador
+from interface_adapters.api.app import build_app
+from interface_adapters.api.deps import obtener_contenedor
 
 # ============================ dobles del pf ============================== #
 OBRA_A = {"ide": 100, "codigo": "0101", "nombre": "Obra Ficticia Norte"}
@@ -716,3 +722,200 @@ def test_f088_r22_autofiltro_paneles_y_hoja_vacia():
     assert env.page_setup.orientation == "landscape"
     vacio = _libro()
     assert vacio["Se envía a registrar"]["A3"].value == "Nada que registrar"
+
+
+# ================================ ruta =================================== #
+XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+
+class _Registro:
+    """El registro de Sigrid: anota cualquier llamada (no debe haber)."""
+
+    def __init__(self) -> None:
+        self.llamadas: list[str] = []
+
+    def preflight(self, *a, **kw) -> dict:
+        self.llamadas.append("preflight")
+        return {}
+
+    def ejecutar(self, *a, **kw) -> dict:
+        self.llamadas.append("ejecutar")
+        return {}
+
+
+class _UowFalsa:
+    """Solo lo que el caso lee; anota aperturas y `commit`."""
+
+    def __init__(self, periodo: bool = True) -> None:
+        self.aperturas = 0
+        self.commits = 0
+        periodo_ = (7, Periodo(2026, 10)) if periodo else None
+        self.periodos = SimpleNamespace(obtener=lambda a, m: periodo_)
+        self.trabajadores = SimpleNamespace(
+            listar_para_periodo=lambda pid: [
+                Trabajador(14, "C14", "ALFA PRUEBA UNO", None, None)])
+        self.incidencias = SimpleNamespace(
+            de_periodo=lambda pid: {14: [INC_V]})
+
+    def __enter__(self):
+        self.aperturas += 1
+        return self
+
+    def __exit__(self, *exc) -> None:
+        return None
+
+    def commit(self) -> None:
+        self.commits += 1
+
+    def rollback(self) -> None:
+        return None
+
+
+@pytest.fixture
+def ruta(monkeypatch):
+    """(cliente, contenedor falso) con EMPRESA_IMPUTACION = 1 y el reloj
+    fijo en `MOMENTO`."""
+    from infrastructure.excel.envio_registro import OpenpyxlRegistroExporter
+    from interface_adapters.api import routes
+    monkeypatch.delenv("EMPRESA_IMPUTACION", raising=False)
+    monkeypatch.setattr(routes, "_ahora_madrid", lambda: MOMENTO)
+    settings = Settings(_env_file=None)
+    uow = _UowFalsa()
+    contenedor = SimpleNamespace(
+        settings=settings, uow=lambda: uow, registro_sigrid=_Registro(),
+        exporter_registro=OpenpyxlRegistroExporter(), uow_falsa=uow)
+    app = build_app(settings)
+    app.dependency_overrides[obtener_contenedor] = lambda: contenedor
+    return TestClient(app), contenedor
+
+
+URL = "/api/v1/periodos/2026/10/registro/enviado.xlsx"
+CUERPO = {"preflight": {"obras": [_obra(OBRA_A, acciones=[
+    _accion(1, "omitir", nombre="ALFA PRUEBA UNO", motivo="sin hora")],
+    incidencias=[_linea_inc(501, "ini", "escribir", 20261003)])],
+    "sobrantes": []}, "pisar_claves": [], "cero_claves": []}
+
+
+def _sin_tocar_nada(contenedor) -> None:
+    assert contenedor.registro_sigrid.llamadas == []
+    assert contenedor.uow_falsa.commits == 0
+
+
+@pytest.mark.parametrize("query, empresa", [("", 1), ("?empresa=28", 28)])
+def test_f088_r8_responde_el_libro_con_su_nombre(ruta, query, empresa):
+    cliente, contenedor = ruta
+    r = cliente.post(URL + query, json=CUERPO)
+    assert r.status_code == 200, r.text
+    assert r.headers["content-type"] == XLSX
+    assert r.headers["content-disposition"] == (
+        f'attachment; filename="registro_sigrid_202610_emp{empresa}_'
+        '20261210-090507.xlsx"')
+    libro = load_workbook(io.BytesIO(r.content))
+    inc = libro["Incidencias"]
+    assert inc["F3"].value == "Omitida" and inc["C3"].value == "ALFA PRUEBA UNO"
+    env = libro["Se envía a registrar"]
+    # R19: la incidencia del mes, con su nombre, leída de la uow.
+    assert env["C4"].value == "ALFA PRUEBA UNO"
+    assert env["L4"].value == "V Vacaciones del 3 al 7"
+    _sin_tocar_nada(contenedor)
+
+
+def test_f088_r8_modo_pruebas_en_el_libro(ruta):
+    cliente, _ = ruta
+    cuerpo = copy.deepcopy(CUERPO)
+    cuerpo["preflight"]["obras"][0]["forzada_pruebas"] = True
+    r = cliente.post(URL, json=cuerpo)
+    libro = load_workbook(io.BytesIO(r.content))
+    assert libro["Incidencias"]["A1"].value.endswith("· MODO PRUEBAS")
+
+
+def test_f088_r8_hora_de_madrid():
+    from interface_adapters.api.routes import _ahora_madrid
+    ahora = _ahora_madrid()
+    assert ahora.tzinfo is not None
+    assert str(ahora.tzinfo) == "Europe/Madrid"
+
+
+def test_f088_r8_plantilla_del_nombre_en_config():
+    from config.settings import cargar_config
+    assert cargar_config()["export"]["nombre_fichero_registro"] == (
+        "registro_sigrid_{anio}{mes:02d}_emp{empresa}_{momento}.xlsx")
+
+
+@pytest.mark.parametrize("cuerpo", [
+    [], "texto", None, {}, {"preflight": None}, {"preflight": []},
+    {"preflight": {"obras": {}}}, {"preflight": {"obras": [1]}},
+    {"preflight": {"obras": [{"obra": "x"}]}},
+    {"preflight": {"obras": [{"acciones": [1]}]}},
+    {"preflight": {"obras": [{"conflictos": {}}]}},
+    {"preflight": {"obras": [{"cierres_racha": ["x"]}]}},
+    {"preflight": {"sobrantes": [1]}},
+    {"preflight": {"sobrantes": {}}},
+    {"preflight": {}, "pisar_claves": "a"},
+    {"preflight": {}, "pisar_claves": [1]},
+    {"preflight": {}, "cero_claves": [None]},
+])
+def test_f088_r10_cuerpo_malo_422_sin_abrir_la_uow(ruta, cuerpo):
+    cliente, contenedor = ruta
+    r = cliente.post(URL, json=cuerpo)
+    assert r.status_code == 422, r.text
+    assert "error" in r.json()
+    assert contenedor.uow_falsa.aperturas == 0
+    _sin_tocar_nada(contenedor)
+
+
+def test_f088_r10_claves_desconocidas_y_nulas_valen(ruta):
+    cliente, contenedor = ruta
+    r = cliente.post(URL, json={
+        "preflight": {"obras": None, "sobrantes": None, "otra": 1,
+                      "partidas_obra": [1]},
+        "pisar_claves": None, "extra": True})
+    assert r.status_code == 200, r.text
+    libro = load_workbook(io.BytesIO(r.content))
+    assert libro["Incidencias"]["A3"].value == "Sin incidencias"
+    _sin_tocar_nada(contenedor)
+
+
+def test_f088_r10_periodo_inexistente_404(ruta):
+    cliente, contenedor = ruta
+    contenedor.uow_falsa.periodos = SimpleNamespace(obtener=lambda a, m: None)
+    r = cliente.post(URL, json=CUERPO)
+    assert r.status_code == 404
+    assert "error" in r.json()
+    _sin_tocar_nada(contenedor)
+
+
+def test_f088_r9_la_ruta_no_toca_el_registro_ni_el_transfer():
+    """Estático: la ruta y el caso no nombran el registro, el transfer ni
+    Sigrid, ni hacen `commit`."""
+    import inspect
+
+    import application.envio_registro as caso
+    from interface_adapters.api import routes
+    # Sin los docstrings, que sí dicen que no se llama al transfer.
+    ruta_ = inspect.getsource(routes.exportar_envio).split('"""')[2]
+    fuente = "".join(inspect.getsource(caso).split('"""')[2::2])
+    for prohibido in ("registro_sigrid", "transfer", "sigrid", ".commit("):
+        assert prohibido not in ruta_, prohibido
+    for prohibido in ("registro_sigrid", "transfer_client", "TransferClient",
+                      "sigrid_client", ".commit("):
+        assert prohibido not in fuente, prohibido
+
+
+def test_f088_r8_contenedor_con_exporter_por_defecto():
+    """El `Contenedor` real gana `exporter_registro` con defecto: los tests
+    que lo construyen a mano no cambian."""
+    import dataclasses
+
+    from infrastructure.excel.envio_registro import OpenpyxlRegistroExporter
+    from interface_adapters.api.deps import Contenedor
+    campo = {f.name: f for f in dataclasses.fields(Contenedor)}[
+        "exporter_registro"]
+    assert isinstance(campo.default_factory(), OpenpyxlRegistroExporter)
+
+
+def test_f088_r8_tzdata_en_requirements():
+    from pathlib import Path
+    req = (Path(__file__).resolve().parents[1] / "requirements.txt").read_text(
+        encoding="utf-8")
+    assert "tzdata>=2024.1" in req

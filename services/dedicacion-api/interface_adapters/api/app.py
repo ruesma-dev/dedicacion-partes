@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 
 from config.settings import Settings, get_settings
 from domain.errors import (
+    CuerpoExportInvalido,
     DeshacerAjeno,
     ErrorDominio,
     LineaNoEncontrada,
@@ -50,6 +51,7 @@ _HTTP_POR_ERROR: list[tuple[type[ErrorDominio], int]] = [
     (LineasInvalidas, 422),
     (IncidenciaInvalida, 422),   # F-030 (R19)
     (ImporteInvalido, 422),      # F-069 (R5, R6)
+    (CuerpoExportInvalido, 422),  # F-088 (R10)
     (SigridNoConfigurado, 503),
     (SigridError, 502),
     (UniversoPostventaNoDisponible, 502),
