@@ -1007,6 +1007,30 @@ def test_f088_r10_cuerpo_malo_422_sin_abrir_la_uow(ruta, cuerpo):
     _sin_tocar_nada(contenedor)
 
 
+@pytest.mark.parametrize("obra", [
+    {"ok": True, "conflictos": [{"registros": 5}], "acciones": [
+        {"registro_id": 1}]},
+    {"ok": True, "incidencias": [{"id": [1]}]},
+    {"ok": True, "rachas": [{"avisos": 3}]},
+    {"ok": True, "cierres_racha": [{"accion": "escribir",
+                                    "requiere_confirmar": True,
+                                    "clave": ["x"]}]},
+    {"ok": True, "acciones": [{"recurso_ide": {"a": 1}}]},
+    {"ok": True, "conflictos": [{"motivo": "pisado", "a_cero_ides": 7,
+                                 "lineas": [{"ide": 1}]}]},
+])
+def test_f088_r10_tipos_raros_dentro_de_un_elemento_422(ruta, obra):
+    """Observación 3 de la review 1: un tipo raro dentro de un elemento
+    válido es un cuerpo malo (422 con `error`, sin abrir la `uow`), no un
+    500."""
+    cliente, contenedor = ruta
+    r = cliente.post(URL, json={"preflight": {"obras": [obra]}})
+    assert r.status_code == 422, r.text
+    assert "error" in r.json()
+    assert contenedor.uow_falsa.aperturas == 0
+    _sin_tocar_nada(contenedor)
+
+
 def test_f088_r10_claves_desconocidas_y_nulas_valen(ruta):
     cliente, contenedor = ruta
     r = cliente.post(URL, json={

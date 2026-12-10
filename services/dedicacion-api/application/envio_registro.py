@@ -120,7 +120,8 @@ def _claves(valor: Any, nombre: str) -> set[str]:
 def validar_cuerpo(cuerpo: Any) -> tuple[dict, set[str], set[str]]:
     """El `pf`, las `pisar_claves` y las `cero_claves` del cuerpo (R10), o
     `CuerpoExportInvalido` (422). Claves desconocidas se ignoran; una que
-    falta, o `null`, cuenta como vacía. No copia ni cambia el `pf`."""
+    falta, o `null`, cuenta como vacía; un tipo raro dentro de un elemento,
+    422 (`_ensayar`). No copia ni cambia el `pf`."""
     if not isinstance(cuerpo, dict):
         raise CuerpoExportInvalido("el cuerpo debe ser un objeto")
     pf = cuerpo.get("preflight")
@@ -139,8 +140,24 @@ def validar_cuerpo(cuerpo: Any) -> tuple[dict, set[str], set[str]]:
         for nombre in _LISTAS_OBRA:
             _lista_de_objetos(obra.get(nombre), nombre)
     _lista_de_objetos(pf.get("sobrantes"), "sobrantes")
-    return (pf, _claves(cuerpo.get("pisar_claves"), "pisar_claves"),
-            _claves(cuerpo.get("cero_claves"), "cero_claves"))
+    pisar = _claves(cuerpo.get("pisar_claves"), "pisar_claves")
+    cero = _claves(cuerpo.get("cero_claves"), "cero_claves")
+    _ensayar(pf, pisar, cero)
+    return pf, pisar, cero
+
+
+def _ensayar(pf: Mapping, pisar: set[str], cero: set[str]) -> None:
+    """Un tipo raro dentro de un elemento válido (`registros: 5`, `id: [1]`)
+    también es un cuerpo malo (422), no un 500 (observación 3 de la review
+    1): se arman las filas sin los nombres ni las incidencias del mes, que
+    no cambian qué se lee del `pf`, antes de abrir la `uow`."""
+    try:
+        filas_envio(pf, pisar, cero, {}, {})
+        filas_incidencias(pf, pisar, cero, {}, {})
+    except (TypeError, AttributeError) as exc:
+        raise CuerpoExportInvalido(
+            f"un elemento del preflight trae un tipo que no vale: {exc}"
+        ) from exc
 
 
 def hay_pruebas(pf: Mapping) -> bool:
