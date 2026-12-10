@@ -9,7 +9,7 @@ Resumen: **84 features**, 30 abiertas y 54 terminadas. Por columna: 1 en Review,
 
 | # | Feature | La tiene | Prioridad | Rigor | Rama |
 |---|---|---|---|---|---|
-| F-088 | Excel automático al pulsar «Registrar en Sigrid»: lo que se manda a registrar y sus incidencias, descargado en el momento | reviewer | 1 | estandar | `feature/F-088-incidencias-registro-excel` |
+| F-088 | Excel automático al pulsar «Registrar en Sigrid»: lo que se manda a registrar y sus incidencias, descargado en el momento | humano | 1 | estandar | `feature/F-088-incidencias-registro-excel` |
 
 ## Blocked
 
@@ -126,7 +126,7 @@ _Ninguna feature con la spec lista._
 
 ### F-088 · Excel automático al pulsar «Registrar en Sigrid»: lo que se manda a registrar y sus incidencias, descargado en el momento
 
-estado **en QA / revisión** · spec aprobada el 2026-12-10 · prioridad 1 · rigor `estandar` · SDD sí · rama `feature/F-088-incidencias-registro-excel`
+estado **en revisión humana** · spec aprobada el 2026-12-10 · prioridad 1 · rigor `estandar` · SDD sí · rama `feature/F-088-incidencias-registro-excel`
 
 Petición del humano el 2026-12-10: «que las incidencias al registrar se puedan exportar a un Excel con un botón en el momento desde el modal». Ya estaba dentro de F-073 (ampliación del 2026-11-22, punto 9 de negocio: «listado de incidencias al registrar en un Excel, que se pueda sacar del modal al registrar»); el humano decidió separarla («separa f88») y ponerla la siguiente («ponla la siguiente»). LO PEDIDO: en el modal del registro, un botón que descarga en el momento un Excel con las incidencias que enseña el modal (avisos, líneas omitidas y fallidas, con obra, trabajador o vinculado y motivo). Por decidir en la spec: si el botón está también en la previsualización (preflight, antes de escribir) o solo al terminar; qué columnas lleva; si incluye lo escrito o solo las incidencias; y quién genera el Excel (la api ya tiene el export con openpyxl; el front no lleva lógica de negocio). FUERA (se queda en F-073): la copia en la nube, el informe completo guardado de cada registro y el registro en segundo plano. Servicios previstos: api (genera el Excel) y front (el botón); ni Sigrid ni transfer.
 
