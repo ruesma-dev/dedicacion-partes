@@ -578,7 +578,8 @@ def _incidencias_obra(o: Mapping, pisar: set[str], nombres: Mapping[int, str],
         d = _datos_incidencia(id_, lineas, nombres, incidencias)
         texto = " · ".join(_texto_linea_incidencia(l) for l in lineas)
         filas.append(FilaIncidencia(
-            cod, nombre, d.trabajador, "", "", "Incidencia no se escribe", None, d.codigo, "", _partes(lineas),
+            cod, nombre, d.trabajador, "", "", "Incidencia no se escribe",
+            None, d.codigo, "", _partes(lineas),
             f"{d.descripcion}: {texto}" if d.descripcion else texto, ""))
     for c in _lista(o, "cierres_racha"):
         accion = c.get("accion")
