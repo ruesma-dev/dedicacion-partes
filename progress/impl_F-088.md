@@ -111,8 +111,9 @@ E         At index 0 diff: 'ejecutar' != 'excel'
   '*/tests/'` solo toca los dos ficheros nuevos de F-088).
 
 ## Salida de `init.sh`
-Ronda 3, `bash harness/init.sh` en HEAD `793ef59`: **verde, 0 `[KO]`**.
-Raíz `2344 passed, 47 skipped in 2159.85s`; api `2030 passed in 384.44s`;
+Ronda 3, `bash harness/init.sh` en `793ef59` y de nuevo en `b783b38` (con
+los tests de la campaña): **verde, 0 `[KO]`**. En `b783b38`: raíz `2344
+passed, 47 skipped in 2984.58s`; api `2032 passed in 421.34s`;
 front y transfer en verde (caché). `PUERTA COBERTURA: 100.0% de 415 líneas
 cambiadas cubiertas (415/415, umbral 80% (global), nivel estandar)`; `PUERTA
 TAMAÑO` dentro; `PUERTA CARRIL: N/A`; `CAPA E2E: N/A`. Avisos previos: F-071
@@ -211,7 +212,7 @@ FAILED tests/test_f088_envio_registro.py::test_f088_r18_parte_de_las_acciones_de
 | Evidencia | Valor |
 |---|---|
 | Tests nuevos | api 72 + front 26 = 98, todos `passed` |
-| Suites | ronda 3: raíz `2344 passed, 47 skipped` (2159,9 s, máquina cargada); api `2030 passed` (384,4 s, en `793ef59`); front `850 passed` (sin cambios) |
+| Suites | ronda 3: raíz `2344 passed, 47 skipped` (2984,6 s, máquina cargada); api `2032 passed` (421,3 s, en `b783b38`); front `850 passed` (sin cambios) |
 | Cobertura de líneas cambiadas | 100,0 % (415/415), `PUERTA COBERTURA` de `init.sh` |
 | Mutación (informativa) | `python -m harness.mutacion --feature F-088` en `793ef59`: 212 generados, 124 candidatos (uno por línea), 20 evaluados (semilla 20260820): **17 muertos, 3 supervivientes, 0 timeouts**, 1764,9 s, 4 workers. Supervivientes: 2 huecos cerrados con test (`8493a63`), 1 equivalente. Ficheros sin mutantes (`errors.py`, `deps.py`, `routes.py`): declarados |
 | Capa e2e | N/A (`CAPA E2E: N/A`) |
