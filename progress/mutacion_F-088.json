@@ -1,0 +1,200 @@
+{
+ "version": 1,
+ "criterio": "codigo_1",
+ "fiable": true,
+ "feature": "F-088",
+ "sha": "793ef59d7d496796b1b66f406f7ca24fd5b56d50",
+ "nivel": "estandar",
+ "regla": {
+  "por_linea": true,
+  "fraccion": null,
+  "suelo": null,
+  "techo": 20,
+  "origen": "nivel"
+ },
+ "semilla": 20260820,
+ "generados": 212,
+ "candidatos": 124,
+ "evaluados": [
+  {
+   "fichero": "services/dedicacion-api/application/envio_registro.py",
+   "linea": 103,
+   "col": 13,
+   "operador": "comparacion",
+   "original": "if valor is None:",
+   "mutado": "if valor is not None:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/application/envio_registro.py",
+   "linea": 128,
+   "col": 7,
+   "operador": "veracidad",
+   "original": "if pf is None:",
+   "mutado": "if not pf:",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "services/dedicacion-api/application/envio_registro.py",
+   "linea": 135,
+   "col": 22,
+   "operador": "logico",
+   "original": "for obra in obras or []:",
+   "mutado": "for obra in obras and []:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/application/envio_registro.py",
+   "linea": 191,
+   "col": 42,
+   "operador": "entero",
+   "original": "n = round((_num(valor) or 0.0) * 100, 2)",
+   "mutado": "n = round((_num(valor) or 0.0) * 100, 3)",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "services/dedicacion-api/application/envio_registro.py",
+   "linea": 217,
+   "col": 33,
+   "operador": "logico",
+   "original": "return _txt(d.get(\"nombre\")) or _nombre_recurso(d.get(\"recurso_ide\"),",
+   "mutado": "return _txt(d.get(\"nombre\")) and _nombre_recurso(d.get(\"recurso_ide\"),",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/application/envio_registro.py",
+   "linea": 229,
+   "col": 28,
+   "operador": "ternario",
+   "original": "obra = o.get(\"obra\") if isinstance(o.get(\"obra\"), Mapping) else {}",
+   "mutado": "obra = o.get(\"obra\") if not isinstance(o.get(\"obra\"), Mapping) else {}",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/application/envio_registro.py",
+   "linea": 260,
+   "col": 14,
+   "operador": "comparacion",
+   "original": "if motivo == \"pisado\":",
+   "mutado": "if motivo != \"pisado\":",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/application/envio_registro.py",
+   "linea": 269,
+   "col": 17,
+   "operador": "comparacion",
+   "original": "if edita is None and ides:",
+   "mutado": "if edita is not None and ides:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/application/envio_registro.py",
+   "linea": 291,
+   "col": 11,
+   "operador": "veracidad",
+   "original": "if vinculado is None:",
+   "mutado": "if not vinculado:",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "services/dedicacion-api/application/envio_registro.py",
+   "linea": 341,
+   "col": 14,
+   "operador": "comparacion",
+   "original": "if accion == \"ya_registrado\":",
+   "mutado": "if accion != \"ya_registrado\":",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/application/envio_registro.py",
+   "linea": 414,
+   "col": 34,
+   "operador": "logico",
+   "original": "return _txt(s.get(\"obra_cod\") or s.get(\"obra_ide\"))",
+   "mutado": "return _txt(s.get(\"obra_cod\") and s.get(\"obra_ide\"))",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/application/envio_registro.py",
+   "linea": 510,
+   "col": 15,
+   "operador": "not",
+   "original": "if not lineas:",
+   "mutado": "if lineas:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/application/envio_registro.py",
+   "linea": 528,
+   "col": 36,
+   "operador": "comparacion",
+   "original": "\"Sí\" if s.get(\"clave\") in cero else \"No\"))",
+   "mutado": "\"Sí\" if s.get(\"clave\") not in cero else \"No\"))",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/application/envio_registro.py",
+   "linea": 589,
+   "col": 20,
+   "operador": "comparacion",
+   "original": "elif accion not in (\"escribir\", \"ya_registrado\", \"pendiente\"):",
+   "mutado": "elif accion in (\"escribir\", \"ya_registrado\", \"pendiente\"):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/application/envio_registro.py",
+   "linea": 623,
+   "col": 26,
+   "operador": "comparacion",
+   "original": "if inc.id is not None:",
+   "mutado": "if inc.id is None:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/infrastructure/excel/envio_registro.py",
+   "linea": 33,
+   "col": 20,
+   "operador": "entero",
+   "original": "_AJUSTADAS_ENVIO = (6, 12)",
+   "mutado": "_AJUSTADAS_ENVIO = (7, 12)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/infrastructure/excel/envio_registro.py",
+   "linea": 47,
+   "col": 16,
+   "operador": "aritmetico",
+   "original": "+ (\" · MODO PRUEBAS\" if pruebas else \"\"))",
+   "mutado": "- (\" · MODO PRUEBAS\" if pruebas else \"\"))",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/infrastructure/excel/envio_registro.py",
+   "linea": 77,
+   "col": 7,
+   "operador": "not",
+   "original": "if not filas:",
+   "mutado": "if filas:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/infrastructure/excel/envio_registro.py",
+   "linea": 82,
+   "col": 19,
+   "operador": "comparacion",
+   "original": "if col == _COL_PCT:",
+   "mutado": "if col != _COL_PCT:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/infrastructure/excel/envio_registro.py",
+   "linea": 97,
+   "col": 36,
+   "operador": "comparacion",
+   "original": "celda.number_format = \"0%\" if n == int(n) else \"0.00%\"",
+   "mutado": "celda.number_format = \"0%\" if n != int(n) else \"0.00%\"",
+   "veredicto": "muerto"
+  }
+ ]
+}
