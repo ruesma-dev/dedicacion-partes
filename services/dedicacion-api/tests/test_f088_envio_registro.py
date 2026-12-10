@@ -694,6 +694,16 @@ def test_f088_r17_e_pisado_sin_lineas_y_porcentaje_con_decimales():
         "encima de la jornada")
 
 
+def test_f088_r17_e_porcentaje_que_redondea_a_entero():
+    """Mutación (superviviente 2): el porcentaje se redondea a dos decimales
+    antes de decidir si es entero; 0,55004 es «55 %», no «55, %»."""
+    pf = {"obras": [_obra(OBRA_A, conflictos=[
+        _conflicto("b", 14, "sobrecarga", nuevas=[{"can": 0.45}],
+                   suma_existente=0.55004, suma_total=1.00004, exceso=0),
+    ])]}
+    assert _inc(pf)[0].motivo.startswith("ya tiene 55 %, se añade 45 %")
+
+
 def test_f088_r17_f_incidencia_con_alguna_linea_omitida():
     pf = {"obras": [_obra(OBRA_A, incidencias=[
         _linea_inc(501, "ini", "omitir", 20261003, motivo="parte cerrado"),
@@ -1062,6 +1072,17 @@ def test_f088_r10_claves_desconocidas_y_nulas_valen(ruta):
         "preflight": {"obras": None, "sobrantes": None, "otra": 1,
                       "partidas_obra": [1]},
         "pisar_claves": None, "extra": True})
+    assert r.status_code == 200, r.text
+    libro = load_workbook(io.BytesIO(r.content))
+    assert libro["Incidencias"]["A3"].value == "Sin incidencias"
+    _sin_tocar_nada(contenedor)
+
+
+def test_f088_r10_preflight_vacio_vale(ruta):
+    """Mutación (superviviente 1): un `preflight` `{}` no es uno que falta:
+    sin obras ni sobrantes, el libro sale vacío (200), no 422."""
+    cliente, contenedor = ruta
+    r = cliente.post(URL, json={"preflight": {}})
     assert r.status_code == 200, r.text
     libro = load_workbook(io.BytesIO(r.content))
     assert libro["Incidencias"]["A3"].value == "Sin incidencias"
