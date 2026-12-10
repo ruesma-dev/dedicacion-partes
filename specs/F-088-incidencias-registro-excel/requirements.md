@@ -98,6 +98,11 @@ en la (a) por el humano el 2026-12-10 («a»: se descarga al pulsar
   «Destino», «Qué se hará», «%», «Cód. hora», «Partida», «Origen de la
   partida» (`partida_origen`), «Parte», «Aviso / motivo» (`aviso` o
   `motivo`), «Confirmación». (capa: unit)
+  **Enmienda del 2026-12-10** (humano, tras la review 1: «Rellenar desde la
+  obra»): en las filas de acciones de trabajador, que no traen el parte,
+  «Parte» se rellena con los `cod` de `obra.partes` de su obra, sin repetir y
+  unidos por « · ». Destino de las `CI*` y Trabajador de una incidencia ajena
+  al mes se quedan vacíos cuando el transfer no los manda («Dejarlas vacías»).
 
 ## 4. Hoja «Incidencias» (`application/envio_registro.py`)
 
