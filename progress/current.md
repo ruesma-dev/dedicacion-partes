@@ -1,7 +1,9 @@
 <!-- progress/current.md -->
 # Trabajo en curso
 
-**F-087 CERRADA (`done`) el 2026-12-10** (OK del humano a la PARADA 2: «ok»; resumen en `progress/history.md`). Solo la api: columna «Comentarios» en el Excel. **Queda del humano:** push de `dev` y desplegar solo la api (`infra/d.local.ps1 api`); después el líder apunta el tag en `infra/imagenes.json` (chore) y retoma F-077. Worktree `../porcentajes-f087`: cuatro *junctions* sin versionar a los venv; quitarlas con `rmdir` antes de borrar el worktree.
+**F-087 CERRADA (`done`) el 2026-12-10 y DESPLEGADA el mismo día** (api `r20261210-1006`, revisión `ca-dedicacion-api--r20261210100643`, `Healthy` y 100 % del tráfico; push de `dev` y despliegue lanzados por el humano, comprobado por el líder) (OK del humano a la PARADA 2: «ok»; resumen en `progress/history.md`). Solo la api: columna «Comentarios» en el Excel. Sin «Sincronizar Sigrid» (no cambia nada de Sigrid ni de la BBDD). Worktree `../porcentajes-f087`: cuatro *junctions* sin versionar a los venv; quitarlas con `rmdir` antes de borrar el worktree.
+
+**F-088 a `todo` con prioridad 1 el 2026-12-10** («separa f88», «ponla la siguiente»): botón en el modal de «Registrar en Sigrid» para exportar a Excel las incidencias en el momento; separada de F-073 (que se queda con el informe completo, la nube y el segundo plano). `sdd: true`, rigor `estandar` propuesto, api y front. Siguiente paso: spec (spec-author); en paralelo, F-077 (aparcada, implementación terminada) pasa a review en su rama.
 
 **F-077 APARCADA el 2026-12-09 por decisión del humano** («Ya, aparcando F-077», para hacer antes F-087): en su rama `feature/F-077-importes-en-euros-por-persona` (worktree `../porcentajes-f077`) está `blocked` con spec aprobada (2026-12-09, D1-D8 en (a)) e implementación terminada (`progress/impl_F-077.md` de esa rama, último commit `6113d76`; `azure-apps` `b64ac27` sin push). Al cerrar F-087 vuelve a `in_progress` y pasa a review; luego prueba en local con el humano antes de desplegar. Aquí, en `dev`, sigue figurando `todo` hasta que se integre su rama.
 
