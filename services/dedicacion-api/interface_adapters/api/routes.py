@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Iterable
+from datetime import datetime
 from typing import Annotated, Any
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Body, Depends, Query, Response
 
@@ -25,6 +27,7 @@ from application.use_cases import (
     ObtenerCuadrante,
     ObtenerFilaTrabajador,
 )
+from application.envio_registro import EnvioDelRegistro, validar_cuerpo
 from application.estado_partida import Marcas
 from application.palabras_incidencia import palabras_por_codigo
 from application.traer_sigrid import TraerDeSigrid
@@ -650,6 +653,43 @@ def exportar(
         media_type=(
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         ),
+        headers={"Content-Disposition": f'attachment; filename="{nombre}"'},
+    )
+
+
+_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+
+def _ahora_madrid() -> datetime:
+    """F-088 (R8, D7): la fecha y hora de Madrid al recibir la petición; los
+    tests la sustituyen."""
+    return datetime.now(ZoneInfo("Europe/Madrid"))
+
+
+@router.post("/periodos/{anio}/{mes}/registro/enviado.xlsx", tags=["export"])
+def exportar_envio(
+    anio: int, mes: int, contenedor: Cont,
+    payload: Any = Body(default=None), empresa: EmpresaQ = None,
+) -> Response:
+    """F-088: el Excel de lo que el modal manda a registrar (el `pf` del
+    preflight y las casillas), con las hojas «Incidencias» y «Se envía a
+    registrar». Solo lo pinta: no llama al transfer, ni a Sigrid, ni al
+    registro, y no escribe en PostgreSQL (R9); solo lee los nombres del mes.
+    Un cuerpo que no vale es 422 sin abrir la base (R10)."""
+    validar_cuerpo(payload)          # R10: antes de abrir la base
+    filtro = _filtro(contenedor, empresa)
+    momento = _ahora_madrid()
+    caso = EnvioDelRegistro()
+    with contenedor.uow() as uow:
+        resultado = caso.ejecutar(uow, anio, mes, payload)
+    contenido = contenedor.exporter_registro.exportar(
+        resultado.periodo, momento, resultado.pruebas, resultado.envio,
+        resultado.incidencias)
+    plantilla = cargar_config()["export"]["nombre_fichero_registro"]
+    nombre = plantilla.format(anio=anio, mes=mes, empresa=filtro.empresa,
+                              momento=f"{momento:%Y%m%d-%H%M%S}")
+    return Response(
+        content=contenido, media_type=_XLSX,
         headers={"Content-Disposition": f'attachment; filename="{nombre}"'},
     )
 

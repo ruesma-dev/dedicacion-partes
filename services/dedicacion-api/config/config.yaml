@@ -306,3 +306,6 @@ export:
   prefijo_postventa: "Postv-"
   # Lleva la empresa elegida en el selector (F-024, R15).
   nombre_fichero: "dedicacion_{anio}{mes:02d}_emp{empresa}.xlsx"
+  # F-088 (R8, D7): el Excel de lo que se manda a registrar, uno por
+  # registro: `momento` es la fecha y hora de Madrid (AAAAMMDD-HHMMSS).
+  nombre_fichero_registro: "registro_sigrid_{anio}{mes:02d}_emp{empresa}_{momento}.xlsx"

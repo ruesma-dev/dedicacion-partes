@@ -8,3 +8,4 @@ psycopg[binary]>=3.2
 httpx>=0.27
 PyYAML>=6.0
 openpyxl>=3.1
+tzdata>=2024.1  # F-088 (D7): la hora de Madrid con zoneinfo, también en Windows

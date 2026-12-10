@@ -3970,6 +3970,9 @@ const registro = { pisar: new Set(), vistas: new Set(), cero: new Set(), trabaja
 // mientras tanto `registro.cortado` impide relanzar el registro.
 const ESPERA_RECARGA_TRAS_CORTE = 60000;
 
+// F-088 (R3): de cada obra del `pf`, lo que viaja al Excel del registro.
+const CLAVES_PF_OBRA = ["obra", "ok", "error", "forzada_pruebas", "obra_destino", "partes", "acciones", "vinculados", "conflictos", "incidencias", "rachas", "cierres_racha", "no_coincide"];
+
 // Abrir o repintar el modal cierra el selector de partida que hubiera,
 // también uno que aún cargaba (F-050, M2 punto 4): no puede quedar colgando
 // del cuadrante de detrás ni de una línea que el repintado ya ha quitado.
@@ -4605,6 +4608,17 @@ async function registroEjecutar() {
     .map((c) => c.value));
   const sobrantes = ((registro.pf && registro.pf.sobrantes) || [])
     .filter((x) => ceros.has(x.clave));
+  // F-088 (R1, R2, R4): el Excel de lo que se manda, con las mismas casillas,
+  // justo antes de `ejecutar` y SIN esperarlo: `ejecutar` y su desenlace no
+  // dependen de él. Sin la descarga (los arneses de antes), nada.
+  if (typeof descargarExcelRegistro === "function") {
+    try {
+      descargarExcelRegistro({ preflight: pfParaExportar(registro.pf),
+        pisar_claves: pisar, cero_claves: sobrantes.map((x) => x.clave) });
+    } catch (err) {
+      toast(`No se pudo descargar el Excel del registro: ${err.message}`, true);
+    }
+  }
   const btn = $("#btn-ejecutar-registro");
   btn.disabled = true; btn.textContent = "Registrando…";
   try {
@@ -4650,6 +4664,60 @@ async function registroEjecutar() {
     toast(err.message, true);
     btn.disabled = false; btn.textContent = "Registrar";
   }
+}
+
+// F-088 (R3): el `pf` del modal recortado para el Excel: de la raíz, solo
+// `obras` y `sobrantes`; de cada obra, solo `CLAVES_PF_OBRA`, intactas (el
+// catálogo de partidas no viaja). Pura: no cambia `registro.pf`.
+function pfParaExportar(pf) {
+  const raiz = pf || {};
+  const obras = (raiz.obras || []).map((o) => Object.fromEntries(
+    CLAVES_PF_OBRA.filter((k) => k in o).map((k) => [k, o[k]])));
+  return { obras, sobrantes: raiz.sobrantes || [] };
+}
+
+// F-088 (R5, R6): pide el Excel de lo que se manda a registrar y lo
+// descarga; si falla, solo avisa. Nunca rechaza: el registro no la espera.
+function descargarExcelRegistro(cuerpo) {
+  return descargarExcel(
+    `/periodos/${state.anio}/${state.mes}/registro/enviado.xlsx`, cuerpo)
+    .catch((err) => {
+      toast(`No se pudo descargar el Excel del registro: ${err.message}`, true);
+    });
+}
+
+// F-088 (R5): POST con JSON y descarga del binario con el nombre de su
+// `Content-Disposition` (sin él, `registro_sigrid.xlsx`). No usa `api()`, que
+// espera JSON. El `Error` lleva `status` como el de `api()`. El fichero va a
+// la carpeta de descargas del navegador: la página no la elige.
+async function descargarExcel(ruta, cuerpo) {
+  let respuesta;
+  try {
+    respuesta = await fetch("/api/v1" + conEmpresa(ruta), {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(cuerpo) });
+  } catch (e) {
+    const error = new Error(e.message);
+    error.status = 0;
+    throw error;
+  }
+  if (!respuesta.ok) {
+    let datos = null;
+    try { datos = await respuesta.json(); } catch (e) { datos = null; }
+    const error = new Error((datos && datos.error) || `Error HTTP ${respuesta.status}`);
+    error.status = respuesta.status;
+    throw error;
+  }
+  const blob = await respuesta.blob();
+  const m = /filename="([^"]+)"/.exec(respuesta.headers.get("Content-Disposition") || "");
+  const url = URL.createObjectURL(blob);
+  const enlace = document.createElement("a");
+  enlace.href = url;
+  enlace.download = m ? m[1] : "registro_sigrid.xlsx";
+  document.body.appendChild(enlace);
+  enlace.click();
+  enlace.remove();
+  URL.revokeObjectURL(url);
 }
 
 // Hotfix 2026-11-11: la respuesta del registro no llegó (502 del proxy, 504

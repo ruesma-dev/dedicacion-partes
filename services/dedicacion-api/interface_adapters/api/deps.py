@@ -33,6 +33,7 @@ from config.settings import Settings, cargar_config
 from domain.importes import TipoCantidad
 from infrastructure.db.repositories import SqlAlchemyUnitOfWork
 from application.registro_sigrid import RegistroSigrid
+from infrastructure.excel.envio_registro import OpenpyxlRegistroExporter
 from infrastructure.excel.exporter import OpenpyxlExcelExporter
 from infrastructure.transfer.transfer_client import TransferClient
 from infrastructure.sigrid.sigrid_client import SigridApiClient
@@ -55,6 +56,10 @@ class Contenedor:
     # F-069 (R1): los tipos de vinculado de cantidad (de `config.yaml`); sin
     # ellos, ninguno (el cuadrante y el registro, como hoy).
     importes: Mapping[str, TipoCantidad] = field(default_factory=dict)
+    # F-088 (R8): el libro de lo que se manda a registrar; con defecto, para
+    # que los tests que construyen el contenedor a mano no cambien.
+    exporter_registro: OpenpyxlRegistroExporter = field(
+        default_factory=OpenpyxlRegistroExporter)
 
     def uow(self) -> SqlAlchemyUnitOfWork:
         return SqlAlchemyUnitOfWork(self.session_factory)

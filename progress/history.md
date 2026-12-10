@@ -3380,3 +3380,11 @@ Rama `feature/F-087-comentarios-en-el-excel` · `sdd: false` · rigor `express` 
 - **Ecosistema.** No cruza la frontera (`azure-apps/dedicacion.md` no describe las columnas del Excel).
 - **Pendiente.** Push de `dev` y desplegar solo la api; tag en `infra/imagenes.json`.
 
+## 2026-12-10 · F-088 · Al pulsar «Registrar», el navegador descarga solo un Excel con lo que se manda a registrar y sus incidencias
+
+Rama `feature/F-088-incidencias-registro-excel` · `sdd: true` · rigor `estandar` · separada de F-073 («separa f88», «ponla la siguiente») · spec aprobada el 2026-12-10 («ok a la spec», D1 (a), D2-D7 en la (a)); decisiones tras la review: Parte de las acciones de trabajador desde `obra.partes` en las dos hojas, Destino/Trabajador vacíos si el transfer no los manda · OK del humano a la PARADA 2 el 2026-12-10 («ok»).
+
+- **Qué cambió.** Api y front. `POST /api/v1/periodos/{a}/{m}/registro/enviado.xlsx` genera con openpyxl un libro de dos hojas, «Incidencias» y «Se envía a registrar», con lo que tiene el modal (el `pf` recortado y las casillas `pisar`/`cero`); nombre `registro_sigrid_AAAAMM_empN_AAAAMMDD-HHMMSS.xlsx` en hora de Madrid (`tzdata`). El front lo lanza justo antes de `ejecutar`, sin esperarlo, y lo descarga con un `<a download>` temporal; si falla, aviso y el registro sigue. No llama al transfer ni a Sigrid ni escribe en PostgreSQL; `ejecutar` no cambia. `docs/ARCHITECTURE.md`, `docs/INTEGRACION.md` §5 y README de la api al día.
+- **Verificado.** `init.sh` en verde (raíz 2344 + 47 skipped, api 2032), cobertura 415/415. Review principal: pasada 1 CHANGES_REQUESTED (dobles de test con forma distinta a la que publica el transfer: verde falso; ciclo 1 de 2), APROBADA en la 2 y en la 3 (delta). Mutación informativa: 20 de 124, 17 muertos, 2 huecos cerrados con test, 1 equivalente (`progress/mutacion_F-088.md`).
+- **Ecosistema.** `azure-apps/dedicacion.md` §5 (`9528210`), pendiente de push del humano.
+- **Pendiente.** MANUAL M1 (T9) del humano en local y modo pruebas (OK dado antes de hacerla; pasos en `current.md`). Push de `dev`, desplegar api y front; tag en `infra/imagenes.json`.
