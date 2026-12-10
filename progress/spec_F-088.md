@@ -1,60 +1,65 @@
 <!-- progress/spec_F-088.md -->
-# F-088 · Resumen de la spec (spec-author, 2026-12-10)
+# F-088 · Resumen de la spec (spec-author, 2026-12-10, rehecha el mismo día)
 
-Spec: `specs/F-088-incidencias-registro-excel/` (requirements 150 máx., design
-250 máx., tasks T1-T10), en la rama `feature/F-088-incidencias-registro-excel`
-(worktree `../porcentajes-f088`). Rigor **`estandar`**, confirmado: ningún
-disparador de `CHECKPOINTS.md` (informe de solo lectura; no escribe en Sigrid
-ni en PostgreSQL). Toca **api y front**; ni transfer ni Sigrid. Cruza la
-frontera solo en el contrato documentado: endpoint interno nuevo, solo para el
-front (`docs/INTEGRACION.md` §5 y `azure-apps/dedicacion.md`, T7). F-088
-queda en **`todo`**: el paso a `spec_ready` lo hace el líder.
+Spec: `specs/F-088-incidencias-registro-excel/`, en la rama
+`feature/F-088-incidencias-registro-excel` (worktree `../porcentajes-f088`).
+**Rehecha el 2026-12-10** por el cambio del humano: «en lugar de botón, que
+descargue el excel automáticamente en la carpeta descargas, en el momento de
+registrar» y «además exporta todo lo que ha registrado, no solo
+incidencias». La primera versión (botón en el modal, solo incidencias) queda
+sustituida. Rigor **`estandar`** (design §0, con la nota de que ahora se toca
+`registroEjecutar`, aunque la escritura no cambia). Toca **api y front**; ni
+transfer ni Sigrid. Cruza la frontera solo en el contrato documentado:
+endpoint interno nuevo `POST …/registro/enviado.xlsx`, solo para el front
+(`docs/INTEGRACION.md` §5 y `azure-apps/dedicacion.md`, T8). F-088 sigue en
+**`todo`**: el paso a `spec_ready` lo hace el líder.
 
-## Lo que se propone (con la (a) de cada Dn)
+## Lo que se propone
 
-- Botón «Exportar incidencias (Excel)» en el pie del modal «Registrar en
-  Sigrid», a la izquierda de «Cancelar».
-- Al pulsarlo, el front manda a la api **lo que el modal ya tiene**
-  (`registro.pf`, recortado sin el catálogo de partidas, y las casillas
-  marcadas) en `POST /api/v1/periodos/{a}/{m}/registro/incidencias.xlsx`. La
-  api clasifica las incidencias, pone nombres leyendo PostgreSQL (solo
-  lectura) y devuelve el libro, que el front descarga. El modal sigue abierto.
-- **Requisito duro (R4, R10)**: ni el front ni la api llaman a
-  `preflight`/`ejecutar`, al transfer ni a Sigrid; la api no hace `commit`.
-- Libro: hoja «Incidencias», título «… antes de registrar: aún no se ha
-  escrito nada en Sigrid» y 12 columnas (Obra, Nombre obra, Trabajador,
-  Vinculado, Destino, Tipo, %, Cód. hora, Partida, Parte, Motivo, Confirmada).
+- Al pulsar «Registrar» en el modal, el front lanza **antes** de `ejecutar`, y
+  sin esperarla, la petición del Excel con lo que tiene el modal (`registro.pf`
+  recortado y las casillas que viajan a `ejecutar`). La api genera el libro y
+  el navegador lo guarda **solo**, en su carpeta de descargas por defecto
+  (normalmente «Descargas»; la web no puede forzar la carpeta).
+- Si el Excel falla, aviso y nada más: el registro sigue igual (R4, R6).
+- **Requisito duro (R4, R9)**: el Excel no llama al transfer ni a Sigrid, no
+  repite el preflight ni escribe en PostgreSQL; `ejecutar` sale con el cuerpo
+  de hoy y su desenlace no cambia.
+- Libro con dos hojas: «Incidencias» (lo que pide atención) y «Se envía a
+  registrar» (todas las líneas de trabajadores y vinculados con qué se hará,
+  las `CI*` de vacaciones y bajas, los cierres de racha y las sobrantes, con
+  la confirmación marcada). Título con fecha y hora de Madrid: «lo pedido, no
+  el resultado en Sigrid».
+- **F-073**: F-088 le quita la descarga de un Excel en cada registro; F-073 se
+  queda con el resultado real (lo escrito, omitido o fallido), la nube, el
+  informe guardado y el segundo plano (design §8).
 
-## Hallazgos que pesan en las decisiones
+## Decisiones (design §10)
 
-- **Tras «Registrar» no queda modal**: `registroEjecutar` lo cierra y solo
-  enseña un aviso con recuentos. Un botón «al terminar» (D1 b) exige cambiar
-  ese flujo, y tras un corte del proxy no hay resultado; lo escrito y lo
-  omitido de cada registro es el informe de F-073.
-- **El preflight de la api no es inocuo**: llama al lote del transfer (lee
-  Sigrid; minutos en un mes grande) y escribe en PostgreSQL
-  (`_borrar_no_validas`). Por eso D6 (a): exportar lo que el modal ya tiene.
-- **«Incidencia» es ambigua aquí**: en la app son las rachas `CI*`
-  (vacaciones, bajas). D2 (a) entiende «lo que pide atención» y, de las `CI*`,
-  solo las que no se escriben; D2 (b) las metería todas (más datos personales
-  en el fichero, design §7).
-- El `pf` de un mes entero trae `partidas_obra` (catálogo de cada obra): el
-  front lo recorta antes de mandarlo (R3).
+| Dn | Pregunta | Recomendado | Estado |
+|---|---|---|---|
+| D1 | Cuándo se descarga | (a) al pulsar «Registrar», con lo del modal, sin esperar a `ejecutar` | **Decidida (a)**, humano 2026-12-10 («a») |
+| D2 | Organización | (a) dos hojas: «Incidencias» y «Se envía a registrar» | abierta |
+| D3 | ¿Va lo que se escribe sin problemas? | (a) sí, en «Se envía a registrar» | abierta (ya pedido por el humano) |
+| D4 | Columnas | (a) 13 en «Se envía a registrar» y 12 en «Incidencias» | abierta |
+| D5 | Quién genera el Excel | (a) la api (openpyxl) | abierta |
+| D6 | De dónde salen los datos | (a) lo que tiene el modal; sin relanzar nada | abierta |
+| D7 | Nombre del fichero | (a) `registro_sigrid_AAAAMM_empN_AAAAMMDD-HHMMSS.xlsx`, hora de Madrid en la api (`zoneinfo` + `tzdata`, dependencia nueva de la api) | abierta |
 
-## Decisiones abiertas para el humano (design §10)
+## Riesgos que conviene que vea el humano
 
-| Dn | Pregunta | Recomendado |
-|---|---|---|
-| D1 | Dónde está el botón | (a) solo en la previsualización |
-| D2 | Qué es «incidencia» | (a) lo que pide atención (R12) |
-| D3 | ¿Incluye lo que se escribe sin problemas? | (a) no |
-| D4 | Columnas | (a) las 12 |
-| D5 | Quién genera el Excel | (a) la api (openpyxl) |
-| D6 | De dónde salen los datos | (a) lo que tiene el modal; sin relanzar nada |
-| D7 | Nombre y título | (a) `incidencias_registro_AAAAMM_empN.xlsx`, sin hora |
+- Algún navegador puede pedir permiso la primera vez para descargas
+  automáticas (llega segundos después del clic): lo comprueba la MANUAL T9.
+- El Excel es lo pedido, no lo escrito: una línea «Se escribe» con un
+  conflicto sin confirmar acabará pendiente (sale «sin confirmar»).
+- Ahora van todas las `CI*` (bajas incluidas) con nombre: el fichero sale de
+  la app y se queda en el equipo.
 
 ## Entorno
 
 Worktree `C:\Users\pgris\PycharmProjects\porcentajes-f088` con cuatro
 *junctions* sin versionar a los venv de la copia principal (`.venv` y los de
 api, front y transfer); quitarlas con `rmdir` antes de borrar el worktree.
+F-088 no tiene `branch` en `harness/features.json`: hasta que el líder lo
+ponga, `init.sh` no asocia esta rama a la feature (puertas de tamaño,
+cobertura y carril en N/A).
