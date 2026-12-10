@@ -1,139 +1,139 @@
 <!-- progress/review_F-088.md -->
-Revisión completa (pasada 1) · review principal · HEAD revisado `b8fd24f`
+Revisión incremental desde b8fd24f (pasada 2) · review principal · HEAD revisado `ba1ce1d`
 
-# F-088 · Review principal
+# F-088 · Review principal, pasada 2
 
-- **Veredicto:** CHANGES_REQUESTED
+- **Veredicto:** APPROVED
 - **Rigor:** `estandar` (declarado): C1-C5, fase RED, cobertura ≥ 80 % y
-  mutación informativa (la lanza el líder después).
-- **Motivo:** el doble de las líneas `CI*` no tiene la forma que publica el
-  transfer y da un verde falso en R13 (el patrón de F-087), y el rastro de
-  `features.json` y `current.md`. Producción cumple los requisitos duros.
+  mutación informativa (la lanza el líder después de esta review).
+- **Pasada 1** (`b8fd24f`): CHANGES_REQUESTED por los dobles de las `CI*` sin
+  la forma que publica el transfer (verde falso en R13), `features.json` y
+  `current.md`. Su informe completo está en el historial (`c152dd0`).
+- **Alcance del delta** (`b8fd24f..ba1ce1d`, 9 commits): producción, solo
+  `application/envio_registro.py`; tests, solo `test_f088_envio_registro.py`;
+  spec (enmienda de R16 y T12-T14), `features.json`, `current.md` e informe.
+  No cambia ninguna firma pública (`validar_cuerpo` igual; `_ensayar` y
+  `_partes_obra` son privadas), ni mueve ficheros, ni el alcance de la
+  campaña: lo aprobado en la pasada 1 se da por bueno.
 
-## Requisitos duros
+## Cambios requeridos de la pasada 1
 
-1. **Excel sin transfer, Sigrid, preflight ni escritura:** cumple. La ruta
-   no toca `registro_sigrid`; el caso solo hace tres lecturas SELECT
-   (periodo, trabajadores e incidencias), y `SqlAlchemyUnitOfWork.__exit__`
-   no hace `commit`. Lo prueban `_sin_tocar_nada` y el estático de R9.
-2. **`ejecutar` igual con el Excel bien, mal o colgado:** cumple. La matriz
-   R4 (4 × 3) corre el `registroEjecutar` real en node, y
-   `descargarExcelRegistro` nunca rechaza.
-3. **Front sin lógica:** cumple. `pfParaExportar` solo recorta, y todo lo
-   demás lo decide la api. 4. **R23:** cumple, el diff solo añade tests.
+1. [x] **Dobles con la forma publicada** (T12, `14c3d64`). `_linea_inc` da
+   solo `CLAVES_INCIDENCIA`, más `fec_antes` en `editar` y `ajena` si lo es;
+   `_cierre` sin `_CIERRE_PRIVADO`; `_accion` con `clave`; `_conflicto` sin
+   `vinculado` nulo. Las dos constantes y los campos de seis dataclasses se
+   LEEN del código del transfer con `ast`, y
+   `test_f088_r20_los_dobles_tienen_la_forma_que_publica_el_transfer` falla si
+   cambian. Contrastado a mano con `app.py:310-384` (igual) y la `clave` del
+   doble con `clave_conflicto` real (`14|202610|7|0` y `0|202610|0|0`, igual).
+   Las lecturas muertas de `recurso_ide` y `destino` de las `CI*` están
+   fuera, y la aserción de R13 dice ahora lo que sale de verdad.
+2. [x] **`features.json`** (líder, `ebaeb9b`): `title` y `acceptance[1]`
+   con lo aprobado; `BACKLOG.md` regenerado.
+3. [x] **`current.md`** (líder): la MANUAL M1 con sus comandos exactos (modo
+   pruebas, `prueba_escritura_porcentajes.py estado --ano A --mes M`, qué
+   mirar y dónde anotarlo).
+
+## Observaciones de la pasada 1 (ninguna se ha quedado en «anotado»)
+
+1. **Parte vacía:** el humano decidió «Rellenar desde la obra». Enmienda de
+   R16 fechada y T13 (`_partes_obra`): los `cod` de `obra.partes`, sin
+   repetir, unidos por « · ».
+2. **M1, navegador y `revokeObjectURL`:** en el paso (2) de la M1 de
+   `current.md`.
+3. **500 por tipos raros:** T14 (`_ensayar`, `envio_registro.py:149-160`):
+   arma las dos hojas sin nombres ni incidencias del mes antes de abrir la
+   `uow` y convierte `TypeError`/`AttributeError` en 422. Seis casos en
+   `r10_tipos_raros…` con `aperturas == 0`. Además lo he barrido: 1.386
+   cuerpos (cada clave de cada lista del `pf` real cambiada por 9 tipos
+   raros) por `validar_cuerpo`, las filas y el libro, con nombres e
+   incidencias del mes reales: cero excepciones sin capturar.
+4. **`usuario` en la ruta:** descartado con motivo en el informe (no se usa
+   en el libro; sería código muerto). Vale.
 
 ## Contraste con la serialización real
 
-Un `pf` hecho con los dataclasses reales y `_respuesta_preflight(pf, True)`
-del transfer, pasado por `validar_cuerpo`, las filas y el libro de la api
-(scripts en el scratchpad), valida y da filas correctas, salvo en esto:
+Rehecho como en la pasada 1: `pf` con los dataclasses reales del transfer y
+`_respuesta_preflight(pf, True)`, recortado como `pfParaExportar`, por
+`validar_cuerpo`, las filas y el libro de la api (scripts en el scratchpad;
+añadidos un parte de postventa y un parte repetido). Sale lo que dice la
+spec enmendada:
+- Acciones de trabajador: Parte `PT/5 · PV/6` (sin repetir); el vinculado,
+  su `PT/5`.
+- `CI*` conocida: Trabajador por la incidencia del mes, Destino vacío; `CI*`
+  ajena al mes: «incidencia 777», Trabajador y Destino vacíos.
+- Cierres, conflictos, rachas, `no_coincide` y sobrantes, como en la
+  pasada 1. El libro se genera (7.522 bytes).
+También comprobado que `partes` llega al cuerpo: la api reenvía la obra
+entera del transfer (`registro_sigrid.py:517` y `:620`) y `CLAVES_PF_OBRA`
+del front incluye `partes`.
 
-- `incidencias` no es `asdict(AccionIncidencia)`: se publica solo
-  `CLAVES_INCIDENCIA` (más `fec_antes` y `ajena`), en
-  `dedicacion-transfer/interface_adapters/api/app.py:310-323`. Faltan
-  `recurso_ide` y `destino`. Con datos reales, una incidencia que no es del
-  mes sale con **Trabajador vacío**, no con el nombre que da por bueno
-  `test_f088_r13_incidencias_agrupadas_por_id_y_cierres` (línea 295), y
-  toda fila `CI*` sale con **Destino vacío**, no «Obra».
-- `cierres_racha` se publica sin `_CIERRE_PRIVADO`, y el doble `_cierre` sí
-  trae esas claves. `acciones` trae `clave`, y el doble `_accion` no.
+## Requisitos duros
+
+1. **Excel sin transfer, Sigrid, preflight ni escritura:** sigue. El delta
+   solo añade funciones puras sobre el `pf`; la ruta no cambia y
+   `_sin_tocar_nada` corre también en los seis casos nuevos.
+2. **`ejecutar` igual:** ni el front ni `registro_sigrid.py` cambian en el
+   delta; la matriz R4 de la pasada 1 sigue verde.
+3. **R23:** el delta de tests solo toca `test_f088_envio_registro.py`.
 
 ## Checkpoints
 
-- **C1** [x] `ARNES_SIN_CACHE=1 bash harness/init.sh`: verde, exit 0, ningún `[KO]` y sin caché (raíz 2344 passed y 47 skipped; api 2021, front 850 y transfer 2364 passed).
+- **C1** [x] `ARNES_SIN_CACHE=1 bash harness/init.sh`: exit 0, cero `[KO]`, sin caché (raíz 2344 passed
+  y 47 skipped; api 2029, front 850 y transfer 2364 passed; `PUERTA TAMAÑO`
+  OK).
   [x] Existen los ficheros base.
-- **C2** [x] Una activa (`['F-088']`). [x] Cogida por prioridad (única
-  `todo` con prioridad 1). [x] Está en la rama de la feature.
-  [ ] `current.md`: la MANUAL M1 no lleva su comando exacto, solo remite a
-  `tasks.md` T9 (cambio 3). [x] No toca ninguna `done`.
-- **C3** [x] Hexagonal: filas y caso en `application/`, libro en
-  `infrastructure/excel/` (importa hacia dentro), ruta en
-  `interface_adapters`. [x] Primera línea con la ruta en los `.py` y en
-  `app.js`. [x] Sin `print`, `console.log` ni TODO; la única dependencia
-  nueva es `tzdata`, que prevé el design §3 (D7). [x] Las tres trampas:
-  no hay conversión de escala (el `can` va sobre 1 y se pinta como
-  fracción con `%`), postventa solo se rotula, y no hay escrituras nuevas.
-- **C3 bis** N/A (no toca `docs/referencia/`). **C3 ter** [x] D1-D7 fechadas.
-- **C3 quater** (frontera «sí»): [x] `9528210` solo toca `dedicacion.md`,
-  [x] en un commit aparte y citado, [x] sin push, [x] fiel a la §9.
-- **C4** [ ] Todos los requisitos tienen test y pasan, pero R13 y R19 se
-  prueban sobre un doble con claves que el transfer no manda, contra R20 y
-  `CONVENTIONS.md` («Tests») (cambio 1). [x] Sin red ni BBDD.
-  [ ] MANUAL con su comando exacto (cambio 3). [x] Los métodos de
-  `_UowFalsa` y `_Registro` existen en `SqlAlchemyUnitOfWork` y
-  `RegistroSigrid`.
-- **C4 bis** [x] Rigor declarado. [x] Fase RED con trazas reales de T1-T6.
-  [x] `PUERTA COBERTURA` OK: 100,0 % (398/398). [x] Evidencias: los cuatro números y la fila «Capa
-  e2e». La mutación (totales, RM1-RM7, workers) es N/A por nivel: en
-  `estandar` es informativa y el líder la lanza después de esta review.
-  La capa e2e es N/A (`CAPA E2E: N/A`, ningún servicio la declara).
-  C4 ter es N/A (no hay `rutas_sensibles.json`).
-- **C5** [x] `tasks.md`: T1-T8, T10 y T11 `[x]`; T9 es MANUAL del humano.
-  Los commits van por tarea, con T5-T6 y T7-T8 juntos y explicados.
-  [x] Árbol limpio. [ ] `features.json`: el `title` y `acceptance[1]` de
-  F-088 siguen diciendo «un botón […] con las incidencias», y eso
-  contradice R7, D1 y D3 aprobados (también en `BACKLOG.md`) (cambio 2).
+- **C2** [x] Una activa (`F-088`). [x] Cogida por prioridad. [x] Rama
+  `feature/F-088-incidencias-registro-excel`. [x] `current.md` con la M1 y
+  su comando exacto. [x] No toca ninguna `done`.
+- **C3** [x] Hexagonal: lo nuevo sigue en `application/`. [x] Primera línea
+  con la ruta. [x] Sin `print`, TODO ni secretos. [x] Las tres trampas, sin
+  cambios. Estilo: ver observación 1.
+- **C3 bis** N/A (no toca `docs/referencia/`). **C3 ter** [x] La enmienda de
+  R16 lleva quién y cuándo (humano, 2026-12-10), y `current.md` las frases
+  del humano («Rellenar desde la obra», «Dejarlas vacías»).
+- **C3 quater** [x] El delta no cambia lo que se expone ni lo que se
+  consume: `9528210` (sin push) sigue valiendo.
+- **C4** [x] Todos los requisitos con test, en verde (tabla). [x] Sin red ni
+  BBDD (el test lee del disco el código del transfer: no es red ni BBDD).
+  [x] MANUAL con su comando exacto en `current.md`. [x] Los dobles se
+  comparan con el original por máquina (`r20_los_dobles_tienen_la_forma…`),
+  no a ojo.
+- **C4 bis** [x] Rigor declarado. [x] Fase RED de la ronda 2 con salidas
+  reales de T12, T13 y T14 en `impl_F-088.md`. [x] `PUERTA COBERTURA`:
+  OK, 100,0 % (414/414). [x] «Evidencias» con los cuatro números y la fila «Capa
+  e2e». Mutación: N/A por nivel (informativa en `estandar`, la lanza el líder
+  después). Capa e2e: N/A (`CAPA E2E: N/A`). C4 ter: N/A (sin
+  `rutas_sensibles.json`).
+- **C5** [x] `tasks.md`: T1-T8 y T10-T14 `[x]`; T9 es la MANUAL del humano.
+  [x] Commits `F-088 T12/T13/T14: …`. [x] Árbol limpio. [x] `features.json`
+  dice lo aprobado.
 
-## Cobertura requisito → test
+## Cobertura requisito → test (`test_f088_…`; lo nuevo, en negrita)
 
-| R | Test(s) `test_f088_…` |
+| R | Test(s) |
 |---|---|
-| R1-R7 (front) | `r1_r2_…[2]`, `r1_sin_empresa…`; `r3_*` (3); `r4_ejecutar_no_espera…`, `r4_el_desenlace…[12]`; `r5_*` (2); `r6_*` (4); `r7_el_pie_sigue…` |
-| R8-R10 (ruta) | `r8_*` (7); `r9_…` + `_sin_tocar_nada` en todas; `r10_cuerpo_malo…[17]`, `r10_claves_desconocidas…`, `r10_periodo_inexistente_404` |
-| R11-R20 (filas) | `r11_*` (2), `r12`, `r13_*` (3), `r14_*` (2), `r15_*` (2), `r16`, `r17_a…j`, `r17_nada…`, `r18_*` (2), `r19_*` (2), `r20_*` (5) |
-| R21-R24 | `r21_*` (2), `r22_*` (2); R23 por el diff (solo altas); `r24_el_endpoint…` |
-
-## Decisiones 1-8 del implementer
-
-Las ocho valen frente a la spec. 1. La guarda `typeof` y el `try/catch` dejan intactos los arneses de
-   antes.
-2. Validar antes de abrir la `uow` es lo que pide T4.
-3. El `NamedTuple` con `pruebas` es un desvío menor y está declarado.
-4. La fila `CI*` sigue R13; la Parte, sacada de sus líneas, es un añadido
-   inocuo.
-5. Las `rachas` van solo a (h).
-6. El orden de los vinculados cumple R17, que solo fija el orden por obra.
-7. El 422 ante una no-lista es más estricto que R10, pero coherente.
-8. El `revokeObjectURL` inmediato está en el design §6 (observación 2).
-
-## Cambios requeridos
-
-1. **`services/dedicacion-api/tests/test_f088_envio_registro.py:113-127`
-   (`_linea_inc`)**:
-   - Que tenga la forma que publica `_con_incidencias`: solo
-     `CLAVES_INCIDENCIA`, más `fec_antes` solo en `editar` y `ajena` solo
-     si es verdadera. Corregir también su docstring.
-   - Quitar `recurso_ide=` en las líneas 270, 272 y 274, y reescribir la
-     aserción de la 295 con lo que sale de verdad.
-   - En `application/envio_registro.py`, dejar de leer `recurso_ide` de las
-     líneas `CI*` (líneas 360-361) y `destino` (líneas 449 y 551): nunca
-     llegan. Así Trabajador sale vacío en una incidencia ajena al mes y
-     Destino vacío en las `CI*`. Si se quiere otra fuente para esas
-     columnas, eso cambia la spec: lo deciden el líder y el humano.
-   - Para cumplir R20 en la misma pasada: `_cierre` (línea 139) sin las
-     claves de `_CIERRE_PRIVADO`, y `_accion` (línea 50) con `clave`.
-2. **`harness/features.json`, F-088 (líder)**: el `title` y `acceptance[1]`
-   deben decir lo aprobado (Excel automático al pulsar «Registrar», sin
-   botón, con lo que se manda y sus incidencias). `init.sh` regenera
-   `BACKLOG.md`.
-3. **`progress/current.md` (líder)**: la entrada de F-088 debe llevar la
-   MANUAL M1 con su comando exacto, como en `tasks.md` T9 (modo pruebas,
-   `prueba_escritura_porcentajes.py estado --ano A --mes M` y dónde se
-   anota el resultado).
+| R1-R7 (front) | `r1_r2_…`, `r3_*`, `r4_*`, `r5_*`, `r6_*`, `r7_*` (sin cambios) |
+| R8-R10 (ruta) | `r8_*`, `r9_…`, `r10_cuerpo_malo…[17]`, **`r10_tipos_raros_dentro_de_un_elemento_422[6]`**, `r10_claves_desconocidas…`, `r10_periodo_inexistente_404` |
+| R11-R15 | `r11_*`, `r12`, `r13_*` (R13 reescrito), `r14_*`, `r15_*` |
+| R16 | `r16_columnas_en_orden`, **`r16_parte_de_las_acciones_desde_obra_partes`**, **`r13_incidencias_agrupadas…`** (Destino y Trabajador vacíos) |
+| R17-R20 | `r17_a…j` (**`r17_f` con la ajena 778**), `r18_*`, `r19_*`, `r20_*` + **`r20_los_dobles_tienen_la_forma…`** |
+| R21-R24 | `r21_*`, `r22_*`, R23 por el diff, `r24_…` |
 
 ## Observaciones (no bloquean; que no se queden en «anotado»)
 
-1. **Para el humano:** con datos reales, la columna **Parte** de las
-   acciones de trabajador sale siempre vacía (`AccionLinea` no tiene
-   `parte_cod`). El parte viaja en `obra.partes[].cod`, pero tomarlo de ahí
-   cambia R16.
-2. M1: anotar el navegador y si pidió permiso. Si no descarga, el primer
-   sospechoso es el `revokeObjectURL` inmediato.
-3. Tipos raros dentro de un elemento válido (`registros: 5`, `id: [1]`)
-   dan 500 y no 422. Fuera de R10, y el front nunca los manda.
-4. La ruta no recibe el `usuario` que pone el design §5. No se usa.
+1. **`services/dedicacion-api/application/envio_registro.py:578`**: 111
+   caracteres (PEP8, `CONVENTIONS.md`), nueva en T12 al quitar el
+   `_destino(...)`. Partirla como las demás llamadas a `FilaIncidencia`
+   **antes de lanzar la campaña de mutación**, para que mida el HEAD final.
+2. **Para el humano:** la enmienda de R16 rellena la Parte solo en «Se envía
+   a registrar». En «Incidencias» (R18), las filas «Omitida» y «Aviso» de una
+   acción de trabajador siguen con Parte vacía (`_fila_accion` lee
+   `a.get("parte_cod")`, línea 546, que `AccionLinea` no trae; para los
+   vinculados sí llega). Es lo que dice la spec; si el humano la quiere
+   también ahí, es otra enmienda, no un fallo de esta.
 
-**Automejora (propuesta, no aplicada):** en `docs/CONVENTIONS.md`
-(«Tests»), añadir que la forma real es la que **publica** el adaptador del
-productor, no el `asdict` de su dataclass: si filtra claves
-(`CLAVES_INCIDENCIA`, `_CIERRE_PRIVADO`), el doble se toma de él.
+**Automejora (propuesta, no aplicada):** la de la pasada 1 sigue en pie (en
+`docs/CONVENTIONS.md`, «Tests»: el doble se toma de lo que **publica** el
+adaptador del productor, no del `asdict` de su dataclass). La guarda con
+`ast` de T12 es un buen patrón para citarlo allí como ejemplo.
