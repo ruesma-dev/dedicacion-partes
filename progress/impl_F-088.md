@@ -111,17 +111,12 @@ E         At index 0 diff: 'ejecutar' != 'excel'
 `26 passed in 6.36s`.
 
 ## Tests por requisito
-- R1-R2 `test_f088_r1_r2_…[False/True]` (trabajador y paquete),
-  `test_f088_r1_sin_empresa_la_ruta_sin_query`; R3 `test_f088_r3_*` (3);
-  R4 `test_f088_r4_ejecutar_no_espera_al_excel_colgado` y la matriz
-  `test_f088_r4_el_desenlace_de_ejecutar_es_el_de_hoy` (Excel bien/mal/red/
-  colgado × ejecutar bien/502/422, 12 casos); R5 `test_f088_r5_*` (2, uno con
-  el Excel llegando tras cerrar el modal); R6 `test_f088_r6_*` (4); R7
-  `test_f088_r7_el_pie_sigue_con_cancelar_y_registrar`.
+- R1-R7 (front): `r1_r2_…`, `r1_sin_empresa…`, `r3_*` (3), `r4_ejecutar_no_espera…`
+  y la matriz `r4_el_desenlace…` (12), `r5_*` (2), `r6_*` (4), `r7_el_pie…`.
 - R8 `test_f088_r8_*` (6: nombre con empresa del query y por defecto, modo
   pruebas, hora de Madrid, clave de config, `Contenedor`, `tzdata`); R9
   `test_f088_r9_…` (estático) y `_sin_tocar_nada` en todas las rutas (cero
-  llamadas al registro, cero `commit`); R10 17 cuerpos malos ⇒ 422 sin abrir
+  llamadas al registro, cero `commit`); R10 17 cuerpos malos (+6 tipos raros, ronda 2) ⇒ 422 sin abrir
   la `uow`, nulos/desconocidos ⇒ 200, periodo inexistente ⇒ 404.
 - R11-R16, R19-R20: 16 tests de `filas_envio`; R17-R18: 13 de
   `filas_incidencias` (a-j, lo que no entra, orden, Confirmada, incompletos);
@@ -131,16 +126,16 @@ E         At index 0 diff: 'ejecutar' != 'excel'
   suite de la api entera: `2020 passed` (antes de T7; tras T7, +1).
 
 ## Salida de `init.sh`
-`bash harness/init.sh` en HEAD `6f93b6b`: **verde, 0 `[KO]`**, «ENTORNO LISTO».
-- Raíz: `2344 passed, 47 skipped in 1158.04s`.
-- Servicios: api, front y transfer «pytest en verde» (api y front, con la
-  caché del verde de las 15:28 y 15:31 de hoy, que ya ejecutó este código:
-  api `2021 passed`).
-- `PUERTA COBERTURA: 100.0% de 398 líneas cambiadas cubiertas (398/398, umbral 80% (global), nivel estandar)`
-- `PUERTA TAMAÑO: F-088 dentro de los topes (requirements 149/150, design 244/250, impl 162/220)`
-- `PUERTA CARRIL: N/A (F-088 es de nivel estandar: no declara límites)`
-- `CAPA E2E: N/A (ningún servicio declara el bloque e2e)`
-- Avisos previos: F-071 `blocked`; ruff 449 (deuda previa).
+Ronda 1 (HEAD `6f93b6b`): verde, 0 `[KO]`. Ronda 2, `bash harness/init.sh` en
+HEAD `b80b2f3`: **1 `[KO]`, ajeno al código**: `PUERTA TAMAÑO: … requirements.md:
+154 líneas > tope 150`, por la enmienda de R16 que el líder escribió en
+`6b3f7a7` (+5 líneas). El implementer no reescribe la spec: queda para el
+líder (por eso esta ronda se devuelve `blocked`). Lo demás, en verde:
+- Raíz `2344 passed, 47 skipped in 943.71s`; api `2029 passed in 185.67s`
+  (sin caché); front y transfer en verde (caché: no han cambiado).
+- `PUERTA COBERTURA: 100.0% de 414 líneas cambiadas cubiertas (414/414, umbral 80% (global), nivel estandar)`
+- `PUERTA CARRIL: N/A`; `CAPA E2E: N/A`; avisos previos: F-071 `blocked`, ruff
+  460 (deuda previa; los dos ficheros de F-088 solo con el `I001` de antes).
 
 ## Verificaciones MANUAL pendientes
 T9 (M1, humano), local y en modo pruebas, pasos exactos en `tasks.md` T9:
@@ -159,13 +154,65 @@ siempre. Anotar si el navegador pide permiso de descargas automáticas
 - Ruff: los ficheros nuevos, limpios; en `routes.py` queda el `B008` del
   `Body(...)` (mismo patrón que las rutas de registro de antes).
 
+## Ronda 2 (tras la review 1, CHANGES_REQUESTED)
+Commits: `14c3d64` T12, `73c1141` T13, `b80b2f3` T14 (tareas nuevas en
+`tasks.md`). Solo cambian `application/envio_registro.py` y el test de F-088;
+ningún otro test (R23). Los cambios 2 y 3 de la review los hizo el líder.
+- **T12 (cambio 1).** Dobles con lo que **publica** el adaptador del transfer:
+  `_accion` con `clave`, `_linea_inc` solo `CLAVES_INCIDENCIA` (+`fec_antes`
+  en `editar`, +`ajena`), `_cierre` sin `_CIERRE_PRIVADO`, `_conflicto` sin
+  `vinculado` nulo. Importar el transfer no es viable (mismos paquetes
+  `application`/`domain`/`interface_adapters`, otro intérprete; F-062 lo une
+  por contrato JSON): el test **lee con `ast`** sus constantes y los campos de
+  `AccionLinea`, `AccionVinculado`, `AccionIncidencia`, `Conflicto`,
+  `ParteDestino` y `CierreRacha`; el filtro (3 líneas) es copia fiel. Si la
+  forma cambia, falla `test_f088_r20_los_dobles_tienen_la_forma_que_publica_el_transfer`.
+  `envio_registro.py` deja de leer `recurso_ide` y `destino` de las `CI*`:
+  Trabajador vacío si la incidencia es ajena al mes y Destino vacío, en las dos
+  hojas (`r13_incidencias_agrupadas…`, `r17_f…` con la ajena 778).
+- **T13 (enmienda de R16).** «Parte» de cada acción de trabajador = los `cod`
+  de `obra.partes`, sin repetir, por « · » (`_partes_obra`); los vinculados,
+  su `parte_cod`. Se toma literal: también entra el parte de postventa de la
+  obra si viene en `partes` (el test lo fija: `PT/0001 · PV/0002`).
+- **T14 (observación 3).** Barato: `validar_cuerpo` ensaya las dos hojas sin
+  nombres ni incidencias del mes (no cambian qué se lee del `pf`) antes de
+  abrir la `uow`; un `TypeError`/`AttributeError` es `CuerpoExportInvalido`
+  (422). Seis casos: `registros: 5`, `id: [1]`, `avisos: 3`, `clave: ["x"]`
+  en un cierre, `recurso_ide` objeto, `a_cero_ides: 7`.
+- **Observaciones 2 y 4:** sin código. La 2 (anotar navegador y permiso; si
+  no descarga, sospechar el `revokeObjectURL` inmediato) está en la MANUAL
+  M1 de `current.md`. La 4 (la ruta no recibe `usuario`): no se usa en el
+  libro; meterlo sería código muerto.
+
+RED de ronda 2 (`.venv/Scripts/python -m pytest tests/test_f088_envio_registro.py -q -k …`):
+- T12, con `_linea_inc` devolviendo el `asdict` viejo (el doble de la ronda 1)
+  y `-k "r13_incidencias_agrupadas or forma_que_publica"`:
+```
+E       AssertionError: assert 'BETA PRUEBA DOS' == ''
+E       AssertionError: assert ['id', 'rol',...', 'ano', ...] == ['id', 'rol',...'paride', ...]
+E         At index 4 diff: 'recurso_ide' != 'hora_codigo'
+2 failed, 60 deselected, 1 warning in 8.78s
+```
+  Es el verde falso de la ronda 1: con el doble publicado, el código viejo ya
+  daba vacío; quitar las lecturas muertas no cambia el verde (62 passed).
+- T13, `-k "r16 or forma_que_publica"`:
+```
+E         At index 0 diff: ('0101', '', '') != ('0101', '', 'PT/0001 · PV/0002')
+1 failed, 3 passed, 59 deselected, 1 warning in 4.78s
+```
+- T14, `-k tipos_raros`: los 6 en rojo, `E` agrupados: `TypeError` ×6
+  (`argument of type 'int' is not iterable`, `unhashable type: 'list'` ×2,
+  `'int' object is not iterable` ×2, `unhashable type: 'dict'`);
+  `6 failed, 63 deselected, 1 warning in 11.27s`.
+Verde: archivo entero `69 passed`.
+
 ## Evidencias
 | Evidencia | Valor |
 |---|---|
-| Tests nuevos | api 61 + front 26 = 87, todos `passed` |
-| Suites | raíz `2344 passed, 47 skipped` (1158 s); api `2021 passed` (199,5 s); front `850 passed` (247,2 s) |
+| Tests nuevos | api 69 (61 + 8 de la ronda 2) + front 26 = 95, todos `passed` |
+| Suites | ronda 2: raíz `2344 passed, 47 skipped` (943,7 s); api `2029 passed` (185,7 s); front `850 passed` (247,2 s, ronda 1, sin cambios) |
 | Cobertura de los módulos nuevos | `application/envio_registro.py` 100 % (329 sentencias), `infrastructure/excel/envio_registro.py` 100 % (48), con `coverage run` solo sobre el test de F-088 |
-| Cobertura de líneas cambiadas | 100,0 % (398/398), `PUERTA COBERTURA` de `init.sh` |
+| Cobertura de líneas cambiadas | 100,0 % (414/414) en la ronda 2, `PUERTA COBERTURA` de `init.sh` |
 | Mutación | no lanzada: la pide el líder tras la review (informativa en `estandar`) |
 | Capa e2e | N/A (`CAPA E2E: N/A`, ningún servicio declara el bloque e2e) |
 | JS | sin cobertura ni mutación de líneas (no es Python): lo cubren los 26 tests node con el código real |
