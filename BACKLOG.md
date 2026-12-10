@@ -3,7 +3,7 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **84 features**, 30 abiertas y 54 terminadas. Por columna: 0 en Review, 1 en Blocked, 0 en In progress, 1 en Spec aprobada, 5 en To do, 23 en Backlog y 54 en Done.
+Resumen: **84 features**, 30 abiertas y 54 terminadas. Por columna: 0 en Review, 1 en Blocked, 1 en In progress, 0 en Spec aprobada, 5 en To do, 23 en Backlog y 54 en Done.
 
 ## Review
 
@@ -17,13 +17,13 @@ _Nada esperando revisión._
 
 ## In progress
 
-_Ninguna feature en implementación._
+| # | Feature | La tiene | Prioridad | Rigor | Rama |
+|---|---|---|---|---|---|
+| F-088 | Botón en el modal de «Registrar en Sigrid» para exportar a Excel las incidencias en el momento | implementer | 1 | estandar | `feature/F-088-incidencias-registro-excel` |
 
 ## Spec aprobada
 
-| # | Feature | Spec aprobada | Prioridad | Rigor | Rama |
-|---|---|---|---|---|---|
-| F-088 | Botón en el modal de «Registrar en Sigrid» para exportar a Excel las incidencias en el momento | 2026-12-10 | 1 | estandar | `feature/F-088-incidencias-registro-excel` |
+_Ninguna feature con la spec lista._
 
 ## To do
 
@@ -126,7 +126,7 @@ _Ninguna feature en implementación._
 
 ### F-088 · Botón en el modal de «Registrar en Sigrid» para exportar a Excel las incidencias en el momento
 
-estado **spec lista** · spec aprobada el 2026-12-10 · prioridad 1 · rigor `estandar` · SDD sí · rama `feature/F-088-incidencias-registro-excel`
+estado **en curso** · spec aprobada el 2026-12-10 · prioridad 1 · rigor `estandar` · SDD sí · rama `feature/F-088-incidencias-registro-excel`
 
 Petición del humano el 2026-12-10: «que las incidencias al registrar se puedan exportar a un Excel con un botón en el momento desde el modal». Ya estaba dentro de F-073 (ampliación del 2026-11-22, punto 9 de negocio: «listado de incidencias al registrar en un Excel, que se pueda sacar del modal al registrar»); el humano decidió separarla («separa f88») y ponerla la siguiente («ponla la siguiente»). LO PEDIDO: en el modal del registro, un botón que descarga en el momento un Excel con las incidencias que enseña el modal (avisos, líneas omitidas y fallidas, con obra, trabajador o vinculado y motivo). Por decidir en la spec: si el botón está también en la previsualización (preflight, antes de escribir) o solo al terminar; qué columnas lleva; si incluye lo escrito o solo las incidencias; y quién genera el Excel (la api ya tiene el export con openpyxl; el front no lleva lógica de negocio). FUERA (se queda en F-073): la copia en la nube, el informe completo guardado de cada registro y el registro en segundo plano. Servicios previstos: api (genera el Excel) y front (el botón); ni Sigrid ni transfer.
 
