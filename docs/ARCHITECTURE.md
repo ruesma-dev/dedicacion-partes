@@ -182,8 +182,9 @@ Réplica del patrón validado en `partes-transfer`. Contrato de dos fases:
   sitio las líneas al 0 % y las pisadas confirmadas e insertar el resto, por
   lotes; nunca borra una línea ([`#regla-cero`](#regla-cero)). Lo que
   inserta va agrupado por persona, junto a lo que esa persona ya tiene en
-  el parte o al final, sin mover nada de lo que ya está
-  ([`#regla-orden`](#regla-orden), F-079).
+  el parte o al final, sin mover nada de lo que ya está; en el parte de
+  delegación, cada obra nueva va entera al final
+  ([`#regla-orden`](#regla-orden), F-079 y F-090).
 - `POST /api/partidas/propuesta` — solo lectura: catálogo de la obra con el
   mayor de cada partida y la partida propuesta de cada línea, con la misma
   función que el preflight ([`#regla-partida`](#regla-partida), F-050).
