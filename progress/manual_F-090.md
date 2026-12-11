@@ -176,4 +176,66 @@ auxiliares), por código, y todo diciembre detrás de noviembre.
 
 ## Resultados
 
-_Pendiente._
+**T8 (M1-M4) HECHA el 2026-12-11 por el líder, con el OK expreso del humano
+(«ok») para esta acción. CUMPLE en los cuatro pasos.** Transfer local en modo
+pruebas (todo cayó en la 0404, `PRUEBA-PORC`, año 2100), código de la rama en
+`5e06588` (la primera línea dijo `codigo F-090`). Script: el bloque `$m` de
+arriba, ejecutado como fichero desde la carpeta del transfer de la copia
+principal (mismo `.env` y `.venv`).
+
+- **Antes**: parte `PT00/00001` (ide 2889089) con las cuatro líneas de 11/2100
+  de F-053; ninguna de los meses 1 y 2.
+- **M1**: 0694, 0702 y 0725 con `escritas` 1, 2 y 1 y `vinculados` 2, 4 y 2;
+  `omitidas` y `pendientes` vacías. Todo detrás de lo que había, en el orden
+  de la tabla (en la 0702, 993321 y luego 993320, cada uno con sus 2).
+- **M2**: el mismo dibujo con 993410, 993421, 993420 y 993430, entero detrás
+  del mes 1; el mes 1 conserva `ide` y `pos`. La repetición: `escritas=0`,
+  `vinculados=0` en las tres obras y la lista idéntica (comparada con `diff`).
+- **M3**: una sola línea nueva, `porcentajes:vin:993410:1862844` en `pos` 1056,
+  detrás de los dos vinculados del 993410 (1024) y delante de la 0702 (1088).
+  Las demás, igual (`diff`: solo esa línea).
+- **M4**: `porcentajes:993440` (obra 0704) y sus 2 vinculados al final, en
+  `pos` 1536, 1600 y 1664, detrás de la 0725. Las demás, igual (`diff`: solo
+  esas tres).
+
+Estado final del parte (`pos ide mes reside hora synckey`):
+
+```
+64 417412 11 2080292 MDEL porcentajes:993002
+96 417414 11 2080292 MDEL porcentajes:993102
+128 417411 11 537323 MDEL porcentajes:993001
+192 417413 11 537323 MDEL porcentajes:993101
+256 419915 1 537323 MDEL porcentajes:993310
+320 419916 1 1098156 OGAS porcentajes:vin:993310:1098156
+384 419917 1 1098512 OTEL porcentajes:vin:993310:1098512
+448 419919 1 2080292 MDEL porcentajes:993321
+469 419922 1 2086548 OTEL porcentajes:vin:993321:2086548
+490 419923 1 2101560 OGAS porcentajes:vin:993321:2101560
+512 419918 1 537323 MDEL porcentajes:993320
+576 419920 1 1098156 OGAS porcentajes:vin:993320:1098156
+640 419921 1 1098512 OTEL porcentajes:vin:993320:1098512
+704 419924 1 537323 MDEL porcentajes:993330
+768 419925 1 1098156 OGAS porcentajes:vin:993330:1098156
+832 419926 1 1098512 OTEL porcentajes:vin:993330:1098512
+896 419927 2 537323 MDEL porcentajes:993410
+960 419928 2 1098156 OGAS porcentajes:vin:993410:1098156
+1024 419929 2 1098512 OTEL porcentajes:vin:993410:1098512
+1056 419939 2 1862844 MESVE porcentajes:vin:993410:1862844
+1088 419931 2 2080292 MDEL porcentajes:993421
+1109 419934 2 2086548 OTEL porcentajes:vin:993421:2086548
+1130 419935 2 2101560 OGAS porcentajes:vin:993421:2101560
+1152 419930 2 537323 MDEL porcentajes:993420
+1216 419932 2 1098156 OGAS porcentajes:vin:993420:1098156
+1280 419933 2 1098512 OTEL porcentajes:vin:993420:1098512
+1344 419936 2 537323 MDEL porcentajes:993430
+1408 419937 2 1098156 OGAS porcentajes:vin:993430:1098156
+1472 419938 2 1098512 OTEL porcentajes:vin:993430:1098512
+1536 419940 2 537323 MDEL porcentajes:993440
+1600 419941 2 1098156 OGAS porcentajes:vin:993440:1098156
+1664 419942 2 1098512 OTEL porcentajes:vin:993440:1098512
+```
+
+Quedan en la 0404 las 33 líneas `PRUEBA-PORC` de 1/2100 y 2/2100 (más las
+cuatro de F-053). Limpieza: solo con el OK expreso del humano.
+
+T9: pendiente (después de desplegar, al registrar diciembre).
