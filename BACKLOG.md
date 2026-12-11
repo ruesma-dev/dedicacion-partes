@@ -9,7 +9,7 @@ Resumen: **87 features**, 31 abiertas y 56 terminadas. Por columna: 1 en Review,
 
 | # | Feature | La tiene | Prioridad | Rigor | Rama |
 |---|---|---|---|---|---|
-| F-090 | Parte de delegación: cada obra seguida, con el delegado y sus auxiliares detrás, sin meterse entre las de otra obra ni entre las de meses anteriores | reviewer | 3 | critico | `feature/F-090-orden-parte-delegacion` |
+| F-090 | Parte de delegación: cada obra seguida, con el delegado y sus auxiliares detrás, sin meterse entre las de otra obra ni entre las de meses anteriores | humano | 3 | critico | `feature/F-090-orden-parte-delegacion` |
 
 ## Blocked
 
@@ -129,7 +129,7 @@ _Ninguna feature con la spec lista._
 
 ### F-090 · Parte de delegación: cada obra seguida, con el delegado y sus auxiliares detrás, sin meterse entre las de otra obra ni entre las de meses anteriores
 
-estado **en QA / revisión** · spec aprobada el 2026-12-11 · prioridad 3 · rigor `critico` · SDD sí · rama `feature/F-090-orden-parte-delegacion`
+estado **en revisión humana** · spec aprobada el 2026-12-11 · prioridad 3 · rigor `critico` · SDD sí · rama `feature/F-090-orden-parte-delegacion`
 
 Petición de Dirección de Administración y Control de Costes por correo el 2026-12-11 (reenviada por Retenciones), tras registrar noviembre de 2026: en los demás partes cada recurso va seguido de sus auxiliares, pero en el de delegación no; pide el orden obra → recurso principal → recursos auxiliares. Retenciones añade que algunas líneas cayeron entre las de meses anteriores y las bajó a mano. CAUSA (leída por el líder el mismo día en `application/services/posiciones.py` y, solo lectura, en las `pos` del parte de delegación de 2026 en Sigrid): la api ejecuta el registro obra a obra y en serie, pero ese parte junta todas las obras y todos los meses del año. `ancla_persona` (F-079 R4) busca la última línea del delegado en el parte y (a) solo cuenta los vinculados de los `registro_id` de la petición, o sea, los de esa obra: no ve los de la obra anterior, y el bloque nuevo se mete entre el titular anterior y sus auxiliares (tres titulares seguidos y luego los auxiliares en orden inverso); (b) no mira el mes: la primera obra del mes se mete detrás del último titular del mes anterior, delante de sus auxiliares (los puestos por Administración no llevan `synckey`). ORDEN APROBADO por el humano el 2026-12-11 («ok»): en el parte de delegación, cada obra nueva va entera al final (titular y sus vinculados juntos); como las obras se registran por código, queda obra → delegado → auxiliares, con los delegados mezclados porque manda la obra. Solo el transfer; los demás partes, como en F-079. Por cerrar en la spec: un segundo registro del mismo mes (obra nueva entre las ya puestas, vinculado nuevo de un titular ya registrado: F-079 R7 vale), dos delegados en la misma obra, incidencias y cierres de racha, y el modo pruebas. FUERA: reordenar lo ya escrito (F-079 D1: nunca se cambia una `pos` existente); noviembre lo termina de ordenar Retenciones a mano. Después de cerrar F-077 y antes de registrar diciembre.
 
