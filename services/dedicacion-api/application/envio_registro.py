@@ -46,6 +46,22 @@ _QUE_ACCION = {"escribir": "Se escribe", "omitir": "Se omite",
 #: Listas de cada obra del `pf` que viajan (R3) y se validan (R10).
 _LISTAS_OBRA = ("partes", "acciones", "vinculados", "conflictos",
                 "incidencias", "rachas", "cierres_racha", "no_coincide")
+#: F-089: los textos de «Origen de la partida» por `partida_metodo`, los de
+#: `rotuloOrigen` del modal (`app.js` del front). Un test compara las dos
+#: tablas: se cambian a la vez.
+TEXTOS_ORIGEN = {
+    "parte_anterior": "parte anterior",
+    "ultimo_parte": "último parte",
+    "auto_nombre": "casada por nombre",
+    "auto_categoria": "casada por categoría",
+    "postventa": "obra de postventa",
+    "var": "partida fija",
+    "manual": "elegida",
+    "ci_tipo": "CI del tipo",
+    "titular": "la del trabajador",
+    "capitulo_ci4": "capítulo CI.4 en empate",
+    "delegacion": "partida de delegación",
+}
 _ERROR_OBRA = "Error de la obra: no se registra"
 
 
@@ -203,6 +219,18 @@ def _destino(valor: Any) -> str:
     if valor is None:
         return ""
     return "Postventa" if valor == "postventa" else "Obra"
+
+
+def _origen(d: Mapping) -> str:
+    """F-089: de dónde sale la partida de una acción o un vinculado, como
+    `rotuloOrigen` del modal: el texto de su `partida_metodo` (uno
+    desconocido, tal cual) y su `partida_origen` si la hay; sin método,
+    vacío."""
+    metodo, origen = d.get("partida_metodo"), d.get("partida_origen")
+    if not metodo:
+        return ""
+    texto = TEXTOS_ORIGEN.get(metodo) or _txt(metodo)
+    return f"{texto}: {origen}" if origen else texto
 
 
 def _nombre_recurso(ide: Any, nombres: Mapping[int, str]) -> str:
@@ -454,7 +482,7 @@ def _envio_obra(o: Mapping, pisar: set[str], nombres: Mapping[int, str],
             cod, nombre, _quien(a, nombres), "", _destino(a.get("destino")),
             _QUE_ACCION.get(a.get("accion"), _txt(a.get("accion"))),
             _num(a.get("can")), _txt(a.get("hora_codigo")),
-            _txt(a.get("partida_cod")), _txt(a.get("partida_origen")), partes,
+            _txt(a.get("partida_cod")), _origen(a), partes,
             _txt(a.get("aviso") or a.get("motivo")),
             _confirmacion(_conflictos_de(o, a.get("registro_id"), None),
                           pisar)))
@@ -466,7 +494,7 @@ def _envio_obra(o: Mapping, pisar: set[str], nombres: Mapping[int, str],
                 _destino(v.get("destino")),
                 _QUE_ACCION.get(v.get("accion"), _txt(v.get("accion"))),
                 _num(v.get("can")), _txt(v.get("hora_codigo")),
-                _txt(v.get("partida_cod")), _txt(v.get("partida_origen")),
+                _txt(v.get("partida_cod")), _origen(v),
                 _txt(v.get("parte_cod")),
                 _txt(v.get("aviso") or v.get("motivo")),
                 _confirmacion(_conflictos_de(o, rid, v), pisar)))

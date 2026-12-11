@@ -298,6 +298,7 @@ def test_f088_r11_r16_una_fila_por_accion_con_sus_columnas():
     pf = {"obras": [_obra(OBRA_A, acciones=[
         _accion(1, nombre="ALFA PRUEBA UNO", recurso_ide=14, can=0.55,
                 hora_codigo="HN", partida_cod="CI.1.20",
+                partida_metodo="parte_anterior",
                 partida_origen="parte P · 09/2026 · obra 0101",
                 aviso="aviso de la caja"),
         _accion(2, "omitir", nombre="BETA PRUEBA DOS", recurso_ide=15,
@@ -313,7 +314,7 @@ def test_f088_r11_r16_una_fila_por_accion_con_sus_columnas():
         obra_cod="0101", obra_nombre="Obra Ficticia Norte",
         trabajador="ALFA PRUEBA UNO", vinculado="", destino="Obra",
         que_se_hara="Se escribe", can=0.55, hora="HN", partida="CI.1.20",
-        origen="parte P · 09/2026 · obra 0101", parte="",
+        origen="parte anterior: parte P · 09/2026 · obra 0101", parte="",
         aviso_motivo="aviso de la caja", confirmacion="")
     assert filas[1].destino == "Postventa"
     assert filas[1].aviso_motivo == "sin hora"
