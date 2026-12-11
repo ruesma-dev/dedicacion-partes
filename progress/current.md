@@ -13,6 +13,8 @@
 
 **F-085 SPEC APROBADA el 2026-12-09** («hazlo», D1-D6 en (a)): `spec_ready` en su rama `feature/F-085-casillas-vinculados-en-el-editor` (worktree `../porcentajes-f085`, commit `d337d6d`); aquí, en `dev`, sigue `todo` hasta integrar su rama. Se implementa después de F-077.
 
+**F-073 REDEFINIDA el 2026-12-11 por el humano** (sigue `todo`, sin spec): el Excel del registro se completa con la comparativa de lo mandado contra lo que de verdad quedó escrito, releído en Sigrid (detalle y decisiones por cerrar en su entrada de `harness/features.json`). Lo ya desplegado de F-088 no cambia.
+
 **F-084 a `todo` el 2026-12-09** («sube f84 a todo»): casado de partida por nombre; sin spec todavía.
 
 **F-070 CERRADA (`done`) y DESPLEGADA el 2026-12-04** (front `r20261204-1512`, `ca-dedicacion-front--r20261204151208`, `Healthy` y 100 % del tráfico, comprobado por el líder; lanzado por el humano) (OK del humano a la PARADA 2: «ok»; resumen en `progress/history.md`). Solo el front: bloque superior fijo y scroll solo en la zona de trabajadores. **MANUAL M1 HECHA por el humano el 2026-12-04, cumple** («funciona todo bien», `progress/manual_F-070.md`). **Queda del humano:** push de `dev` y de `azure-apps` (`eb3f4e8`) y Ctrl+F5 en producción. Worktree `../porcentajes-f070`: tres *junctions* sin versionar a los venv de la copia principal; quitarlas con `rmdir` antes de borrar el worktree.
