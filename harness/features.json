@@ -1472,7 +1472,7 @@
         "Registrar varias obras de un delegado, obra a obra, en un parte de delegación que ya tiene líneas de meses anteriores (con y sin `synckey`) deja cada obra seguida (titular y sus vinculados), en el orden en que se registran y todas detrás de lo que ya había; ninguna línea existente cambia de `pos`.",
         "En los partes que no son de delegación, las `pos` son las mismas que antes."
       ],
-      "status": "in_progress",
+      "status": "in_review",
       "sdd": true,
       "rigor": "critico",
       "priority": 3,
