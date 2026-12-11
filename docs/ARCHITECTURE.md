@@ -1476,6 +1476,15 @@ Réplica del patrón validado en `partes-transfer`. Contrato de dos fases:
       `PASO_POS` (64) en `PASO_POS`. Los bloques del final van por el
       nombre de la persona (mayúsculas, sin tildes); los sin nombre,
       detrás, por `recurso_ide`. Con una persona sola, las `pos` de antes.
+    - **El parte de delegación, por obra.** Ese parte
+      ([`#regla-delegacion`](#regla-delegacion)) junta todas las obras y los
+      meses del año, y Administración lo quiere por obra → delegado →
+      auxiliares. Ahí un titular no va junto a su ancla: cada obra nueva va
+      **entera al final**, con los delegados por nombre y cada uno seguido de
+      sus vinculados. El orden entre obras es el de registro (la api las
+      manda por código). Un vinculado que llega después sigue yendo detrás
+      de su titular si cabe. Una obra registrada más tarde queda al final
+      aunque su código sea menor.
     - **Cada parte, aparte**: la obra, la postventa o el parte de M−1 de un
       cierre, cada uno con sus anclas y su final. Una lectura agrupada de
       las posiciones de los partes donde se inserta por fase (titulares,
@@ -1494,7 +1503,10 @@ Réplica del patrón validado en `partes-transfer`. Contrato de dos fases:
     *Decidido por Pablo Gris el 2026-12-02 (D1-D8 en la (a): «ok a todo»),
     a petición de negocio del 2026-11-22 (punto 10: «para que se registre
     agrupado por persona, y no por item como ahora») · F-079,
-    `specs/F-079-orden-por-persona-en-sigrid/requirements.md`.*
+    `specs/F-079-orden-por-persona-en-sigrid/requirements.md`. El parte de
+    delegación, por obra: decidido por Pablo Gris el 2026-12-11 («ok»), a
+    petición de Administración del mismo día · F-090,
+    `specs/F-090-orden-parte-delegacion/requirements.md`.*
 27. <a id="regla-delegacion"></a>**El reparto de un delegado va al parte de
     delegación del año, cada línea a su obra y a su partida de
     delegación.** Lo pide Administración: un solo parte por año en la obra
@@ -1534,9 +1546,10 @@ Réplica del patrón validado en `partes-transfer`. Contrato de dos fases:
       de postventa), `ano`/`mes` del mes de la línea y `fec` su último día
       ([`#regla-p2`](#regla-p2)); hora, `can`, `pre`, cuenta del recurso en
       el centro de esa obra ([`#regla-analitica`](#regla-analitica)),
-      `synckey`, `tex` y `pos` ([`#regla-orden`](#regla-orden)) como
-      siempre. Sus vinculados, al mismo parte con la partida del titular
-      ([`#regla-vinculado`](#regla-vinculado)). Sus incidencias, como hoy.
+      `synckey` y `tex` como siempre; la `pos`, por obra y al final (F-090,
+      [`#regla-orden`](#regla-orden)). Sus vinculados, al mismo parte con
+      la partida del titular ([`#regla-vinculado`](#regla-vinculado)). Sus
+      incidencias, como hoy.
     - **La partida de delegación de la obra X**: su hoja activa con código
       en `DELEGACION_PARTIDAS` (`CP.7`, `CP.07`) **o** con cuenta de
       subcuenta `DELEGACION_SUBCUENTA` (`CP0007`); ha de ser **una**. Es la

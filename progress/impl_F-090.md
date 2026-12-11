@@ -46,3 +46,13 @@ Coincide número a número con la tabla del diseño.
 Los 12 tests de R7-R11, R13, R14 y R16 fijan lo que no debe cambiar: pasan con
 el código de antes (`12 passed, 17 deselected`) y después de T3. Ninguno monta
 su escenario con R1, así que no hay que anotar ninguno como excepción.
+
+### RED de T4 (`test_f090_docs.py`, antes de tocar los documentos)
+
+```
+test_f090_docs.py:36: assert 0 == 1            (la excepción no estaba en #regla-orden)
+test_f090_docs.py:49: AssertionError: 2026-12-11
+test_f090_docs.py:57: AssertionError: assert ('por obra y al final' in '**Cada línea, a su obra.** …')
+test_f090_docs.py:65: ValueError: substring not found          ("Desde F-090" en INTEGRACION §1)
+4 failed in 0.26s
+```
