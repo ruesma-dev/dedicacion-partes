@@ -9,7 +9,7 @@ auxiliares. Datos y causa en `progress/explore_F-090.md`.
 **Decidido por el humano el 2026-12-11 («ok»)**: cada obra nueva va entera al
 final, con los delegados mezclados porque manda la obra; los demás partes, con
 las `pos` de hoy; ninguna línea existente cambia de `pos` (F-079 D1).
-Noviembre no se arregla solo. Queda abierta D1 (design §8).
+Noviembre no se arregla solo. D1 decidida: (a), va en F-091 (design §8).
 
 ## 0. Glosario
 

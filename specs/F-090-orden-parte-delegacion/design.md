@@ -162,11 +162,11 @@ postventa está comprobado con la simulación; en los cierres, leyendo el códig
 Medido por el líder el 2026-12-11 (`progress/explore_F-090.md`): en la postventa
 de noviembre, 23 de 57 titulares (10 personas) tienen los auxiliares separados
 por esta causa. El correo de Administración da por bueno el resto de partes: no
-lo ha visto ahí. Con ese dato **el líder recomienda (b)**.
+lo ha visto ahí. Con ese dato el líder recomendó (b).
 
 | Decisión | Opciones | Recomendado | Decidido |
 |---|---|---|---|
-| D1 El mismo defecto en el parte de postventa (y en los cierres) | (a) Fuera de F-090: alta de una feature pequeña con el arreglo de (b), que cambia `pos` en partes normales. (b) Aquí: `ancla_persona` cuenta también los vinculados de los titulares de esa persona que ya están en el parte (su `registro_id` sale de la `synckey`). Son unas 5 líneas y 3-4 tests más, pero deja de cumplirse el tercer `acceptance` («en los demás partes, las mismas `pos`») y obliga a revisar todos los partes antes de diciembre. (c) No hacer nada | (a) | |
+| D1 El mismo defecto en el parte de postventa (y en los cierres) | (a) Fuera de F-090: alta de una feature pequeña con el arreglo de (b), que cambia `pos` en partes normales. (b) Aquí: `ancla_persona` cuenta también los vinculados de los titulares de esa persona que ya están en el parte (su `registro_id` sale de la `synckey`). Son unas 5 líneas y 3-4 tests más, pero deja de cumplirse el tercer `acceptance` («en los demás partes, las mismas `pos`») y obliga a revisar todos los partes antes de diciembre. (c) No hacer nada | (a) | **(a)**, el humano el 2026-12-11 («a»): alta de F-091 |
 
 ## 9. Riesgos y alternativas descartadas
 
