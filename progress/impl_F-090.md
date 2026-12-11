@@ -56,3 +56,13 @@ test_f090_docs.py:57: AssertionError: assert ('por obra y al final' in '**Cada l
 test_f090_docs.py:65: ValueError: substring not found          ("Desde F-090" en INTEGRACION §1)
 4 failed in 0.26s
 ```
+
+## Documento del ecosistema (T7)
+
+`C:/Users/pgris/PycharmProjects/azure-apps/dedicacion.md`, commit `49cdd0e`
+(solo ese fichero), tras `git pull --rebase` sin cambios ni conflicto. **Sin
+push**: lo hace el humano. Lleva la nota de cabecera «Pendiente de desplegar
+(F-090)», la frase de §1 (fila `sigrid-api`) y la de §7 («Que Administración
+reordene…»). Esas dos filas ya no eran copia literal de `INTEGRACION.md`: se ha
+añadido lo mismo, marcado «sin desplegar», y se ha quitado de la de §7 el «sin
+desplegar a 2026-12-03» de F-079, que está desplegada desde ese día.
