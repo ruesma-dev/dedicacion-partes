@@ -1445,6 +1445,23 @@
       "branch": "feature/F-088-incidencias-registro-excel",
       "ok_humano": "2026-12-10",
       "fecha_cierre": "2026-12-10"
+    },
+    {
+      "id": "F-089",
+      "title": "Excel del registro: «Origen de la partida» con el texto del modal y la Parte de cada trabajador, solo la suya",
+      "description": "Dos defectos del Excel de F-088 hallados en su M1 (2026-12-11, `progress/manual_F-088.md`); el humano: «arregla los 2 defectos». (1) «Origen de la partida» sale siempre vacía: lee `partida_origen`, que casi siempre es nula; el modal rotula `partida_metodo` (y `partida_origen` si la hay) con `rotuloOrigen` de `app.js`. (2) La Parte de una acción de trabajador lleva todos los `obra.partes`: en una obra con un delegado y otro que no lo es, los dos salen con el parte normal y el de delegación. Sustituye en eso a la enmienda de R16 de F-088. Solo la api (`application/envio_registro.py`); ni front, ni transfer, ni lo que se registra en Sigrid.",
+      "acceptance": [
+        "`bash harness/init.sh` en verde; review APROBADA contra `CHECKPOINTS.md`.",
+        "«Origen de la partida» dice, en cada acción y vinculado, lo mismo que el modal (`rotuloOrigen`: «casada por categoría», «CI del tipo», «elegida», «parte anterior: <origen>»…); vacía sin `partida_metodo`; un método desconocido, tal cual. Un test comprueba que los textos de la api y los de `app.js` son los mismos.",
+        "La Parte de una acción de trabajador es, en las dos hojas, solo la de su destino: si es `delegado`, el parte de delegación de su año; si no, el que no es de delegación de su año y mes y de su obra de destino (la normal o la de postventa). Si ninguno casa, vacía. Probado con un preflight con la forma que publica el transfer y una obra con un delegado y otro que no lo es, y otra con líneas de obra y de postventa."
+      ],
+      "status": "done",
+      "sdd": false,
+      "rigor": "estandar",
+      "priority": 1,
+      "branch": "feature/F-089-excel-registro-origen-y-parte",
+      "ok_humano": "2026-12-11",
+      "fecha_cierre": "2026-12-11"
     }
   ]
 }

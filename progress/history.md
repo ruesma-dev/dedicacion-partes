@@ -3386,5 +3386,14 @@ Rama `feature/F-088-incidencias-registro-excel` · `sdd: true` · rigor `estanda
 
 - **Qué cambió.** Api y front. `POST /api/v1/periodos/{a}/{m}/registro/enviado.xlsx` genera con openpyxl un libro de dos hojas, «Incidencias» y «Se envía a registrar», con lo que tiene el modal (el `pf` recortado y las casillas `pisar`/`cero`); nombre `registro_sigrid_AAAAMM_empN_AAAAMMDD-HHMMSS.xlsx` en hora de Madrid (`tzdata`). El front lo lanza justo antes de `ejecutar`, sin esperarlo, y lo descarga con un `<a download>` temporal; si falla, aviso y el registro sigue. No llama al transfer ni a Sigrid ni escribe en PostgreSQL; `ejecutar` no cambia. `docs/ARCHITECTURE.md`, `docs/INTEGRACION.md` §5 y README de la api al día.
 - **Verificado.** `init.sh` en verde (raíz 2344 + 47 skipped, api 2032), cobertura 415/415. Review principal: pasada 1 CHANGES_REQUESTED (dobles de test con forma distinta a la que publica el transfer: verde falso; ciclo 1 de 2), APROBADA en la 2 y en la 3 (delta). Mutación informativa: 20 de 124, 17 muertos, 2 huecos cerrados con test, 1 equivalente (`progress/mutacion_F-088.md`).
-- **Ecosistema.** `azure-apps/dedicacion.md` §5 (`9528210`), pendiente de push del humano.
-- **Pendiente.** MANUAL M1 (T9) del humano en local y modo pruebas (OK dado antes de hacerla; pasos en `current.md`). Push de `dev`, desplegar api y front; tag en `infra/imagenes.json`.
+- **Ecosistema.** `azure-apps/dedicacion.md` §5 (`9528210`), subido.
+- **Después del cierre (2026-12-11).** Desplegadas api `r20261211-0955` y front `r20261211-0954`. M1 hecha por el líder sin escribir en Sigrid: cumple, con dos hallazgos (`progress/manual_F-088.md`) que corrige F-089 («arregla los 2 defectos»).
+
+## 2026-12-11 · F-089 · Excel del registro: «Origen de la partida» con el texto del modal y la Parte de cada trabajador, solo la suya
+
+Rama `feature/F-089-excel-registro-origen-y-parte` · `sdd: false` · rigor `estandar` · los dos hallazgos de la M1 de F-088; «arregla los 2 defectos» (PARADA 1) y OK del humano a la PARADA 2 el 2026-12-11 («ok»).
+
+- **Qué cambió.** Solo la api (`application/envio_registro.py`). «Origen de la partida» rotula `partida_metodo` (y `partida_origen` si la hay) con los textos de `rotuloOrigen` de `app.js`; un test ata las dos tablas. La Parte de una acción de trabajador sigue la regla `parte_de` del transfer: el delegado, el de delegación de su año; los demás, el mensual de su obra de destino (normal o postventa); vacía si no se sabe. Sustituye en eso a la enmienda de R16 de F-088.
+- **Verificado.** `init.sh` en verde (raíz 2344 + 47 skipped, api 2054), cobertura 22/22. Review APROBADA en la pasada 1, con 1105 acciones cruzadas contra el transfer y ningún parte equivocado. Mutación informativa: 25 generados, 15 evaluados, 15 muertos (`progress/mutacion_F-089.md`). Preflight real de 10/2026 (solo lectura), conforme.
+- **Límite conocido.** En una «Ya registrada» cuyo parte está cerrado, la Parte es la del periodo, no la de la línea: el transfer no la publica por acción.
+- **Pendiente.** Push de `dev` y desplegar solo la api; tag en `infra/imagenes.json`.

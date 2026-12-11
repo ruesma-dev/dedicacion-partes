@@ -46,6 +46,22 @@ _QUE_ACCION = {"escribir": "Se escribe", "omitir": "Se omite",
 #: Listas de cada obra del `pf` que viajan (R3) y se validan (R10).
 _LISTAS_OBRA = ("partes", "acciones", "vinculados", "conflictos",
                 "incidencias", "rachas", "cierres_racha", "no_coincide")
+#: F-089: los textos de «Origen de la partida» por `partida_metodo`, los de
+#: `rotuloOrigen` del modal (`app.js` del front). Un test compara las dos
+#: tablas: se cambian a la vez.
+TEXTOS_ORIGEN = {
+    "parte_anterior": "parte anterior",
+    "ultimo_parte": "último parte",
+    "auto_nombre": "casada por nombre",
+    "auto_categoria": "casada por categoría",
+    "postventa": "obra de postventa",
+    "var": "partida fija",
+    "manual": "elegida",
+    "ci_tipo": "CI del tipo",
+    "titular": "la del trabajador",
+    "capitulo_ci4": "capítulo CI.4 en empate",
+    "delegacion": "partida de delegación",
+}
 _ERROR_OBRA = "Error de la obra: no se registra"
 
 
@@ -203,6 +219,18 @@ def _destino(valor: Any) -> str:
     if valor is None:
         return ""
     return "Postventa" if valor == "postventa" else "Obra"
+
+
+def _origen(d: Mapping) -> str:
+    """F-089: de dónde sale la partida de una acción o un vinculado, como
+    `rotuloOrigen` del modal: el texto de su `partida_metodo` (uno
+    desconocido, tal cual) y su `partida_origen` si la hay; sin método,
+    vacío."""
+    metodo, origen = d.get("partida_metodo"), d.get("partida_origen")
+    if not metodo:
+        return ""
+    texto = TEXTOS_ORIGEN.get(metodo) or _txt(metodo)
+    return f"{texto}: {origen}" if origen else texto
 
 
 def _nombre_recurso(ide: Any, nombres: Mapping[int, str]) -> str:
@@ -390,16 +418,37 @@ def _partes(lineas: Iterable[Mapping]) -> str:
     return ", ".join(vistos)
 
 
-def _partes_obra(o: Mapping) -> str:
-    """Enmienda de R16 (2026-12-10): la «Parte» de una acción de trabajador,
-    que no trae el parte: los `cod` de `obra.partes`, sin repetir, unidos
-    por « · »."""
-    vistos: list[str] = []
-    for p in _lista(o, "partes"):
-        cod = _txt(p.get("cod"))
-        if cod and cod not in vistos:
-            vistos.append(cod)
-    return " · ".join(vistos)
+def _parte_accion(o: Mapping, a: Mapping) -> str:
+    """F-089 (sustituye a la enmienda de R16 de F-088): la «Parte» de una
+    acción de trabajador, que no la trae: la suya de `obra.partes`, con la
+    regla del transfer (`parte_de` de su pipeline). Un delegado, el de
+    delegación de su año; los demás, el mensual de su año y mes de su obra de
+    destino. Si ninguno casa, o no se sabe cuál, vacía: antes que equivocada.
+
+    El front no manda la obra de postventa: es la de los partes que no son de
+    `obra_destino`. Sin ellos vale el de `obra_destino` si las dos obras son
+    la misma: en modo pruebas, siempre; en real, solo si la línea no se omite
+    (el transfer da parte a toda la que escribe)."""
+    if a.get("delegado"):
+        suyas = [p for p in _lista(o, "partes")
+                 if p.get("delegacion") and p.get("ano") == a.get("ano")]
+    else:
+        destino = o.get("obra_destino")
+        cod = destino.get("codigo") if isinstance(destino, Mapping) else None
+        if not cod:
+            return ""
+        del_mes = [p for p in _lista(o, "partes")
+                   if not p.get("delegacion") and p.get("ano") == a.get("ano")
+                   and p.get("mes") == a.get("mes")]
+        suyas = [p for p in del_mes if p.get("obra_cod") == cod]
+        # Una omitida antes de resolver su destino viaja con `destino`
+        # «obra» aunque sea de postventa: manda `es_postventa`.
+        if ((a.get("es_postventa") or a.get("destino") == "postventa")
+                and not o.get("forzada_pruebas")):
+            otras = [p for p in del_mes if p.get("obra_cod") != cod]
+            if otras or a.get("accion") == "omitir":
+                suyas = [p for p in otras if p.get("obra_cod")]
+    return _txt(suyas[0].get("cod")) if len(suyas) == 1 else ""
 
 
 def _quien_sobrante(s: Mapping, nombres: Mapping[int, str]) -> tuple[str, str]:
@@ -448,13 +497,12 @@ def _envio_obra(o: Mapping, pisar: set[str], nombres: Mapping[int, str],
                           "", "", _txt(o.get("error")), "")]
     filas: list[FilaEnvio] = []
     vinculados = _lista(o, "vinculados")
-    partes = _partes_obra(o)
     for a in _lista(o, "acciones"):
         filas.append(FilaEnvio(
             cod, nombre, _quien(a, nombres), "", _destino(a.get("destino")),
             _QUE_ACCION.get(a.get("accion"), _txt(a.get("accion"))),
             _num(a.get("can")), _txt(a.get("hora_codigo")),
-            _txt(a.get("partida_cod")), _txt(a.get("partida_origen")), partes,
+            _txt(a.get("partida_cod")), _origen(a), _parte_accion(o, a),
             _txt(a.get("aviso") or a.get("motivo")),
             _confirmacion(_conflictos_de(o, a.get("registro_id"), None),
                           pisar)))
@@ -466,7 +514,7 @@ def _envio_obra(o: Mapping, pisar: set[str], nombres: Mapping[int, str],
                 _destino(v.get("destino")),
                 _QUE_ACCION.get(v.get("accion"), _txt(v.get("accion"))),
                 _num(v.get("can")), _txt(v.get("hora_codigo")),
-                _txt(v.get("partida_cod")), _txt(v.get("partida_origen")),
+                _txt(v.get("partida_cod")), _origen(v),
                 _txt(v.get("parte_cod")),
                 _txt(v.get("aviso") or v.get("motivo")),
                 _confirmacion(_conflictos_de(o, rid, v), pisar)))
@@ -534,7 +582,7 @@ def _fila_accion(cod: str, nombre: str, a: Mapping, vinculado: str,
                  ) -> FilaIncidencia | None:
     """R17 b-d: la omitida («Omitida», con la partida que no vale si la
     trae) o la que se escribe con aviso («Aviso»); el resto, ninguna.
-    `parte`: la de la columna «Parte» (enmienda de R16 también en R18)."""
+    `parte`: la de la columna «Parte», la misma que en la otra hoja."""
     if a.get("accion") == "omitir":
         tipo, motivo = "Omitida", a.get("motivo")
         partida = a.get("partida_no_valida") or a.get("partida_cod")
@@ -555,9 +603,9 @@ def _incidencias_obra(o: Mapping, pisar: set[str], nombres: Mapping[int, str],
         return [FilaIncidencia(cod, nombre, "", "", "", "Error de la obra",
                                None, "", "", "", _txt(o.get("error")), "")]
     filas: list[FilaIncidencia] = []
-    partes = _partes_obra(o)
     for a in _lista(o, "acciones"):
-        fila = _fila_accion(cod, nombre, a, "", partes, nombres)
+        fila = _fila_accion(cod, nombre, a, "", _parte_accion(o, a),
+                            nombres)
         if fila is not None:
             filas.append(fila)
     for v in _lista(o, "vinculados"):

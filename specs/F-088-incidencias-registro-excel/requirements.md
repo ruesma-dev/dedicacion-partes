@@ -98,7 +98,7 @@ en la (a) por el humano el 2026-12-10 («a»: se descarga al pulsar
   «Qué se hará», «%», «Cód. hora», «Partida», «Origen de la partida»
   (`partida_origen`), «Parte», «Aviso / motivo» (`aviso` o `motivo`), «Confirmación».
   Enmienda (humano, 2026-12-10): Parte de una acción de trabajador = `cod` de
-  `obra.partes`, sin repetir y con « · », en las dos hojas (también R18, humano: «Sí, también ahí»); Destino de `CI*` y Trabajador ajeno al mes, vacíos. (capa: unit)
+  `obra.partes`, sin repetir y con « · », en las dos hojas (también R18, humano: «Sí, también ahí»); Destino de `CI*` y Trabajador ajeno al mes, vacíos. **F-089 (2026-12-11) cambia dos**: «Origen de la partida» dice lo de `rotuloOrigen` y la Parte de un trabajador es solo la suya. (capa: unit)
 
 ## 4. Hoja «Incidencias» (`application/envio_registro.py`)
 

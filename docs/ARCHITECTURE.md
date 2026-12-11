@@ -76,7 +76,7 @@ Hexagonal estricto:
   del esquema + `esquema.py`, que deriva de él el DDL del arranque, +
   repositorios),
   `sigrid/` (cliente de `sigrid-api`), `excel/` (export con el modelo de negocio:
-  Obras y Postventa agrupadas por trabajador, cada una solo con sus líneas y con el total y el estado de esa parte (sin línea agregada de la otra), y Detalle con todas las líneas, las tres con una columna Comentarios con el de la línea y los de sus vinculados y, en la primera fila de cada trabajador, los de sus cantidades del mes, F-087; y `envio_registro.py`, el libro de lo que se manda a registrar en Sigrid, con las hojas «Incidencias» y «Se envía a registrar», F-088), `transfer/` (cliente HTTP del transfer).
+  Obras y Postventa agrupadas por trabajador, cada una solo con sus líneas y con el total y el estado de esa parte (sin línea agregada de la otra), y Detalle con todas las líneas, las tres con una columna Comentarios con el de la línea y los de sus vinculados y, en la primera fila de cada trabajador, los de sus cantidades del mes, F-087; y `envio_registro.py`, el libro de lo que se manda a registrar en Sigrid, con las hojas «Incidencias» y «Se envía a registrar», F-088; «Origen de la partida», con los textos de `rotuloOrigen` de `app.js`, y la Parte de cada trabajador, solo la suya, con la regla `parte_de` del transfer, F-089), `transfer/` (cliente HTTP del transfer).
 - `interface_adapters/api/` — FastAPI: `routes.py`, `schemas.py`, `deps.py`
   (contenedor de dependencias), `app.py`.
 
