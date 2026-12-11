@@ -96,8 +96,7 @@ Sobre `bf31aba` (después solo entra este informe): `ENTORNO LISTO`, sin [KO].
 - Avisos que no bloquean: hay features `blocked`; 464 de ruff (deuda previa).
 
 ## Pendiente
-- Review y, tras su APPROVED, la pasada de campaña de mutación (informativa en
-  `estandar`).
+- Nada del implementer: review APROBADA y campaña de mutación hecha.
 - Fuera de alcance: front, transfer y lo que se registra en Sigrid, sin tocar.
   Sin prueba MANUAL prevista. `azure-apps`: nada, no cambia lo que se expone.
 - No probado con un preflight real: los casos son los de los dobles.
@@ -108,5 +107,5 @@ Sobre `bf31aba` (después solo entra este informe): `ENTORNO LISTO`, sin [KO].
 | Tests ejecutados | raíz 2344 passed / 47 skipped; api 2054 passed; 0 fallos; front y transfer por caché |
 | Cobertura de líneas cambiadas | 100,0 % (22/22), umbral 80 % |
 | Tiempo de la suite | 1305 s la raíz con cobertura; 167 s la api |
-| Mutantes | Se miden en la pasada de campaña, tras el APPROVED (informativa) |
+| Mutantes | 25 generados, 15 evaluados (uno por línea, sin muestreo): 15 muertos, 0 supervivientes, 0 timeouts, en 1333 s sobre `ae88024`. Los otros 10, de esas mismas líneas, no se han medido. Sin tests nuevos. `progress/mutacion_F-089.md` |
 | Capa e2e | N/A: ningún servicio declara el bloque e2e |

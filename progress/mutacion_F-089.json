@@ -1,0 +1,155 @@
+{
+ "version": 1,
+ "criterio": "codigo_1",
+ "fiable": true,
+ "feature": "F-089",
+ "sha": "ae880240ccdb06ba613577e9bd0c8032f9d78751",
+ "nivel": "estandar",
+ "regla": {
+  "por_linea": true,
+  "fraccion": null,
+  "suelo": null,
+  "techo": 20,
+  "origen": "nivel"
+ },
+ "semilla": 20260820,
+ "generados": 25,
+ "candidatos": 15,
+ "evaluados": [
+  {
+   "fichero": "services/dedicacion-api/application/envio_registro.py",
+   "linea": 230,
+   "col": 7,
+   "operador": "not",
+   "original": "if not metodo:",
+   "mutado": "if metodo:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/application/envio_registro.py",
+   "linea": 232,
+   "col": 38,
+   "operador": "logico",
+   "original": "texto = TEXTOS_ORIGEN.get(metodo) or _txt(metodo)",
+   "mutado": "texto = TEXTOS_ORIGEN.get(metodo) and _txt(metodo)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/application/envio_registro.py",
+   "linea": 233,
+   "col": 35,
+   "operador": "ternario",
+   "original": "return f\"{texto}: {origen}\" if origen else texto",
+   "mutado": "return f\"{texto}: {origen}\" if not origen else texto",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/application/envio_registro.py",
+   "linea": 432,
+   "col": 7,
+   "operador": "negacion",
+   "original": "if a.get(\"delegado\"):",
+   "mutado": "if not a.get(\"delegado\"):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/application/envio_registro.py",
+   "linea": 434,
+   "col": 57,
+   "operador": "comparacion",
+   "original": "if p.get(\"delegacion\") and p.get(\"ano\") == a.get(\"ano\")]",
+   "mutado": "if p.get(\"delegacion\") and p.get(\"ano\") != a.get(\"ano\")]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/application/envio_registro.py",
+   "linea": 437,
+   "col": 39,
+   "operador": "ternario",
+   "original": "cod = destino.get(\"codigo\") if isinstance(destino, Mapping) else None",
+   "mutado": "cod = destino.get(\"codigo\") if not isinstance(destino, Mapping) else None",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/application/envio_registro.py",
+   "linea": 438,
+   "col": 11,
+   "operador": "not",
+   "original": "if not cod:",
+   "mutado": "if cod:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/application/envio_registro.py",
+   "linea": 441,
+   "col": 46,
+   "operador": "logico",
+   "original": "if not p.get(\"delegacion\") and p.get(\"ano\") == a.get(\"ano\")",
+   "mutado": "if not p.get(\"delegacion\") or p.get(\"ano\") == a.get(\"ano\")",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/application/envio_registro.py",
+   "linea": 442,
+   "col": 19,
+   "operador": "logico",
+   "original": "and p.get(\"mes\") == a.get(\"mes\")]",
+   "mutado": "or p.get(\"mes\") == a.get(\"mes\")]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/application/envio_registro.py",
+   "linea": 443,
+   "col": 57,
+   "operador": "comparacion",
+   "original": "suyas = [p for p in del_mes if p.get(\"obra_cod\") == cod]",
+   "mutado": "suyas = [p for p in del_mes if p.get(\"obra_cod\") != cod]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/application/envio_registro.py",
+   "linea": 446,
+   "col": 55,
+   "operador": "comparacion",
+   "original": "if ((a.get(\"es_postventa\") or a.get(\"destino\") == \"postventa\")",
+   "mutado": "if ((a.get(\"es_postventa\") or a.get(\"destino\") != \"postventa\")",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/application/envio_registro.py",
+   "linea": 447,
+   "col": 20,
+   "operador": "not",
+   "original": "and not o.get(\"forzada_pruebas\")):",
+   "mutado": "and o.get(\"forzada_pruebas\")):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/application/envio_registro.py",
+   "linea": 448,
+   "col": 61,
+   "operador": "comparacion",
+   "original": "otras = [p for p in del_mes if p.get(\"obra_cod\") != cod]",
+   "mutado": "otras = [p for p in del_mes if p.get(\"obra_cod\") == cod]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/application/envio_registro.py",
+   "linea": 449,
+   "col": 40,
+   "operador": "comparacion",
+   "original": "if otras or a.get(\"accion\") == \"omitir\":",
+   "mutado": "if otras or a.get(\"accion\") != \"omitir\":",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-api/application/envio_registro.py",
+   "linea": 451,
+   "col": 22,
+   "operador": "entero",
+   "original": "return _txt(suyas[0].get(\"cod\")) if len(suyas) == 1 else \"\"",
+   "mutado": "return _txt(suyas[1].get(\"cod\")) if len(suyas) == 1 else \"\"",
+   "veredicto": "muerto"
+  }
+ ]
+}
