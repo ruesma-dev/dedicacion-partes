@@ -208,3 +208,7 @@ avisos.
 | Mutantes | Campaña oficial: **1 generado, 1 muerto, 0 supervivientes**, 0 timeouts (`progress/mutacion_F-090.md`). A mano: 7, los 7 muertos (O5) |
 | Tiempo de la suite | transfer 61.33 s; raíz del arnés 1225.98 s |
 | Capa e2e | N/A (`CAPA E2E: N/A`, ningún servicio declara el bloque) |
+
+**`init.sh` tras T5, O3 y O4 (2026-12-11):** verde, ningún `[KO]`. Raíz
+`2344 passed, 47 skipped in 871.42s`, transfer en verde, cobertura al 100.0 %
+(1/1), tamaño dentro de los topes (impl 210/220) y carril y e2e en N/A.
