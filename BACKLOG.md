@@ -3,7 +3,7 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **84 features**, 29 abiertas y 55 terminadas. Por columna: 0 en Review, 1 en Blocked, 0 en In progress, 0 en Spec aprobada, 5 en To do, 23 en Backlog y 55 en Done.
+Resumen: **85 features**, 30 abiertas y 55 terminadas. Por columna: 0 en Review, 1 en Blocked, 1 en In progress, 0 en Spec aprobada, 5 en To do, 23 en Backlog y 55 en Done.
 
 ## Review
 
@@ -17,7 +17,9 @@ _Nada esperando revisión._
 
 ## In progress
 
-_Ninguna feature en implementación._
+| # | Feature | La tiene | Prioridad | Rigor | Rama |
+|---|---|---|---|---|---|
+| F-089 | Excel del registro: «Origen de la partida» con el texto del modal y la Parte de cada trabajador, solo la suya | implementer | 1 | estandar | `feature/F-089-excel-registro-origen-y-parte` |
 
 ## Spec aprobada
 
@@ -122,6 +124,12 @@ _Ninguna feature con la spec lista._
 | F-030 | Incidencias en el cuadrante: texto en lugar del % con desplegable de las de partes (y dedicación por días) | sin fecha | sin anotar | 14 | critico |
 
 ## Detalle
+
+### F-089 · Excel del registro: «Origen de la partida» con el texto del modal y la Parte de cada trabajador, solo la suya
+
+estado **en curso** · prioridad 1 · rigor `estandar` · SDD no · rama `feature/F-089-excel-registro-origen-y-parte`
+
+Dos defectos del Excel de F-088 hallados en su M1 (2026-12-11, `progress/manual_F-088.md`); el humano: «arregla los 2 defectos». (1) «Origen de la partida» sale siempre vacía: lee `partida_origen`, que casi siempre es nula; el modal rotula `partida_metodo` (y `partida_origen` si la hay) con `rotuloOrigen` de `app.js`. (2) La Parte de una acción de trabajador lleva todos los `obra.partes`: en una obra con un delegado y otro que no lo es, los dos salen con el parte normal y el de delegación. Sustituye en eso a la enmienda de R16 de F-088. Solo la api (`application/envio_registro.py`); ni front, ni transfer, ni lo que se registra en Sigrid.
 
 ### F-071 · Trabajador con alta o baja en el mes: el % a escribir se ajusta a la fracción del mes trabajada, con las fechas de Sesame/Cegid
 
