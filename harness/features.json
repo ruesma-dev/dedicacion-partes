@@ -1376,7 +1376,8 @@
       "status": "todo",
       "sdd": true,
       "rigor": "critico",
-      "priority": 6
+      "priority": 6,
+      "branch": "feature/F-084-casado-partida-por-nombre"
     },
     {
       "id": "F-085",
