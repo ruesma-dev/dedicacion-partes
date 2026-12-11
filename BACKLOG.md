@@ -3,13 +3,11 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **87 features**, 31 abiertas y 56 terminadas. Por columna: 1 en Review, 1 en Blocked, 0 en In progress, 0 en Spec aprobada, 5 en To do, 24 en Backlog y 56 en Done.
+Resumen: **87 features**, 30 abiertas y 57 terminadas. Por columna: 0 en Review, 1 en Blocked, 0 en In progress, 0 en Spec aprobada, 5 en To do, 24 en Backlog y 57 en Done.
 
 ## Review
 
-| # | Feature | La tiene | Prioridad | Rigor | Rama |
-|---|---|---|---|---|---|
-| F-090 | Parte de delegación: cada obra seguida, con el delegado y sus auxiliares detrás, sin meterse entre las de otra obra ni entre las de meses anteriores | humano | 3 | critico | `feature/F-090-orden-parte-delegacion` |
+_Nada esperando revisión._
 
 ## Blocked
 
@@ -69,6 +67,7 @@ _Ninguna feature con la spec lista._
 | # | Feature | Cierre | OK humano | Prioridad | Rigor |
 |---|---|---|---|---|---|
 | F-089 | Excel del registro: «Origen de la partida» con el texto del modal y la Parte de cada trabajador, solo la suya | 2026-12-11 | 2026-12-11 | 1 | estandar |
+| F-090 | Parte de delegación: cada obra seguida, con el delegado y sus auxiliares detrás, sin meterse entre las de otra obra ni entre las de meses anteriores | 2026-12-11 | 2026-12-11 | 3 | critico |
 | F-087 | Excel de exportación: la columna «Observaciones» (vacía) pasa a «Comentarios» y lleva los comentarios guardados en la app | 2026-12-10 | 2026-12-10 | 1 | estandar |
 | F-088 | Excel automático al pulsar «Registrar en Sigrid»: lo que se manda a registrar y sus incidencias, descargado en el momento | 2026-12-10 | 2026-12-10 | 1 | estandar |
 | F-086 | Lectura de líneas del mes más rápida con el parte de delegación: que no pierda el índice del periodo (F-053, M1: unas 3,5 veces más lenta) | 2026-12-06 | 2026-12-06 | 4 | critico |
@@ -126,12 +125,6 @@ _Ninguna feature con la spec lista._
 | F-030 | Incidencias en el cuadrante: texto en lugar del % con desplegable de las de partes (y dedicación por días) | sin fecha | sin anotar | 14 | critico |
 
 ## Detalle
-
-### F-090 · Parte de delegación: cada obra seguida, con el delegado y sus auxiliares detrás, sin meterse entre las de otra obra ni entre las de meses anteriores
-
-estado **en revisión humana** · spec aprobada el 2026-12-11 · prioridad 3 · rigor `critico` · SDD sí · rama `feature/F-090-orden-parte-delegacion`
-
-Petición de Dirección de Administración y Control de Costes por correo el 2026-12-11 (reenviada por Retenciones), tras registrar noviembre de 2026: en los demás partes cada recurso va seguido de sus auxiliares, pero en el de delegación no; pide el orden obra → recurso principal → recursos auxiliares. Retenciones añade que algunas líneas cayeron entre las de meses anteriores y las bajó a mano. CAUSA (leída por el líder el mismo día en `application/services/posiciones.py` y, solo lectura, en las `pos` del parte de delegación de 2026 en Sigrid): la api ejecuta el registro obra a obra y en serie, pero ese parte junta todas las obras y todos los meses del año. `ancla_persona` (F-079 R4) busca la última línea del delegado en el parte y (a) solo cuenta los vinculados de los `registro_id` de la petición, o sea, los de esa obra: no ve los de la obra anterior, y el bloque nuevo se mete entre el titular anterior y sus auxiliares (tres titulares seguidos y luego los auxiliares en orden inverso); (b) no mira el mes: la primera obra del mes se mete detrás del último titular del mes anterior, delante de sus auxiliares (los puestos por Administración no llevan `synckey`). ORDEN APROBADO por el humano el 2026-12-11 («ok»): en el parte de delegación, cada obra nueva va entera al final (titular y sus vinculados juntos); como las obras se registran por código, queda obra → delegado → auxiliares, con los delegados mezclados porque manda la obra. Solo el transfer; los demás partes, como en F-079. Por cerrar en la spec: un segundo registro del mismo mes (obra nueva entre las ya puestas, vinculado nuevo de un titular ya registrado: F-079 R7 vale), dos delegados en la misma obra, incidencias y cierres de racha, y el modo pruebas. FUERA: reordenar lo ya escrito (F-079 D1: nunca se cambia una `pos` existente); noviembre lo termina de ordenar Retenciones a mano. Después de cerrar F-077 y antes de registrar diciembre.
 
 ### F-091 · Parte de postventa y cierres de racha: los auxiliares, justo detrás de su titular aunque la persona tenga varias líneas en el parte
 
@@ -322,6 +315,12 @@ Petición de negocio transmitida por el humano el 2026-11-22 (punto 3): «la cab
 estado **terminada** · cerrada el 2026-12-11 · OK del humano el 2026-12-11 · prioridad 1 · rigor `estandar` · SDD no · rama `feature/F-089-excel-registro-origen-y-parte`
 
 Dos defectos del Excel de F-088 hallados en su M1 (2026-12-11, `progress/manual_F-088.md`); el humano: «arregla los 2 defectos». (1) «Origen de la partida» sale siempre vacía: lee `partida_origen`, que casi siempre es nula; el modal rotula `partida_metodo` (y `partida_origen` si la hay) con `rotuloOrigen` de `app.js`. (2) La Parte de una acción de trabajador lleva todos los `obra.partes`: en una obra con un delegado y otro que no lo es, los dos salen con el parte normal y el de delegación. Sustituye en eso a la enmienda de R16 de F-088. Solo la api (`application/envio_registro.py`); ni front, ni transfer, ni lo que se registra en Sigrid.
+
+### F-090 · Parte de delegación: cada obra seguida, con el delegado y sus auxiliares detrás, sin meterse entre las de otra obra ni entre las de meses anteriores
+
+estado **terminada** · cerrada el 2026-12-11 · spec aprobada el 2026-12-11 · OK del humano el 2026-12-11 · prioridad 3 · rigor `critico` · SDD sí · rama `feature/F-090-orden-parte-delegacion`
+
+Petición de Dirección de Administración y Control de Costes por correo el 2026-12-11 (reenviada por Retenciones), tras registrar noviembre de 2026: en los demás partes cada recurso va seguido de sus auxiliares, pero en el de delegación no; pide el orden obra → recurso principal → recursos auxiliares. Retenciones añade que algunas líneas cayeron entre las de meses anteriores y las bajó a mano. CAUSA (leída por el líder el mismo día en `application/services/posiciones.py` y, solo lectura, en las `pos` del parte de delegación de 2026 en Sigrid): la api ejecuta el registro obra a obra y en serie, pero ese parte junta todas las obras y todos los meses del año. `ancla_persona` (F-079 R4) busca la última línea del delegado en el parte y (a) solo cuenta los vinculados de los `registro_id` de la petición, o sea, los de esa obra: no ve los de la obra anterior, y el bloque nuevo se mete entre el titular anterior y sus auxiliares (tres titulares seguidos y luego los auxiliares en orden inverso); (b) no mira el mes: la primera obra del mes se mete detrás del último titular del mes anterior, delante de sus auxiliares (los puestos por Administración no llevan `synckey`). ORDEN APROBADO por el humano el 2026-12-11 («ok»): en el parte de delegación, cada obra nueva va entera al final (titular y sus vinculados juntos); como las obras se registran por código, queda obra → delegado → auxiliares, con los delegados mezclados porque manda la obra. Solo el transfer; los demás partes, como en F-079. Por cerrar en la spec: un segundo registro del mismo mes (obra nueva entre las ya puestas, vinculado nuevo de un titular ya registrado: F-079 R7 vale), dos delegados en la misma obra, incidencias y cierres de racha, y el modo pruebas. FUERA: reordenar lo ya escrito (F-079 D1: nunca se cambia una `pos` existente); noviembre lo termina de ordenar Retenciones a mano. Después de cerrar F-077 y antes de registrar diciembre.
 
 ### F-087 · Excel de exportación: la columna «Observaciones» (vacía) pasa a «Comentarios» y lleva los comentarios guardados en la app
 
