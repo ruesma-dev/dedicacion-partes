@@ -1956,7 +1956,11 @@ class RegistroPipeline:
         incidencias por fecha y cierres), con su ancla y la reserva de los
         vinculados que irán detrás de cada titular; los que van al final,
         por su nombre (el de una línea suya de la petición). UNA lectura de
-        posiciones de todos los partes; sin inserciones, ninguna."""
+        posiciones de todos los partes; sin inserciones, ninguna.
+
+        F-090 (R1-R6, R12): en el parte de delegación, que junta todas las
+        obras y los meses del año, no se busca ancla: lo nuevo va entero al
+        final, para que cada obra quede seguida."""
         if not elementos:
             return {}
         nombres: dict[int, str] = {}
@@ -1978,14 +1982,17 @@ class RegistroPipeline:
             por_parte.setdefault(hmoide, {}).setdefault(recurso, []).append(
                 (suborden, sk))
         leidas = self._cli.posiciones_de_partes(sorted(por_parte))
+        # Con el `ide` que dejó su alta, si se ha creado en esta petición.
+        delegacion = {p.ide for p in pf.partes if p.delegacion}
         pos: dict[tuple[int, str], int] = {}
         for hmoide, personas in por_parte.items():
             lineas = leidas.get(hmoide, [])
             bloques = [
                 Bloque(orden=clave_persona(nombres.get(recurso), recurso),
-                       ancla=ancla_persona(
-                           lineas, recurso_ide=recurso,
-                           registros=registros.get(recurso, set())),
+                       ancla=(None if hmoide in delegacion
+                              else ancla_persona(
+                                  lineas, recurso_ide=recurso,
+                                  registros=registros.get(recurso, set()))),
                        claves=tuple(sk for _, sk in sorted(suyas)),
                        reserva={sk: reserva[sk] for _, sk in suyas
                                 if sk in reserva})

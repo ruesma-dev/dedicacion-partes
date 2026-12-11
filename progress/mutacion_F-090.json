@@ -1,0 +1,29 @@
+{
+ "version": 1,
+ "criterio": "codigo_1",
+ "fiable": true,
+ "feature": "F-090",
+ "sha": "0f42e3450869af186955d19e371e2efc982eb1b1",
+ "nivel": "critico",
+ "regla": {
+  "por_linea": true,
+  "fraccion": 0.6,
+  "suelo": 100,
+  "techo": 300,
+  "origen": "nivel"
+ },
+ "semilla": 20261030,
+ "generados": 1,
+ "candidatos": 1,
+ "evaluados": [
+  {
+   "fichero": "services/dedicacion-transfer/application/pipelines/registro_pipeline.py",
+   "linea": 1992,
+   "col": 45,
+   "operador": "comparacion",
+   "original": "ancla=(None if hmoide in delegacion",
+   "mutado": "ancla=(None if hmoide not in delegacion",
+   "veredicto": "muerto"
+  }
+ ]
+}

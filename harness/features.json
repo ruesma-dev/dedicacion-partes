@@ -1472,11 +1472,29 @@
         "Registrar varias obras de un delegado, obra a obra, en un parte de delegación que ya tiene líneas de meses anteriores (con y sin `synckey`) deja cada obra seguida (titular y sus vinculados), en el orden en que se registran y todas detrás de lo que ya había; ninguna línea existente cambia de `pos`.",
         "En los partes que no son de delegación, las `pos` son las mismas que antes."
       ],
-      "status": "todo",
+      "status": "done",
       "sdd": true,
       "rigor": "critico",
       "priority": 3,
-      "branch": "feature/F-090-orden-parte-delegacion"
+      "branch": "feature/F-090-orden-parte-delegacion",
+      "spec_aprobada": "2026-12-11",
+      "ok_humano": "2026-12-11",
+      "fecha_cierre": "2026-12-11"
+    },
+    {
+      "id": "F-091",
+      "title": "Parte de postventa y cierres de racha: los auxiliares, justo detrás de su titular aunque la persona tenga varias líneas en el parte",
+      "description": "El mismo defecto de F-090 fuera del parte de delegación; sacado de allí por el humano el 2026-12-11 (F-090 D1 = a). CAUSA: `ancla_persona` (F-079 R4) solo cuenta los vinculados de los `registro_id` de la petición en curso; cuando una persona tiene líneas en un parte que recibe varias peticiones, no ve los auxiliares de la anterior y la línea nueva se mete entre el titular y sus auxiliares (T1 · T2 · v2 · v2 · v1 · v1). MEDIDO en Sigrid, solo lectura, el 2026-12-11: en el parte de postventa de noviembre de 2026, 23 de 57 titulares (las 10 personas con varias obras de postventa) tienen los auxiliares separados; en los partes de obra, ninguno por esta causa (`progress/explore_F-090.md`). En los cierres de racha, leído en el código: el `CIZ` puede quedar entre el titular y sus vinculados si el inicio lo puso Administración. ARREGLO propuesto (specs de F-090, design §8, opción b): que `ancla_persona` cuente también los vinculados de los titulares de esa persona que ya están en el parte (su `registro_id` sale de la `synckey`); unas 5 líneas y 3-4 tests. Solo el transfer. FUERA: reordenar lo ya escrito. Administración no se ha quejado de este parte. Después de F-090.",
+      "acceptance": [
+        "`bash harness/init.sh` en verde; review APROBADA contra `CHECKPOINTS.md`.",
+        "Registrar varias obras de postventa de una misma persona, obra a obra, deja en el parte cada titular seguido de sus vinculados; ninguna línea existente cambia de `pos`.",
+        "El parte de delegación queda como lo deja F-090, y un parte donde cada persona tiene una sola línea, con las mismas `pos` que antes."
+      ],
+      "status": "pending",
+      "sdd": true,
+      "rigor": "critico",
+      "priority": 3,
+      "branch": "feature/F-091-auxiliares-junto-a-su-titular-en-postventa"
     }
   ]
 }

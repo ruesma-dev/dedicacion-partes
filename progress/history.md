@@ -3397,3 +3397,13 @@ Rama `feature/F-089-excel-registro-origen-y-parte` · `sdd: false` · rigor `est
 - **Verificado.** `init.sh` en verde (raíz 2344 + 47 skipped, api 2054), cobertura 22/22. Review APROBADA en la pasada 1, con 1105 acciones cruzadas contra el transfer y ningún parte equivocado. Mutación informativa: 25 generados, 15 evaluados, 15 muertos (`progress/mutacion_F-089.md`). Preflight real de 10/2026 (solo lectura), conforme.
 - **Límite conocido.** En una «Ya registrada» cuyo parte está cerrado, la Parte es la del periodo, no la de la línea: el transfer no la publica por acción.
 - **Desplegada (2026-12-11).** Api `r20261211-1147`.
+
+## 2026-12-11 · F-090 · Parte de delegación: cada obra seguida, con el delegado y sus auxiliares detrás, y al final
+
+Rama `feature/F-090-orden-parte-delegacion` · `sdd: true` · rigor `critico` · petición de Administración por correo el 2026-12-11 (orden obra → recurso principal → auxiliares) · orden aprobado por el humano ese día («ok») · spec aprobada el 2026-12-11 («a»: D1 = (a), la postventa y los cierres van en F-091) · OK expreso a la MANUAL T8 («ok») y OK del humano a la PARADA 2 el 2026-12-11 («ok»).
+
+- **Qué cambió.** Solo el transfer: en `_posiciones_fase_t`, en el parte de delegación no se busca ancla y cada obra nueva va entera al final (titular y sus vinculados); la fase de vinculados y `posiciones.py` no cambian, ni los demás partes. Causa: la api registra obra a obra y ese parte junta todas las obras y meses del año; `ancla_persona` no veía los vinculados de la obra anterior ni el mes. `docs/ARCHITECTURE.md` (`#regla-orden`, `#regla-delegacion`, resumen de `ejecutar`) y `docs/INTEGRACION.md` §1 y §7 al día.
+- **Verificado.** `init.sh` en verde (transfer 2397, raíz 2344 + 47 skipped), cobertura 1/1. RED real (16 de 17 de T1 en rojo antes del cambio). Review principal APROBADA (O1-O5 recogidas); mutación: 1 de 1 muerto y 7 mutantes a mano muertos, sin equivalentes (`progress/mutacion_F-090.md`); review de evidencias APROBADA (`progress/review_evidencias_F-090.md`). MANUAL T8 (M1-M4) hecha por el líder en la 0404, modo pruebas, año 2100: cumple (`progress/manual_F-090.md`); quedan 28 líneas `PRUEBA-PORC`.
+- **Ecosistema.** `azure-apps/dedicacion.md` `49cdd0e` y `7badbb9`, pendientes de push del humano.
+- **Medido para D1.** En la postventa de noviembre, 23 de 57 titulares tienen los auxiliares separados por la misma causa: F-091 (`pending`).
+- **Pendiente.** Push de `dev` y de `azure-apps`; desplegar solo el transfer antes de registrar diciembre; T9 (humano): registrar diciembre con los dos delegados en la misma tanda y mirar el parte. Noviembre lo ordena Administración a mano.
