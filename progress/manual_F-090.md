@@ -235,7 +235,7 @@ Estado final del parte (`pos ide mes reside hora synckey`):
 1664 419942 2 1098512 OTEL porcentajes:vin:993440:1098512
 ```
 
-Quedan en la 0404 las 33 líneas `PRUEBA-PORC` de 1/2100 y 2/2100 (más las
+Quedan en la 0404 las 28 líneas `PRUEBA-PORC` de 1/2100 y 2/2100 (más las
 cuatro de F-053). Limpieza: solo con el OK expreso del humano.
 
 T9: pendiente (después de desplegar, al registrar diciembre).
