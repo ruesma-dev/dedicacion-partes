@@ -328,13 +328,13 @@ def test_f088_r16_columnas_en_orden():
         "Parte", "Aviso / motivo", "Confirmación"]
 
 
-def test_f088_r16_parte_de_las_acciones_desde_obra_partes():
-    """Enmienda de R16 (2026-12-10): la `AccionLinea` no trae el parte; la
-    columna «Parte» de las acciones de trabajador son los `cod` de
-    `obra.partes`, sin repetir y unidos por « · ». Los vinculados, el suyo."""
+def test_f088_r16_parte_de_las_acciones_la_suya_de_obra_partes():
+    """La `AccionLinea` no trae el parte: la columna «Parte» de una acción de
+    trabajador es el suyo de `obra.partes` (F-089, que sustituye a la enmienda
+    de R16; casos en test_f089_excel_origen_y_parte.py). Los vinculados, el
+    suyo."""
     pf = {"obras": [_obra(OBRA_A, partes=[
-        _parte("PT/0001"), _parte(None, existe=False),
-        _parte("PV/0002", obra_cod="9101"), _parte("PT/0001", mes=9),
+        _parte("PT/0001"), _parte("PV/0002", obra_cod="9101"),
     ], acciones=[
         _accion(1, nombre="ALFA PRUEBA UNO"),
         _accion(2, "omitir", nombre="BETA PRUEBA DOS", motivo="sin hora"),
@@ -343,9 +343,9 @@ def test_f088_r16_parte_de_las_acciones_desde_obra_partes():
     ]), _obra(OBRA_B, acciones=[_accion(3, nombre="ALFA PRUEBA UNO")])]}
     filas = _envio(pf)
     assert [(f.obra_cod, f.vinculado, f.parte) for f in filas] == [
-        ("0101", "", "PT/0001 · PV/0002"),
+        ("0101", "", "PT/0001"),
         ("0101", "VEH V09", "PT/7"),
-        ("0101", "", "PT/0001 · PV/0002"),
+        ("0101", "", "PT/0001"),
         ("0202", "", ""),
     ]
 
@@ -620,14 +620,12 @@ def test_f088_r17_d_vinculados():
     ]
 
 
-def test_f088_r18_parte_de_las_acciones_desde_obra_partes():
-    """Enmienda de R16 en R18 (humano, 2026-12-10, «Sí, también ahí»): la
-    «Parte» de una «Omitida» o un «Aviso» de trabajador son los `cod` de
-    `obra.partes`, sin repetir, unidos por « · »; la de un vinculado, la
-    suya."""
+def test_f088_r18_parte_de_las_acciones_la_suya_de_obra_partes():
+    """También en «Incidencias» (humano, 2026-12-10, «Sí, también ahí»): la
+    «Parte» de una «Omitida» o un «Aviso» de trabajador es el suyo de
+    `obra.partes` (F-089); la de un vinculado, la suya."""
     pf = {"obras": [_obra(OBRA_A, partes=[
-        _parte("PT/0001"), _parte(None, existe=False),
-        _parte("PV/0002", obra_cod="9101"), _parte("PT/0001", mes=9),
+        _parte("PT/0001"), _parte("PV/0002", obra_cod="9101"),
     ], acciones=[
         _accion(1, "omitir", nombre="ALFA PRUEBA UNO", motivo="sin hora"),
         _accion(2, "escribir", nombre="BETA PRUEBA DOS", aviso="sin partida"),
@@ -638,8 +636,8 @@ def test_f088_r18_parte_de_las_acciones_desde_obra_partes():
         _accion(3, "omitir", nombre="ALFA PRUEBA UNO", motivo="sin hora")])]}
     filas = _inc(pf)
     assert [(f.obra_cod, f.tipo, f.vinculado, f.parte) for f in filas] == [
-        ("0101", "Omitida", "", "PT/0001 · PV/0002"),
-        ("0101", "Aviso", "", "PT/0001 · PV/0002"),
+        ("0101", "Omitida", "", "PT/0001"),
+        ("0101", "Aviso", "", "PT/0001"),
         ("0101", "Omitida", "VEH V09", "PT/7"),
         ("0202", "Omitida", "", ""),
     ]
