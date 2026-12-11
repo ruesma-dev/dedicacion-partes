@@ -159,9 +159,10 @@ postventa está comprobado con la simulación; en los cierres, leyendo el códig
   a las pruebas.
 - En la obra `VAR` no pasa: todas sus entradas viajan en una sola petición.
 
-Dato que falta y que no se ha consultado: cuántos trabajadores al mes tienen
-dos obras de postventa con vinculados. El correo de Administración da por bueno
-el orden de los demás partes.
+Medido por el líder el 2026-12-11 (`progress/explore_F-090.md`): en la postventa
+de noviembre, 23 de 57 titulares (10 personas) tienen los auxiliares separados
+por esta causa. El correo de Administración da por bueno el resto de partes: no
+lo ha visto ahí. Con ese dato **el líder recomienda (b)**.
 
 | Decisión | Opciones | Recomendado | Decidido |
 |---|---|---|---|

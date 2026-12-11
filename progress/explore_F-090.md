@@ -58,3 +58,14 @@ En el parte de delegación, cada obra nueva va **entera al final**, con el
 titular y sus vinculados juntos. Al registrar por código de obra queda obra →
 delegado → auxiliares; los delegados salen mezclados porque manda la obra. Solo
 el transfer; los demás partes, como en F-079. Lo ya escrito no se mueve.
+
+## Medida para D1: ¿pasa en otros partes? (2026-12-11, solo lectura)
+
+Partes de noviembre con líneas nuestras (los de octubre son de antes de F-079):
+
+- **Postventa (`POSTV2`)**: 198 líneas, 57 titulares, 10 personas con líneas en
+  varias obras. **23 titulares con sus auxiliares separados**, y en los 23 lo
+  que hay en medio es de la misma persona (la primera causa de este informe).
+- **Partes de obra**: uno solo (un titular), por una línea puesta a mano en
+  medio. No es este defecto.
+- Parte de delegación: 12 de 19, ya con lo que Retenciones ha movido a mano.
