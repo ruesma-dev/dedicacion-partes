@@ -115,21 +115,35 @@ siguen con F-079.
 | R16 | `r16_sentencias_synckeys_lecturas_y_contrato` |
 | R17 | los 4 de `test_f090_docs.py` |
 
-## Mutantes a mano de la condición nueva (adelanto de T5)
+## Mutación (T5, pasada de campaña, 2026-12-11)
 
-Sobre `_posiciones_fase_t`, con `test_f090_orden_delegacion.py`:
+`python -m harness.mutacion --feature F-090` → `progress/mutacion_F-090.md`
+(HEAD `0f42e34`): 11 líneas en alcance, **1 mutante generado, 1 muerto, 0
+supervivientes, 0 timeouts**, campaña completa (163 s). El mutante es la
+condición nueva: `ancla=(None if hmoide in delegacion` → `… not in
+delegacion`, de la l. 1992. **Sin supervivientes que analizar y sin
+equivalentes que aceptar.**
 
-| Mutante | Resultado |
-|---|---|
-| Quitar la condición (siempre `ancla_persona`) | 16 fallan |
-| `hmoide not in delegacion` | 21 fallan |
-| Siempre `None` (todo parte, al final) | 6 fallan |
-| `if not p.delegacion` en el conjunto | 21 fallan |
-| Sin el filtro `if p.delegacion` | 6 fallan |
-| Conjunto vacío | 16 fallan |
+**O5: mutantes a mano, texto exacto.** La campaña mutó solo la comparación.
+Cada uno se aplicó sobre `registro_pipeline.py` y se pasó la suite entera
+del transfer, de 2397 tests; después se restauró el fichero. En la tabla,
+`D` es `delegacion = {p.ide for p in pf.partes if p.delegacion}` y `C` es
+`ancla=(None if hmoide in delegacion`.
 
-Ninguno sobrevive. La campaña oficial (`python -m harness.mutacion --feature
-F-090`) **no se ha lanzado**: va tras la review principal. T5 sigue sin marcar.
+| | Original → mutado | Suite | De F-090 |
+|---|---|---|---|
+| M1 | `C` → `ancla=(None if False` (sin la condición) | 16 failed | 16 |
+| M2 | `C` → `ancla=(None if hmoide not in delegacion` | 27 failed | 21 |
+| M3 | `C` → `ancla=(None if True` (siempre `None`, del reviewer) | 12 failed | 6: R11, R13 ×2, R14 ×2, R15 |
+| M4 | `D` → `… if not p.delegacion}` | 27 failed | 21 |
+| M5 | `D` → `delegacion = {p.ide for p in pf.partes}` | 12 failed | 6, los de M3 |
+| M6 | `D` → `delegacion = set()` | 16 failed | 16 |
+| M7 | el `ide` antes de crear el parte (del reviewer): `self._delegacion_antes = {p.ide for p in pf.partes if p.delegacion}` antes del bucle del paso 9 y `D` → `delegacion = self._delegacion_antes` | 1 failed | 1: `r4_el_parte_que_otro_crea_a_la_vez_tambien_al_final` |
+
+Original: `2397 passed`. Todos mueren. M7 lo caza un solo test, y es lo
+esperado: cuando el parte lo crea el transfer, nace vacío, así que sin ancla
+sale lo mismo con un `ide` que con el otro. Solo cambia algo si lo ha creado
+otra persona a la vez y ya trae líneas (F-053 R6), y ese es el caso del test.
 
 ## Desviaciones de la spec
 
@@ -146,7 +160,6 @@ F-090`) **no se ha lanzado**: va tras la review principal. T5 sigue sin marcar.
   (F-091), la api y el front.
 - Límite aceptado en design §3: una petición sin ninguna línea de delegado de
   ese año no sabe que un parte es el de delegación y usa F-079.
-- **T5**: campaña de mutación, tras la review.
 - **T8 (MANUAL)**: no lanzada; escribe en la 0404 y exige el OK expreso del
   humano (`progress/manual_F-090.md`, M1-M4).
 - **T9 (MANUAL)**: tras desplegar y registrar diciembre, solo mirar.
@@ -184,6 +197,6 @@ avisos.
 | Tests del transfer | **2397 passed**, 0 failed, en 61.33 s (primera pasada de `init.sh`; 2393 antes de T4 + 4 de docs). En la segunda, la caché del verde |
 | Tests de F-090 | 29 en `test_f090_orden_delegacion.py` + 4 en `test_f090_docs.py`, todos verdes |
 | Cobertura de las líneas cambiadas | **100.0 %** (1/1 según la puerta, que cuenta la sentencia nueva del conjunto; la expresión del `ancla` la ejecutan los dos lados del `if`, como prueban M1-M3) |
-| Mutantes | Campaña oficial **PENDIENTE de la pasada de campaña** (T5, tras la review). A mano: 6 generados, **0 supervivientes** (tabla de arriba) |
+| Mutantes | Campaña oficial: **1 generado, 1 muerto, 0 supervivientes**, 0 timeouts (`progress/mutacion_F-090.md`). A mano: 7, los 7 muertos (O5) |
 | Tiempo de la suite | transfer 61.33 s; raíz del arnés 1225.98 s |
 | Capa e2e | N/A (`CAPA E2E: N/A`, ningún servicio declara el bloque) |
