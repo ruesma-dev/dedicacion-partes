@@ -3,7 +3,7 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **85 features**, 29 abiertas y 56 terminadas. Por columna: 0 en Review, 1 en Blocked, 0 en In progress, 0 en Spec aprobada, 5 en To do, 23 en Backlog y 56 en Done.
+Resumen: **86 features**, 30 abiertas y 56 terminadas. Por columna: 0 en Review, 1 en Blocked, 0 en In progress, 0 en Spec aprobada, 6 en To do, 23 en Backlog y 56 en Done.
 
 ## Review
 
@@ -27,6 +27,7 @@ _Ninguna feature con la spec lista._
 
 | # | Feature | Prioridad | Rigor | Rama |
 |---|---|---|---|---|
+| F-090 | Parte de delegación: cada obra seguida, con el delegado y sus auxiliares detrás, sin meterse entre las de otra obra ni entre las de meses anteriores | 3 | critico | `feature/F-090-orden-parte-delegacion` |
 | F-084 | Casado de partida por nombre: comparar primero exacto y después fonético, solo contra la descripción corta; empates sin propuesta, «ING.» como ingeniero y regla de los gastos de viaje | 6 | critico |  |
 | F-085 | Caja, km y demás cantidades en el editor sin cerrarlo y volver a abrirlo: las casillas de los vinculados aparecen en cuanto se guarda el %; y cada subfila de obra enseña su parte del reparto, no el total del mes | 7 | estandar | `feature/F-085-casillas-vinculados-en-el-editor` |
 | F-073 | Informe Excel de cada registro en Sigrid: lo escrito, lo omitido y por qué, guardado en Descargas y en la nube | 8 | critico | `feature/F-073-informe-registro-excel` |
@@ -123,6 +124,12 @@ _Ninguna feature con la spec lista._
 | F-030 | Incidencias en el cuadrante: texto en lugar del % con desplegable de las de partes (y dedicación por días) | sin fecha | sin anotar | 14 | critico |
 
 ## Detalle
+
+### F-090 · Parte de delegación: cada obra seguida, con el delegado y sus auxiliares detrás, sin meterse entre las de otra obra ni entre las de meses anteriores
+
+estado **to do (comprometida)** · prioridad 3 · rigor `critico` · SDD sí · rama `feature/F-090-orden-parte-delegacion`
+
+Petición de Dirección de Administración y Control de Costes por correo el 2026-12-11 (reenviada por Retenciones), tras registrar noviembre de 2026: en los demás partes cada recurso va seguido de sus auxiliares, pero en el de delegación no; pide el orden obra → recurso principal → recursos auxiliares. Retenciones añade que algunas líneas cayeron entre las de meses anteriores y las bajó a mano. CAUSA (leída por el líder el mismo día en `application/services/posiciones.py` y, solo lectura, en las `pos` del parte de delegación de 2026 en Sigrid): la api ejecuta el registro obra a obra y en serie, pero ese parte junta todas las obras y todos los meses del año. `ancla_persona` (F-079 R4) busca la última línea del delegado en el parte y (a) solo cuenta los vinculados de los `registro_id` de la petición, o sea, los de esa obra: no ve los de la obra anterior, y el bloque nuevo se mete entre el titular anterior y sus auxiliares (tres titulares seguidos y luego los auxiliares en orden inverso); (b) no mira el mes: la primera obra del mes se mete detrás del último titular del mes anterior, delante de sus auxiliares (los puestos por Administración no llevan `synckey`). ORDEN APROBADO por el humano el 2026-12-11 («ok»): en el parte de delegación, cada obra nueva va entera al final (titular y sus vinculados juntos); como las obras se registran por código, queda obra → delegado → auxiliares, con los delegados mezclados porque manda la obra. Solo el transfer; los demás partes, como en F-079. Por cerrar en la spec: un segundo registro del mismo mes (obra nueva entre las ya puestas, vinculado nuevo de un titular ya registrado: F-079 R7 vale), dos delegados en la misma obra, incidencias y cierres de racha, y el modo pruebas. FUERA: reordenar lo ya escrito (F-079 D1: nunca se cambia una `pos` existente); noviembre lo termina de ordenar Retenciones a mano. Después de cerrar F-077 y antes de registrar diciembre.
 
 ### F-071 · Trabajador con alta o baja en el mes: el % a escribir se ajusta a la fracción del mes trabajada, con las fechas de Sesame/Cegid
 
