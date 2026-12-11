@@ -14,6 +14,8 @@ inventados y los delegados, `A` y `B` (sin nombres reales).
 """
 from __future__ import annotations
 
+import re
+
 import pytest
 from application.pipelines.registro_pipeline import RegistroPipeline
 from domain.models.registro_models import (
@@ -65,8 +67,10 @@ def _maestros(monkeypatch):
         monkeypatch.setitem(f053.PARTIDAS, p, PartidaValida(
             p, o.ide, "CP.7", "COSTES ESTRUCTURA. DELEGACIÓN", True, True,
             f"{o.codigo}.CP0007"))
-    monkeypatch.setitem(f053.PARTIDAS, 76911, PartidaValida(
-        76911, 7691, "CI.1.1", "ENCARGADO", True, True, "7691.CI0001"))
+    for paride, obride, cod in ((76911, 7691, "CI.1.1"), (4961, 496, "CI.1.1"),
+                                (4967, 496, "CP.7")):
+        monkeypatch.setitem(f053.PARTIDAS, paride, PartidaValida(
+            paride, obride, cod, "PARTIDA", True, True, None))
     for v in (VA1, VA2, VB1, CAJA):
         monkeypatch.setitem(f053.HORAS, v, [HoraRecurso(
             13, "OTEL", None, 100.0, caa_cod="X.CICO13", defecto=True)])
@@ -183,9 +187,13 @@ def _l(registro_id: int, obra: ObraEntrada, recurso: int = A, vin=(), **kw):
 
 
 def _encargado(registro_id: int, vin=()):
-    """Un trabajador normal de la obra 1: va a su parte mensual."""
-    return _l(registro_id, OBRA1, OTRO, vin, propuesta_paride=76911,
-              propuesta_cod="CI.1.1", propuesta_metodo="auto_x")
+    """Un trabajador normal de la obra 1: va a su parte mensual, y sus
+    vinculados, con su partida elegida."""
+    l = _l(registro_id, OBRA1, OTRO, vin, propuesta_paride=76911,
+           propuesta_cod="CI.1.1", propuesta_metodo="auto_x")
+    for v in l.vinculados:
+        v.paride, v.partida_cod = 76911, "CI.1.1"
+    return l
 
 
 def _ej(cli, obra, *lineas, incidencias=None, contexto=None, pisar=(), **kw):
@@ -399,3 +407,176 @@ def test_f090_r15_en_pruebas_el_de_la_0404_por_obra_y_su_mensual_igual():
     # Su parte mensual, con F-079: detrás del ancla de esa persona.
     assert cli.nuevas(411) == [("T6", 128)]
     assert cli.pos.get(DELEG) is None                   # el de GG, intacto
+
+
+# ==================== Lo que no cambia (T2): R7 y R8 ===================== #
+
+def _de_obra1(ide: int, pos: int, recurso: int = A, *, sk: str, **kw):
+    """Una línea de noviembre de la obra 1, en el parte de delegación."""
+    return _prev(ide, pos, recurso, sk=sk, mes=11, obride=7691, paride=76917,
+                 hora="MDEL" if recurso == A else "OTEL", **kw)
+
+
+def _registrada(siguiente: int) -> list:
+    """El registro 1 con su vinculado y, en `siguiente`, la obra 2."""
+    return [_de_obra1(1001, 64, sk="porcentajes:1"),
+            _de_obra1(1002, 128, VA1, sk=f"porcentajes:vin:1:{VA1}"),
+            _prev(1003, siguiente, sk="porcentajes:2", mes=11, obride=7702),
+            _prev(1004, 640, VA1, hora="OTEL", mes=11, obride=7702,
+                  sk=f"porcentajes:vin:2:{VA1}")]
+
+
+def test_f090_r7_la_caja_que_llega_despues_va_con_su_titular():
+    cli = ClienteF090(previas=_registrada(192))
+    r = _ej(cli, OBRA1, _l(1, OBRA1, vin=(VA1, CAJA)))
+    assert r.ya_registradas == [1]
+    assert cli.dibujo() == [("prev", 64), ("prev", 128), ("v1", 160),
+                            ("prev", 192), ("prev", 640)]
+
+
+def test_f090_r7_si_no_cabe_detras_de_su_titular_al_final():
+    cli = ClienteF090(previas=_registrada(129))
+    _ej(cli, OBRA1, _l(1, OBRA1, vin=(VA1, CAJA)))
+    assert cli.nuevas() == [("v1", 704)]
+
+
+def test_f090_r7_detras_del_titular_editado_en_su_sitio():
+    """La línea al 0 % de Administración se edita y no cambia de `pos`
+    (F-051): sus vinculados van detrás de ella."""
+    cli = ClienteF090(previas=[
+        _prev(1001, 64, mes=11, obride=7691, paride=76917, can=0.0),
+        _prev(1002, 192, B), _prev(1003, 640, VB1, hora="OTEL")])
+    r = _ej(cli, OBRA1, _l(1, OBRA1, vin=(VA1, VA2)))
+    assert [(e["editada"], e["hmores_ide"]) for e in r.escritas] == [
+        (True, 1001)]
+    assert cli.dibujo() == [("prev", 64), ("v1", 106), ("v1", 148),
+                            ("prev", 192), ("prev", 640)]
+
+
+def test_f090_r8_registrar_otra_vez_no_inserta_ni_lee_posiciones():
+    cli = ClienteF090(previas=_meses_anteriores())
+    _tres_obras(cli)
+    antes, lotes = cli.foto(), len(cli.escrito)
+    assert len(antes) == 6 + 11
+    cli.lecturas_pos.clear()
+    _tres_obras(cli)
+    assert cli.lecturas_pos == []
+    assert cli.escrito[lotes:] == []
+    assert cli.foto() == antes
+
+
+# ================= R9 y R10 · entre las dos fases ======================== #
+
+def test_f090_r9_una_linea_ajena_entre_las_dos_fases():
+    """Otra persona añade una línea al final entre los titulares y los
+    vinculados: estos quedan entre su titular y ella."""
+    def ajena(cli, lectura):
+        if lectura == 2:
+            p, ls = _prev(1009, max(cli.foto().values()) + 64, 999,
+                          hora="OTEL")
+            cli.pos[DELEG].append(p)
+            cli.lineas[DELEG].append(ls)
+
+    cli = ClienteF090(previas=[_prev(1001, 64, B)])
+    cli.al_leer = ajena
+    _ej(cli, OBRA1, _l(1, OBRA1, vin=(VA1, VA2)))
+    assert cli.dibujo() == [("prev", 64), ("T1", 128), ("v1", 149),
+                            ("v1", 170), ("prev", 192)]
+
+
+def test_f090_r10_los_vinculados_que_faltaban_con_otra_obra_detras():
+    cli = ClienteF090(previas=[_prev(1001, 64, B)])
+    cli.falla_v = True
+    with pytest.raises(RuntimeError, match="no responde"):
+        _ej(cli, OBRA1, _l(1, OBRA1, vin=(VA1, VA2)))
+    assert cli.nuevas() == [("T1", 128)]
+    cli.falla_v = False
+    _ej(cli, OBRA2, _l(2, OBRA2, vin=(VA1,)))
+    r = _ej(cli, OBRA1, _l(1, OBRA1, vin=(VA1, VA2)))
+    assert r.ya_registradas == [1]
+    assert cli.nuevas() == [("T1", 128), ("v1", 149), ("v1", 170),
+                            ("T2", 192), ("v2", 256)]
+
+
+# =================== R11, R13 y R14 · los demás partes =================== #
+
+def test_f090_r11_la_incidencia_del_delegado_en_su_mensual_con_f079():
+    """Va al parte mensual de su obra, detrás de su ancla allí, también si
+    la misma petición escribe en el de delegación."""
+    cli = ClienteF090(previas=[
+        _prev(2001, 128, hora="CIV", can=0.0, sk="porcentajes:inc:3:ini",
+              hmoide=MENSUAL),
+        _prev(2002, 640, 999, hora="OTEL", hmoide=MENSUAL)])
+    _ej(cli, OBRA1, _l(1, OBRA1), incidencias=[_civ(3, 5)])
+    assert cli.nuevas(MENSUAL) == [("inc:7:ini", 192), ("inc:7:fin", 256)]
+    assert [e for e, _ in cli.nuevas()] == ["T1"]
+
+
+def test_f090_r13_el_parte_mensual_igual_con_un_delegado_en_la_peticion():
+    cli = ClienteF090(previas=[
+        _prev(2001, 128, OTRO, hora="MENC", hmoide=MENSUAL),
+        _prev(2002, 640, 999, hora="OTEL", hmoide=MENSUAL)])
+    _ej(cli, OBRA1, _l(1, OBRA1, vin=(VA1,)), _encargado(6, vin=(CAJA,)))
+    assert cli.nuevas(MENSUAL) == [("T6", 192), ("v6", 256)]
+    assert [e for e, _ in cli.nuevas()] == ["T1", "v1"]
+
+
+def test_f090_r13_el_mensual_de_gg_no_es_el_de_delegacion():
+    """Los dos partes son de la obra GG: el mensual sigue con F-079."""
+    cli = ClienteF090(
+        {**_partes(), 429: (496, 2026, 11, f053.PGG11)},
+        previas=[_prev(2001, 128, OTRO, hora="MENC", hmoide=429),
+                 _prev(2002, 640, 999, hora="OTEL", hmoide=429)])
+    _ej(cli, f053.GG, f053.linea(1, A, propuesta_paride=4967),
+        f053.linea(6, OTRO, propuesta_paride=4961, propuesta_cod="CI.1.1",
+                   propuesta_metodo="auto_x"))
+    assert cli.nuevas(429) == [("T6", 192)]
+    assert [e for e, _ in cli.nuevas()] == ["T1"]
+
+
+def test_f090_r14_apagada_el_delegado_se_coloca_con_f079():
+    cli = ClienteF090(previas=[
+        _prev(2001, 128, hmoide=MENSUAL),
+        _prev(2002, 640, 999, hora="OTEL", hmoide=MENSUAL)])
+    _ej(cli, OBRA1, _l(1, OBRA1, vin=(VA1,)), tipos="")
+    assert cli.nuevas(MENSUAL) == [("T1", 192), ("v1", 256)]
+    assert cli.dibujo() == []
+
+
+def test_f090_r14_apagada_ni_aunque_escriba_en_ese_mismo_parte():
+    """Con F-053 apagada, GG en diciembre cae en el parte de delegación
+    como en uno cualquiera (F-053 R22): se coloca con F-079."""
+    cli = ClienteF090(previas=[_prev(1001, 128),
+                               _prev(1002, 640, 999, hora="OTEL")])
+    _ej(cli, f053.GG, f053.linea(1, A, mes=12, propuesta_paride=4967),
+        tipos="")
+    assert cli.nuevas() == [("T1", 192)]
+
+
+# ================= R16 · ni UPDATE de pos, ni DELETE ===================== #
+
+def test_f090_r16_sentencias_synckeys_lecturas_y_contrato():
+    """Una petición que edita (la línea al 0 % de A), inserta en los dos
+    partes y trae incidencia y vinculados."""
+    cli = ClienteF090(previas=[
+        _prev(1001, 64, mes=11, obride=7691, paride=76917, can=0.0),
+        _prev(1002, 192, B)])
+    antes = cli.foto()
+    r = _ej(cli, OBRA1, _l(1, OBRA1, vin=(VA1,)), _l(2, OBRA1, B, vin=(VB1,)),
+            _encargado(6, vin=(CAJA,)), incidencias=[_civ(3, 5)])
+    updates = [s["sql"] for s in cli.sentencias()
+               if not s["sql"].startswith("INSERT INTO hmores")]
+    assert len(updates) == 1 and updates[0].startswith("UPDATE hmores SET ")
+    assert not re.search(r"\bpos\b", updates[0])
+    assert not any("DELETE" in s["sql"].upper() for s in cli.sentencias())
+    assert {i: cli.foto()[i] for i in antes} == antes
+    assert sorted(p[15] for p in cli.insertadas()) == sorted([
+        "porcentajes:2", "porcentajes:6", "porcentajes:inc:7:ini",
+        "porcentajes:inc:7:fin", f"porcentajes:vin:1:{VA1}",
+        f"porcentajes:vin:2:{VB1}", f"porcentajes:vin:6:{CAJA}"])
+    # Una lectura por fase, de los dos partes a la vez.
+    assert cli.lecturas_pos == [[DELEG, MENSUAL]] * 2
+    claves = {"registro_id", "hmoide", "parte_cod", "obra_cod", "destino",
+              "hora_codigo", "partida_cod", "caa_cod", "can", "pre", "tot",
+              "editada", "hmores_ide"}
+    assert [set(e) for e in r.escritas] == [claves] * 3

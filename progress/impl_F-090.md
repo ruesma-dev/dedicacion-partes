@@ -40,3 +40,9 @@ prev 256 · T1 272 · T2 276 · T4 277 · v4 278 · v4 279 · v2 280 · v2 284 �
 ```
 
 Coincide número a número con la tabla del diseño.
+
+### Sin RED (T2)
+
+Los 12 tests de R7-R11, R13, R14 y R16 fijan lo que no debe cambiar: pasan con
+el código de antes (`12 passed, 17 deselected`) y después de T3. Ninguno monta
+su escenario con R1, así que no hay que anotar ninguno como excepción.
