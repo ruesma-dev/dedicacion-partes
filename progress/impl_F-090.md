@@ -67,6 +67,14 @@ reordene…»). Esas dos filas ya no eran copia literal de `INTEGRACION.md`: se 
 añadido lo mismo, marcado «sin desplegar», y se ha quitado de la de §7 el «sin
 desplegar a 2026-12-03» de F-079, que está desplegada desde ese día.
 
+**Tras la review (O3, O4):** la frase de F-090 en §1 va ahora detrás de la de
+F-053, que presenta el parte de delegación. Está así en `INTEGRACION.md`
+(`7b569b6`) y en `azure-apps/dedicacion.md`, commit **`7badbb9`**, aparte, sin
+push y tras un `pull --rebase` limpio. El resumen de `ejecutar` en
+`ARCHITECTURE.md` nombra la excepción y remite a `#regla-orden` (`6ad0f37`).
+`test_f090_docs.py`, `test_f079_docs.py` y `test_f002_fuente_unica.py` siguen
+verdes (98 passed).
+
 ## Hecho
 
 En el parte de delegación del año, lo que el transfer inserta en la fase de
