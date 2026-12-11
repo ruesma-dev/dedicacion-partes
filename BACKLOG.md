@@ -3,13 +3,11 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **85 features**, 30 abiertas y 55 terminadas. Por columna: 1 en Review, 1 en Blocked, 0 en In progress, 0 en Spec aprobada, 5 en To do, 23 en Backlog y 55 en Done.
+Resumen: **85 features**, 29 abiertas y 56 terminadas. Por columna: 0 en Review, 1 en Blocked, 0 en In progress, 0 en Spec aprobada, 5 en To do, 23 en Backlog y 56 en Done.
 
 ## Review
 
-| # | Feature | La tiene | Prioridad | Rigor | Rama |
-|---|---|---|---|---|---|
-| F-089 | Excel del registro: «Origen de la partida» con el texto del modal y la Parte de cada trabajador, solo la suya | humano | 1 | estandar | `feature/F-089-excel-registro-origen-y-parte` |
+_Nada esperando revisión._
 
 ## Blocked
 
@@ -67,6 +65,7 @@ _Ninguna feature con la spec lista._
 
 | # | Feature | Cierre | OK humano | Prioridad | Rigor |
 |---|---|---|---|---|---|
+| F-089 | Excel del registro: «Origen de la partida» con el texto del modal y la Parte de cada trabajador, solo la suya | 2026-12-11 | 2026-12-11 | 1 | estandar |
 | F-087 | Excel de exportación: la columna «Observaciones» (vacía) pasa a «Comentarios» y lleva los comentarios guardados en la app | 2026-12-10 | 2026-12-10 | 1 | estandar |
 | F-088 | Excel automático al pulsar «Registrar en Sigrid»: lo que se manda a registrar y sus incidencias, descargado en el momento | 2026-12-10 | 2026-12-10 | 1 | estandar |
 | F-086 | Lectura de líneas del mes más rápida con el parte de delegación: que no pierda el índice del periodo (F-053, M1: unas 3,5 veces más lenta) | 2026-12-06 | 2026-12-06 | 4 | critico |
@@ -124,12 +123,6 @@ _Ninguna feature con la spec lista._
 | F-030 | Incidencias en el cuadrante: texto en lugar del % con desplegable de las de partes (y dedicación por días) | sin fecha | sin anotar | 14 | critico |
 
 ## Detalle
-
-### F-089 · Excel del registro: «Origen de la partida» con el texto del modal y la Parte de cada trabajador, solo la suya
-
-estado **en revisión humana** · prioridad 1 · rigor `estandar` · SDD no · rama `feature/F-089-excel-registro-origen-y-parte`
-
-Dos defectos del Excel de F-088 hallados en su M1 (2026-12-11, `progress/manual_F-088.md`); el humano: «arregla los 2 defectos». (1) «Origen de la partida» sale siempre vacía: lee `partida_origen`, que casi siempre es nula; el modal rotula `partida_metodo` (y `partida_origen` si la hay) con `rotuloOrigen` de `app.js`. (2) La Parte de una acción de trabajador lleva todos los `obra.partes`: en una obra con un delegado y otro que no lo es, los dos salen con el parte normal y el de delegación. Sustituye en eso a la enmienda de R16 de F-088. Solo la api (`application/envio_registro.py`); ni front, ni transfer, ni lo que se registra en Sigrid.
 
 ### F-071 · Trabajador con alta o baja en el mes: el % a escribir se ajusta a la fracción del mes trabajada, con las fechas de Sesame/Cegid
 
@@ -308,6 +301,12 @@ Decision D5 de F-008, que se estaba cayendo por la rendija: viajaba dentro de T3
 estado **to do (comprometida)** · prioridad 34 · rigor `estandar` · SDD no · rama `feature/F-075-excel-cabecera-logo`
 
 Petición de negocio transmitida por el humano el 2026-11-22 (punto 3): «la cabecera excel con logo». El Excel de exportación (F-040, F-045) lleva una cabecera con el logo de Ruesma. Por decidir: qué logo y de dónde sale (fichero versionado en el repositorio, sin datos sensibles), qué más va en la cabecera (título, mes, empresa, fecha de generación) y en qué pestañas. Solo api (export a Excel). El 2026-11-24 el humano la baja al final del backlog («f75 bájala a la última de todo»).
+
+### F-089 · Excel del registro: «Origen de la partida» con el texto del modal y la Parte de cada trabajador, solo la suya
+
+estado **terminada** · cerrada el 2026-12-11 · OK del humano el 2026-12-11 · prioridad 1 · rigor `estandar` · SDD no · rama `feature/F-089-excel-registro-origen-y-parte`
+
+Dos defectos del Excel de F-088 hallados en su M1 (2026-12-11, `progress/manual_F-088.md`); el humano: «arregla los 2 defectos». (1) «Origen de la partida» sale siempre vacía: lee `partida_origen`, que casi siempre es nula; el modal rotula `partida_metodo` (y `partida_origen` si la hay) con `rotuloOrigen` de `app.js`. (2) La Parte de una acción de trabajador lleva todos los `obra.partes`: en una obra con un delegado y otro que no lo es, los dos salen con el parte normal y el de delegación. Sustituye en eso a la enmienda de R16 de F-088. Solo la api (`application/envio_registro.py`); ni front, ni transfer, ni lo que se registra en Sigrid.
 
 ### F-087 · Excel de exportación: la columna «Observaciones» (vacía) pasa a «Comentarios» y lleva los comentarios guardados en la app
 
