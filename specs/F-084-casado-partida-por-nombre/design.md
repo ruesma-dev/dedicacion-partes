@@ -183,7 +183,7 @@ obra normal; 43 llegan al casamiento; hoy 31 de 43 coinciden con lo escrito).
 | D7 Nombre en los vinculados | (a) se queda, con D2, hoja a hoja como en F-068; (b) además D1 sobre el conjunto (cambia `puntuar` y un test de F-068); (c) se quita. En 1.023 líneas de vinculado: (a) 0 cambios; (c) 1, a peor | (a) | |
 | D8 Regla de viajes | (a) en F-084, con F-044 R17 intacto (titular en CD/CP, postventa o VAR ⇒ con el titular); (b) en F-084 y el viaje a «viajes» aunque el titular vaya a CD/CP (cambia también la partida definida al registrar); (c) en una feature aparte: hoy ningún `VIAJE` está vinculado (19, campo vacío) | (a) | |
 | D9 Cómo se reconocen «viajes» y «vehículos» | (a) por `res`: viajes = `CI*` con «VIAJE(S)»; vehículos = `CI*` que se llama «VEHICULO(S)»; varias ⇒ la única del CI.4, si no, sin propuesta; (b) por cuenta: no vale, «VIAJES Y DESPLAZAMIENTOS» lleva `CICO20`, `CICO17` (la de «GASTOS DESPLAZADOS») o ninguna | (a) | |
-| D10 Propuestas guardadas antes de desplegar | (a) se quedan (no caducan, F-055); (b) M3: el humano borra en la base `dedicacion` las `propuesta_*` `auto_*` sin elegida de los periodos abiertos y la cola las recalcula; (c) código en la api para invalidarlas | (b) | |
+| D10 Propuestas guardadas antes de desplegar | (a) se quedan (no caducan, F-055); (b) M3: el humano borra en la base `dedicacion` las `propuesta_*` `auto_*` sin elegida de los periodos abiertos y la cola las recalcula; (c) código en la api para invalidarlas | (b) | **(a)**, el humano el 2026-12-12 («d10 a»): R23 y M3 salen |
 
 Con D5 (a), R8 desaparece y R9 espera «sin propuesta». Con D8 (c), §4, R12-R18
 y los cambios de api y front salen de F-084. Con D10 (a), R23 y M3 salen.
