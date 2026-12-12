@@ -210,9 +210,18 @@ escrita del humano.** Demostración de cada uno en `progress/mutacion_F-084.md`:
 5. E21, `registro_vinculados.py`, `ci` sin `titular=titular`: se llama en la
    misma vuelta del bucle.
 
+## Documento del ecosistema (T14, B1)
+
+El método `viaje` no estaba en los dos documentos que listan los métodos; el
+«no aplica» de antes era un error. Ahora consta en `docs/INTEGRACION.md` §5 (sus
+tres `origen`, quién lo guarda y quién lo escribe; son seis) y §7 (orden de
+despliegue y la api vieja), y en esos dos sitios de
+`C:\Users\pgris\PycharmProjects\azure-apps\dedicacion.md`: commit **`fae53d0`**
+en `main`, solo ese fichero, tras `git pull --rebase` sin conflicto. Sin push.
+
 ## Pendiente
 
-- MANUAL del líder (T11, R22): M1 y M2 de `progress/manual_F-084.md`, solo
-  lectura. T12: aviso al humano de que `partes` tiene el mismo fallo de casado.
-- Documento del ecosistema: no aplica, no cruza la frontera (design §7).
+- T12 (líder): aviso al humano de que `partes` tiene el mismo fallo de casado.
+  T11, hecha por el líder (`progress/manual_F-084.md`).
+- Del humano: aceptar los 5 equivalentes; push de `azure-apps`.
 - Fuera de alcance: las propuestas ya guardadas no se recalculan (D10 a).
