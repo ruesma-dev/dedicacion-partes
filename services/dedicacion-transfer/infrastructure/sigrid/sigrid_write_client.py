@@ -40,6 +40,8 @@ no relaja la regla: un `truncated` sigue siendo un error.
 F-050 (ARCHITECTURE.md#regla-partida): `historial_partidas` lee las líneas
 `M*` con partida de los partes de trabajo de unos recursos en una ventana de
 meses, para proponer la partida. Solo lectura; un `truncated` es error.
+F-084 (R28): con el `ide` y la `fec` de cada línea, que dicen cuál es la
+última.
 
 F-055 (R1): cada lectura (una llamada a `sigrid-api`) deja un log con el
 nombre del método del cliente, sus filas y sus segundos, sin SQL ni
@@ -133,7 +135,8 @@ def _linea_historial(f: dict) -> LineaHistorial:
         ano=int(f["ano"]), mes=int(f["mes"]),
         can=float(f["can"] or 0.0), paride=int(f["paride"]),
         par_cod=(f["par_cod"] or "").strip() or None,
-        par_res=(f["par_res"] or "").strip() or None)
+        par_res=(f["par_res"] or "").strip() or None,
+        hide=int(f.get("hide") or 0), fec=int(f.get("fec") or 0))
 
 
 def _trozos(valores: list, n: int = LOTE_PARAMETROS) -> Iterator[list]:
@@ -515,7 +518,8 @@ class SigridWriteClient:
                 "SELECT h.reside AS reside, m.obride AS obride, "
                 "co.cod AS obra_cod, c.cod AS parte_cod, m.ano AS ano, "
                 "m.mes AS mes, h.can AS can, h.paride AS paride, "
-                "p.cod AS par_cod, p.res AS par_res "
+                "p.cod AS par_cod, p.res AS par_res, "
+                "h.ide AS hide, h.fec AS fec "
                 "FROM hmores h JOIN hmo m ON m.ide = h.hmoide "
                 "JOIN con c ON c.ide = m.ide JOIN con co ON co.ide = m.obride "
                 "JOIN auxhor a ON a.ide = h.horide "
@@ -548,7 +552,8 @@ class SigridWriteClient:
                 "SELECT h.reside AS reside, m.obride AS obride, "
                 "co.cod AS obra_cod, c.cod AS parte_cod, m.ano AS ano, "
                 "m.mes AS mes, h.can AS can, h.paride AS paride, "
-                "p.cod AS par_cod, p.res AS par_res "
+                "p.cod AS par_cod, p.res AS par_res, "
+                "h.ide AS hide, h.fec AS fec "
                 "FROM hmores h JOIN hmo m ON m.ide = h.hmoide "
                 "JOIN con c ON c.ide = m.ide JOIN con co ON co.ide = m.obride "
                 "JOIN obrparpar p ON p.ide = h.paride "

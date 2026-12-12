@@ -24,7 +24,8 @@ from tests.test_f050_propuesta import FILA_SIGRID, _cliente_historial
 SQL = (
     "SELECT h.reside AS reside, m.obride AS obride, co.cod AS obra_cod, "
     "c.cod AS parte_cod, m.ano AS ano, m.mes AS mes, h.can AS can, "
-    "h.paride AS paride, p.cod AS par_cod, p.res AS par_res "
+    "h.paride AS paride, p.cod AS par_cod, p.res AS par_res, "
+    "h.ide AS hide, h.fec AS fec "          # F-084 (R28)
     "FROM hmores h JOIN hmo m ON m.ide = h.hmoide "
     "JOIN con c ON c.ide = m.ide JOIN con co ON co.ide = m.obride "
     "JOIN obrparpar p ON p.ide = h.paride "

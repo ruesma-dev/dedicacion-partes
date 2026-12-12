@@ -38,32 +38,20 @@ r28_mapea_ide_y_fec[entero|texto]                      assert (0, 0) == (987654,
 el paso (3) no cambia y `misma_clave_en_la_misma_partida_si_propone`. El segundo
 test de R26 sí falla: su partida ganadora es la de R24.
 
-## BLOQUEO en T2 (2026-12-12): un test anterior que R20 no nombra
-
-Con `h.ide AS hide, h.fec AS fec` en las dos `SELECT` (R28) y sin tocar ningún
-test anterior, la suite del transfer da `6 failed, 2419 passed`:
+### T2 · Tests anteriores que caen al cambiar la regla (antes de reescribirlos)
 
 ```
-test_f050_propuesta.py::test_f050_r2_paso1_gana_la_de_mas_can_sumado_en_el_mes             (en R20)
-test_f050_propuesta.py::test_f050_r5_filas_barajadas_misma_propuesta                       (en R20)
-test_f050_propuesta.py::test_f050_r2_diferencias_por_debajo_de_la_millonesima_son_empate   (en R20)
-test_f068_reglas.py::test_f068_r2_gana_la_de_mas_can_sumado                                (en R20)
-test_f068_sql.py::test_f068_r11_sql_exacta_y_parametros                                    (en R20)
-test_f068_sql.py::test_f068_r11_lotes_de_recursos - assert False                           (NO está en R20)
+pytest services/dedicacion-transfer/tests        → 6 failed, 2419 passed
+test_f050_propuesta.py::test_f050_r2_paso1_gana_la_de_mas_can_sumado_en_el_mes
+test_f050_propuesta.py::test_f050_r5_filas_barajadas_misma_propuesta
+test_f050_propuesta.py::test_f050_r2_diferencias_por_debajo_de_la_millonesima_son_empate
+test_f068_reglas.py::test_f068_r2_gana_la_de_mas_can_sumado
+test_f068_sql.py::test_f068_r11_sql_exacta_y_parametros
+test_f068_sql.py::test_f068_r11_lotes_de_recursos
 ```
 
-`test_f068_r11_lotes_de_recursos` compara la SQL de cada lote con la constante
-`SQL` del módulo, la misma que usa `sql_exacta_y_parametros`. Cambiar esa
-constante arregla los dos sin tocar la función del segundo, pero cambia lo que
-espera, y R20 dice «Cambian **solo** estos tests… Si otro lo pide, PARA y se
-pregunta». Lo decide el humano: añadirlo a R20 o no.
-
-**¿Hay más?** T2-T8 se aplicaron en una copia desechable (`git archive` de
-`bed8601`, fuera del repositorio), con la constante `SQL` ya cambiada y los
-tests de R20 reescritos: transfer `2541 passed, 4 skipped` (los 4 saltan porque
-la copia no tiene el repositorio `partes` al lado), api `2059 passed` y front
-`851 passed`. Ningún
-otro test anterior pide cambio. Nada de eso está en la rama.
+El último no estaba en R20: se paró (`e4fec1a`) y el humano lo añadió a la
+lista («ok», 2026-12-12). Con los de R20 reescritos: `2425 passed`.
 
 ## Portero de partida (2026-12-12, sin cambios de F-084)
 

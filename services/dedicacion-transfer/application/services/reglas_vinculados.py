@@ -303,8 +303,8 @@ def partida_por_historial(historial: Iterable[LineaHistorial],
     """F-068 (R2, R3, D2): el «parte anterior» del vinculado en la obra con
     la MISMA función que el del trabajador (`previa_en_obra`), solo con sus
     líneas en partidas `CI*` (por código, como R17 de F-044) y entre las
-    hojas activas de `hojas` (el presupuesto de la obra): la del último mes
-    con más `can` sumado, con su `origen`. Empate o ganadora que no es hoja
+    hojas activas de `hojas` (el presupuesto de la obra): la de la última
+    línea con `can` > 0 (F-084, R27), con su `origen`. Si ya no es hoja
     activa: None (este paso no propone)."""
     p = previa_en_obra(
         [l for l in historial if _es_ci(l.par_cod)], recurso, obra_ide,
