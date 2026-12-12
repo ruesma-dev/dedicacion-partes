@@ -53,6 +53,31 @@ test_f068_sql.py::test_f068_r11_lotes_de_recursos
 El último no estaba en R20: se paró (`e4fec1a`) y el humano lo añadió a la
 lista («ok», 2026-12-12). Con los de R20 reescritos: `2425 passed`.
 
+### T3 · El casador (R1-R10, R19), con el casador de antes
+
+```
+pytest services/dedicacion-transfer/tests/test_f084_casado.py      → 36 failed, 33 passed in 0.47s
+r9_el_ingeniero_de_la_0729_va_a_ci[Prueba, Ilan]     assert (121, '18.65', 'auto_nombre') == (216, 'CI.01.16', 'auto_categoria')
+r9_el_ingeniero_de_la_0729_va_a_ci[Prueba, Alguien]  assert (111, '02.01.31', 'auto_categoria') == (216, 'CI.01.16', …)
+r1_el_nombre_exacto_gana_al_parecido (3)     assert (11, 1.0, 'auto_nombre') == (12, 1.0, 'auto_nombre')
+r1_sin_acentos… · r2_con_una_exacta_la_fonetica_no_se_hace   ídem
+r1_una_palabra_de_menos_de_4_letras…         assert (11, 0.9, 'auto_categoria') is None
+r3_el_nombre_en_el_tex_no_cuenta (2)         assert (11, 0.92, 'auto_nombre') == (12, 0.9, 'auto_categoria')
+r3_sin_res_no_casa_por_nombre                assert (11, 1.0, 'auto_nombre') == (11, 0.9, 'auto_categoria')
+r5_en_la_categoria_y_en_el_rol[ADMVO…|AYTE]  assert None == (12, 0.9, 'auto_categoria')
+r5_en_la_categoria_y_en_el_rol[ING…]         assert (11, 0.7, 'auto_categoria') == (12, 0.9, …)
+r6_ambito_con_las_abreviaturas[ING…|ADMVO…]  assert {'CD', 'CI'} == {'CI'}
+r6_sin_propuesta_el_selector_sale_en_ci (2)  assert None == 'CI'
+r7_empate_de_descripciones_distintas… (2)    assert (11|12, 0.7, 'auto_categoria') is None
+r7_tras_el_empate_decide_el_ultimo_parte     assert (11, 'auto_categoria') == (12, 'ultimo_parte')
+r8_iguales_la_de_codigo_menor (2)            assert (11, 0.9, 'auto_categoria') == (12, 0.9, …)
+```
+
+Los dos de R9 reproducen el caso de la 0729: hoy, dos partidas de `CD`. **Sin
+RED**: R4 entero, el orden puro de R10 y R19; y, de los demás, lo que ya valía
+(la fonética sin ninguna exacta, el 0,92 de dos palabras, los empates por debajo
+de la mejor clave y R8 cuando la menor ya iba delante).
+
 ## Portero de partida (2026-12-12, sin cambios de F-084)
 
 - 1.ª pasada: rojo solo por
