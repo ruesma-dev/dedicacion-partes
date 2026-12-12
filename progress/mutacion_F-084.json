@@ -1,0 +1,362 @@
+{
+ "version": 1,
+ "criterio": "codigo_1",
+ "fiable": true,
+ "feature": "F-084",
+ "sha": "d8a6ea43dd495668854403c3512e4a6bb7fd8e82",
+ "nivel": "critico",
+ "regla": {
+  "por_linea": true,
+  "fraccion": 0.6,
+  "suelo": 100,
+  "techo": 300,
+  "origen": "nivel"
+ },
+ "semilla": 20261030,
+ "generados": 65,
+ "candidatos": 38,
+ "evaluados": [
+  {
+   "fichero": "services/dedicacion-transfer/application/pipelines/registro_vinculados.py",
+   "linea": 223,
+   "col": 23,
+   "operador": "negacion",
+   "original": "if es_viaje(v.get(\"tipo\")):",
+   "mutado": "if not es_viaje(v.get(\"tipo\")):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/partida_matcher.py",
+   "linea": 83,
+   "col": 48,
+   "operador": "logico",
+   "original": "return tuple((False, int(t)) if t.isascii() and t.isdigit()",
+   "mutado": "return tuple((False, int(t)) if t.isascii() or t.isdigit()",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/partida_matcher.py",
+   "linea": 84,
+   "col": 23,
+   "operador": "booleano",
+   "original": "else (True, t.upper())",
+   "mutado": "else (False, t.upper())",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/partida_matcher.py",
+   "linea": 85,
+   "col": 47,
+   "operador": "logico",
+   "original": "for t in _TROZOS.findall((cod or \"\").strip()))",
+   "mutado": "for t in _TROZOS.findall((cod and \"\").strip()))",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/partida_matcher.py",
+   "linea": 152,
+   "col": 22,
+   "operador": "comparacion",
+   "original": "if len(t) >= NOMBRE_TOKEN_MIN_LEN]",
+   "mutado": "if len(t) > NOMBRE_TOKEN_MIN_LEN]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/partida_matcher.py",
+   "linea": 158,
+   "col": 54,
+   "operador": "comparacion",
+   "original": "return sum(1 for t in _tokens_nombre(nombre) if t in palabras)",
+   "mutado": "return sum(1 for t in _tokens_nombre(nombre) if t not in palabras)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/partida_matcher.py",
+   "linea": 165,
+   "col": 15,
+   "operador": "entero",
+   "original": "return sum(1 for t in _tokens_nombre(nombre) if _token_en(t, folded))",
+   "mutado": "return sum(2 for t in _tokens_nombre(nombre) if _token_en(t, folded))",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/partida_matcher.py",
+   "linea": 175,
+   "col": 28,
+   "operador": "ternario",
+   "original": "hits = _hits_exactos if exacto else _hits_foneticos",
+   "mutado": "hits = _hits_exactos if not exacto else _hits_foneticos",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/partida_matcher.py",
+   "linea": 191,
+   "col": 70,
+   "operador": "entero",
+   "original": "out.append((clave, PartidaMatch(partida=p, score=round(score, 4),",
+   "mutado": "out.append((clave, PartidaMatch(partida=p, score=round(score, 5),",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/partida_matcher.py",
+   "linea": 201,
+   "col": 7,
+   "operador": "not",
+   "original": "if not puntuadas:",
+   "mutado": "if puntuadas:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/partida_matcher.py",
+   "linea": 203,
+   "col": 29,
+   "operador": "entero",
+   "original": "claves = [tuple(round(x, 6) for x in clave) for clave, _ in puntuadas]",
+   "mutado": "claves = [tuple(round(x, 7) for x in clave) for clave, _ in puntuadas]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/partida_matcher.py",
+   "linea": 204,
+   "col": 12,
+   "operador": "minmax",
+   "original": "mejor = max(claves)",
+   "mutado": "mejor = min(claves)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/partida_matcher.py",
+   "linea": 205,
+   "col": 70,
+   "operador": "booleano",
+   "original": "empatadas = [m for clave, (_, m) in zip(claves, puntuadas, strict=True)",
+   "mutado": "empatadas = [m for clave, (_, m) in zip(claves, puntuadas, strict=False)",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/partida_matcher.py",
+   "linea": 206,
+   "col": 26,
+   "operador": "comparacion",
+   "original": "if clave == mejor]",
+   "mutado": "if clave != mejor]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/partida_matcher.py",
+   "linea": 207,
+   "col": 7,
+   "operador": "negacion",
+   "original": "if len({tm.normalize(m.partida.res) for m in empatadas}) > 1:",
+   "mutado": "if not (len({tm.normalize(m.partida.res) for m in empatadas}) > 1):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/partida_matcher.py",
+   "linea": 209,
+   "col": 11,
+   "operador": "minmax",
+   "original": "return min(empatadas, key=lambda m: (clave_orden_codigo(m.partida.cod),",
+   "mutado": "return max(empatadas, key=lambda m: (clave_orden_codigo(m.partida.cod),",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/partida_matcher.py",
+   "linea": 225,
+   "col": 34,
+   "operador": "booleano",
+   "original": "exacto=True)",
+   "mutado": "exacto=False)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/partida_matcher.py",
+   "linea": 226,
+   "col": 7,
+   "operador": "not",
+   "original": "if not any(m.metodo == \"auto_nombre\" for _, m in puntuadas):",
+   "mutado": "if any(m.metodo == \"auto_nombre\" for _, m in puntuadas):",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/partida_matcher.py",
+   "linea": 228,
+   "col": 38,
+   "operador": "booleano",
+   "original": "exacto=False)",
+   "mutado": "exacto=True)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/propuesta_partida.py",
+   "linea": 67,
+   "col": 16,
+   "operador": "entero",
+   "original": "hide: int = 0          # hmores.ide",
+   "mutado": "hide: int = 1          # hmores.ide",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/propuesta_partida.py",
+   "linea": 68,
+   "col": 15,
+   "operador": "entero",
+   "original": "fec: int = 0           # hmores.fec, entero AAAAMMDD",
+   "mutado": "fec: int = 1           # hmores.fec, entero AAAAMMDD",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/propuesta_partida.py",
+   "linea": 110,
+   "col": 19,
+   "operador": "entero",
+   "original": "return l.ano * 100 + l.mes, l.fec, l.hide",
+   "mutado": "return l.ano * 101 + l.mes, l.fec, l.hide",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/propuesta_partida.py",
+   "linea": 121,
+   "col": 27,
+   "operador": "comparacion",
+   "original": "if l.reside == recurso and l.obride == obra_ide and l.paride",
+   "mutado": "if l.reside != recurso and l.obride == obra_ide and l.paride",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/propuesta_partida.py",
+   "linea": 122,
+   "col": 15,
+   "operador": "logico",
+   "original": "and (l.can or 0) > 0]",
+   "mutado": "or (l.can or 0) > 0]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/propuesta_partida.py",
+   "linea": 125,
+   "col": 13,
+   "operador": "minmax",
+   "original": "ultima = max(_clave_ultima(l) for l in propias)",
+   "mutado": "ultima = min(_clave_ultima(l) for l in propias)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/propuesta_partida.py",
+   "linea": 126,
+   "col": 62,
+   "operador": "comparacion",
+   "original": "partidas = {l.paride for l in propias if _clave_ultima(l) == ultima}",
+   "mutado": "partidas = {l.paride for l in propias if _clave_ultima(l) != ultima}",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/propuesta_partida.py",
+   "linea": 127,
+   "col": 21,
+   "operador": "comparacion",
+   "original": "if len(partidas) > 1:",
+   "mutado": "if len(partidas) >= 1:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/propuesta_partida.py",
+   "linea": 134,
+   "col": 42,
+   "operador": "comparacion",
+   "original": "if l.paride == nodo.ide]))",
+   "mutado": "if l.paride != nodo.ide]))",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/reglas_vinculados.py",
+   "linea": 288,
+   "col": 17,
+   "operador": "logico",
+   "original": "return (tipo or \"\").strip().upper() in TIPOS_VIAJE",
+   "mutado": "return (tipo and \"\").strip().upper() in TIPOS_VIAJE",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/reglas_vinculados.py",
+   "linea": 302,
+   "col": 24,
+   "operador": "logico",
+   "original": "if n.es_hoja and n.activa and _es_ci(n.cod)]",
+   "mutado": "if n.es_hoja or n.activa and _es_ci(n.cod)]",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/reglas_vinculados.py",
+   "linea": 304,
+   "col": 7,
+   "operador": "negacion",
+   "original": "if viajes:",
+   "mutado": "if not viajes:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/reglas_vinculados.py",
+   "linea": 306,
+   "col": 13,
+   "operador": "comparacion",
+   "original": "if n is None:",
+   "mutado": "if n is not None:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/reglas_vinculados.py",
+   "linea": 309,
+   "col": 7,
+   "operador": "negacion",
+   "original": "if titular.paride:",
+   "mutado": "if not titular.paride:",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/reglas_vinculados.py",
+   "linea": 313,
+   "col": 57,
+   "operador": "comparacion",
+   "original": "n = _la_unica([n for n in cis if tm.normalize(n.res) in _RES_VEHICULOS])",
+   "mutado": "n = _la_unica([n for n in cis if tm.normalize(n.res) not in _RES_VEHICULOS])",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/reglas_vinculados.py",
+   "linea": 314,
+   "col": 7,
+   "operador": "veracidad",
+   "original": "if n is None:",
+   "mutado": "if not n:",
+   "veredicto": "superviviente"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/application/services/reglas_vinculados.py",
+   "linea": 321,
+   "col": 34,
+   "operador": "comparacion",
+   "original": "return nodos[0] if len(nodos) == 1 else desempate_ci4(nodos)",
+   "mutado": "return nodos[0] if len(nodos) != 1 else desempate_ci4(nodos)",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/infrastructure/sigrid/sigrid_write_client.py",
+   "linea": 138,
+   "col": 30,
+   "operador": "logico",
+   "original": "par_res=(f[\"par_res\"] or \"\").strip() or None,",
+   "mutado": "par_res=(f[\"par_res\"] and \"\").strip() or None,",
+   "veredicto": "muerto"
+  },
+  {
+   "fichero": "services/dedicacion-transfer/infrastructure/sigrid/sigrid_write_client.py",
+   "linea": 139,
+   "col": 34,
+   "operador": "entero",
+   "original": "hide=int(f.get(\"hide\") or 0), fec=int(f.get(\"fec\") or 0))",
+   "mutado": "hide=int(f.get(\"hide\") or 1), fec=int(f.get(\"fec\") or 0))",
+   "veredicto": "muerto"
+  }
+ ]
+}

@@ -236,6 +236,15 @@ def test_f084_r5_las_del_nombre_no_se_expanden():
         12, 1.0, "auto_nombre")
 
 
+def test_f084_r5_las_de_la_partida_no_cuentan_para_el_nombre():
+    """En la partida, las enteras son las del rol: el nombre se busca en la
+    descripción tal como está escrita."""
+    assert _casa("Encargado", "Ayudante Prueba",
+                 (11, "CI.1", "ENCARGADO (AYTE)"),
+                 (12, "CI.2", "ENCARGADO (PRUEBA)")) == (
+        12, 1.0, "auto_nombre")
+
+
 # =============================== R6 · ámbito ============================= #
 @pytest.mark.parametrize("categoria, ambito", [
     ("ING. INSTALACIONES", {"CI"}),
