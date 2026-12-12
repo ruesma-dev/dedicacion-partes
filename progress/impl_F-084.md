@@ -121,6 +121,25 @@ la_decision_con_su_fecha_y_su_spec     AssertionError: specs/F-084-casado-partid
 
 **Sin RED**: la cabecera de `partida_matcher.py`, que se escribió en T4.
 
+## Tests anteriores cambiados (T9, R20)
+
+Comparando las funciones de `dev` y de la rama (`ast`), solo cambian estos:
+
+| Fichero | Test | Qué espera ahora |
+|---|---|---|
+| `test_f050_propuesta.py` | `r2_paso1_gana_la_de_mas_can_sumado_en_el_mes` | la última línea del mes, aunque otra sume más |
+| | `r2_paso1_empate_no_propone_nunca_la_primera` | el empate es de la clave (mes, `fec`, `ide`), no de `can` |
+| | `r2_paso1_empate_por_redondeo_tambien_es_empate` | a igual `can`, la última; en el paso (3) sigue siendo empate |
+| | `r2_diferencias_por_debajo_de_la_millonesima_son_empate` | pasa a comprobarlo en el paso (3); en el (1), la última |
+| | `r5_filas_barajadas_misma_propuesta` | lo mismo que antes; sus filas ganan `hide` |
+| `test_f068_reglas.py` | `r2_gana_la_de_mas_can_sumado`, `r2_empate_no_propone` | como los dos primeros |
+| `test_f068_sql.py` | `r11_sql_exacta_y_parametros`, `r11_lotes_de_recursos` | la constante `SQL` que comparten gana las dos columnas; sus funciones no se tocan |
+| `test_f068_api.py` (api) | `r17_metodos_de_propuesta_de_subfila` | la tupla, con `viaje` |
+
+Conservan el nombre (R20 los cita por él) y un docstring dice qué cambió, como
+ya se hizo en F-055. Además, los constructores de filas `_h` (F-050) y `_l`
+(F-068) ganan parámetros opcionales con defecto 0: los demás tests no cambian.
+
 ## Portero de partida (2026-12-12, sin cambios de F-084)
 
 - 1.ª pasada: rojo solo por
