@@ -37,3 +37,38 @@ r28_mapea_ide_y_fec[entero|texto]                      assert (0, 0) == (987654,
 (`origen_con_las_lineas_de_ese_mes_y_esa_partida`), la parte de R27 que dice que
 el paso (3) no cambia y `misma_clave_en_la_misma_partida_si_propone`. El segundo
 test de R26 sí falla: su partida ganadora es la de R24.
+
+## BLOQUEO en T2 (2026-12-12): un test anterior que R20 no nombra
+
+Con `h.ide AS hide, h.fec AS fec` en las dos `SELECT` (R28) y sin tocar ningún
+test anterior, la suite del transfer da `6 failed, 2419 passed`:
+
+```
+test_f050_propuesta.py::test_f050_r2_paso1_gana_la_de_mas_can_sumado_en_el_mes             (en R20)
+test_f050_propuesta.py::test_f050_r5_filas_barajadas_misma_propuesta                       (en R20)
+test_f050_propuesta.py::test_f050_r2_diferencias_por_debajo_de_la_millonesima_son_empate   (en R20)
+test_f068_reglas.py::test_f068_r2_gana_la_de_mas_can_sumado                                (en R20)
+test_f068_sql.py::test_f068_r11_sql_exacta_y_parametros                                    (en R20)
+test_f068_sql.py::test_f068_r11_lotes_de_recursos - assert False                           (NO está en R20)
+```
+
+`test_f068_r11_lotes_de_recursos` compara la SQL de cada lote con la constante
+`SQL` del módulo, la misma que usa `sql_exacta_y_parametros`. Cambiar esa
+constante arregla los dos sin tocar la función del segundo, pero cambia lo que
+espera, y R20 dice «Cambian **solo** estos tests… Si otro lo pide, PARA y se
+pregunta». Lo decide el humano: añadirlo a R20 o no.
+
+**¿Hay más?** T2-T8 se aplicaron en una copia desechable (`git archive` de
+`bed8601`, fuera del repositorio), con la constante `SQL` ya cambiada y los
+tests de R20 reescritos: transfer `2541 passed, 4 skipped` (los 4 saltan porque
+la copia no tiene el repositorio `partes` al lado), api `2059 passed` y front
+`851 passed`. Ningún
+otro test anterior pide cambio. Nada de eso está en la rama.
+
+## Portero de partida (2026-12-12, sin cambios de F-084)
+
+- 1.ª pasada: rojo solo por
+  `tests/test_f059_ejecucion.py::test_f059_r9_timeout_mata_el_arbol_y_no_es_rojo`
+  (`1 failed, 1416 passed`, no existía `nieto.pid`), con varias suites de otros
+  proyectos corriendo a la vez en la máquina.
+- 2.ª pasada: `ENTORNO LISTO`; raíz `2344 passed, 47 skipped in 1551.19s`.
