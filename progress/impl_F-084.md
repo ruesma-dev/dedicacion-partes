@@ -98,6 +98,17 @@ r12…r15 sobre `partida_de_viaje` y `es_viaje` (27)   AttributeError: no existe
 en `CD`, postventa o VAR. «Los motivos caben» pasa porque sin texto sale el
 código.
 
+### T7 · Los rótulos (R18)
+
+```
+pytest services/dedicacion-api/tests/test_f084_api.py              → 5 failed
+la_propuesta_de_viaje_se_guarda    assert False is True
+su_rotulo                          KeyError: 'viaje'
+en_el_excel_con_su_origen (3)      assert 'viaje: partida de viajes' == 'regla de viajes: partida de viajes'
+pytest services/dedicacion-front/tests/test_f084_front.py          → 1 failed
+rotulo_del_metodo_viaje            assert 'viaje: "regla de viajes",' in 'function rotuloOrigen(metodo, origen) {…'
+```
+
 ## Portero de partida (2026-12-12, sin cambios de F-084)
 
 - 1.ª pasada: rojo solo por
