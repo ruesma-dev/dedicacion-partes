@@ -28,7 +28,6 @@ copia cerrada de `partes`.
 """
 from __future__ import annotations
 
-import re
 from collections.abc import Iterable
 from dataclasses import dataclass
 
@@ -37,7 +36,10 @@ from application.services.partida_catalog import (
     PartidaNodo,
     clasifica_categoria,
 )
-from application.services.partida_matcher import ambito_categoria
+from application.services.partida_matcher import (
+    ambito_categoria,
+    clave_orden_codigo,
+)
 from application.services.partida_resolver import resolver_normal
 
 #: R20: una partida elegida que ya no es hoja activa del presupuesto de la
@@ -46,8 +48,6 @@ from application.services.partida_resolver import resolver_normal
 MOTIVO_PARTIDA_NO_HOJA = (
     "la partida {cod} elegida no es una partida hoja activa del presupuesto "
     "de la obra {obra}: no se escribe; elige otra partida")
-
-_TROZOS = re.compile(r"[0-9]+|[^0-9]+")
 
 
 @dataclass(frozen=True)
@@ -75,16 +75,6 @@ class Propuesta:
     res: str | None
     metodo: str            # parte_anterior | ultimo_parte | auto_* | postventa
     origen: str | None = None
-
-
-def clave_orden_codigo(cod: str | None) -> tuple:
-    """Orden natural de un código: los grupos de dígitos como enteros y el
-    resto en mayúsculas (`CI.1.9` antes que `CI.1.10`). Cada trozo lleva
-    delante si es texto (`True`) o número (`False`): así nunca se compara un
-    número con un texto, y los números van antes."""
-    return tuple((False, int(t)) if t.isascii() and t.isdigit()
-                 else (True, t.upper())
-                 for t in _TROZOS.findall((cod or "").strip()))
 
 
 def ventana(ano: int, mes: int, meses_atras: int) -> tuple[int, int]:
