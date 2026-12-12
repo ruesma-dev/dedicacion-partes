@@ -280,6 +280,15 @@ def test_f084_r7_tambien_por_nombre():
                  (12, "CI.2", "ENCARGADO 2 (MARTIN)")) is None
 
 
+def test_f084_r7_el_empate_exacto_no_se_repite_con_la_fonetica():
+    """R2 y R7: dos con el nombre exacto empatan. La parecida, que sería la
+    única con la fonética, no desempata: la exacta ya casó por nombre."""
+    assert _casa("Encargado", "Martin Lopes",
+                 (11, "CI.1", "ENCARGADO 1 (MARTIN)"),
+                 (12, "CI.2", "ENCARGADO 2 (MARTIN)"),
+                 (13, "CI.3", "ENCARGADO (MARTIM LOPEZ)")) is None
+
+
 def test_f084_r7_dos_iguales_y_una_distinta_no_propone():
     assert _casa("JEFE PRODUCCION", None, (11, "CI.1", "JEFE DE OBRA"),
                  *EMPATADAS) is None
@@ -341,6 +350,17 @@ def test_f084_r8_mismo_codigo_no_depende_del_orden(del_reves):
     hojas = [(12, "CI.01", "CAPATAZ"), (11, "CI.1", "CAPATAZ")]
     assert _casa("Capataz", None, *(hojas[::-1] if del_reves else hojas)
                  )[0] == 11
+
+
+@pytest.mark.parametrize("del_reves", [False, True])
+def test_f084_r8_sin_descripcion_cuentan_como_iguales(del_reves):
+    """R8 a la letra: si ninguna empatada tiene `res`, son iguales aunque
+    su `tex`, que da el rol, sea distinto: la de código menor."""
+    hojas = [(12, "CI.2", None, "ENCARGADO (zona norte)"),
+             (11, "CI.1", None, "ENCARGADO OBRA (zona sur)")]
+    assert _casa("Encargado de obra", None,
+                 *(hojas[::-1] if del_reves else hojas)) == (
+        11, 0.9, "auto_categoria")
 
 
 def test_f084_r8_la_clave_de_orden_es_la_misma_funcion():

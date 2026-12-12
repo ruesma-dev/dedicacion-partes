@@ -46,11 +46,8 @@ r28_mapea_ide_y_fec[entero|texto]                      assert (0, 0) == (987654,
 19 failed, 9 passed in 1.06s
 ```
 
-**Sin RED** (pasan con el código de antes): R25
-(`la_ultima_de_baja_no_busca_otra_anterior`), R26
-(`origen_con_las_lineas_de_ese_mes_y_esa_partida`), la parte de R27 que dice que
-el paso (3) no cambia y `misma_clave_en_la_misma_partida_si_propone`. El segundo
-test de R26 sí falla: su partida ganadora es la de R24.
+**Sin RED** (ya pasaban): R25, el primero de los dos de R26, el paso (3) de R27
+y `misma_clave_en_la_misma_partida_si_propone`.
 
 ### T2 · Tests anteriores que caen al cambiar la regla (antes de reescribirlos)
 
@@ -87,10 +84,8 @@ r7_tras_el_empate_decide_el_ultimo_parte     assert (11, 'auto_categoria') == (1
 r8_iguales_la_de_codigo_menor (2)            assert (11, 0.9, 'auto_categoria') == (12, 0.9, …)
 ```
 
-Los dos de R9 reproducen el caso de la 0729: hoy, dos partidas de `CD`. **Sin
-RED**: R4 entero, el orden puro de R10 y R19; y, de los demás, lo que ya valía
-(la fonética sin ninguna exacta, el 0,92 de dos palabras, los empates por debajo
-de la mejor clave y R8 cuando la menor ya iba delante).
+Los dos de R9 reproducen la 0729: hoy, dos partidas de `CD`. **Sin RED**: R4, el
+orden puro de R10, R19 y, de los demás, lo que ya valía.
 
 ### T5 · Los viajes (R11-R17), con `reglas_vinculados.py` de antes
 
@@ -108,9 +103,8 @@ r17_el_preflight_omite_la_que_ya_no_es_hoja    ('escribir', None) == ('omitir', 
 r12…r15 sobre `partida_de_viaje` y `es_viaje` (27)   AttributeError: no existen
 ```
 
-**Sin RED**: R11 (como en F-068), el historial por delante y, de R16, el titular
-en `CD`, postventa o VAR. «Los motivos caben» pasa porque sin texto sale el
-código.
+**Sin RED**: R11, el historial por delante, de R16 el titular en `CD`, postventa
+o VAR, y «los motivos caben» (sin texto sale el código).
 
 ### T7 · Los rótulos (R18)
 
@@ -150,36 +144,40 @@ Comparando las funciones de `dev` y de la rama (`ast`), solo cambian estos:
 | `test_f068_sql.py` | `r11_sql_exacta_y_parametros`, `r11_lotes_de_recursos` | la constante `SQL` que comparten gana las dos columnas; sus funciones no se tocan |
 | `test_f068_api.py` (api) | `r17_metodos_de_propuesta_de_subfila` | la tupla, con `viaje` |
 
-Conservan el nombre (R20 los cita por él) y un docstring dice qué cambió, como
-ya se hizo en F-055. Además, los constructores de filas `_h` (F-050) y `_l`
-(F-068) ganan parámetros opcionales con defecto 0: los demás tests no cambian.
+Conservan el nombre (R20 los cita) y un docstring dice qué cambió. Las ayudas
+`_h` (F-050) y `_l` (F-068) ganan parámetros opcionales con defecto 0.
 
-## Portero de partida (2026-12-12, sin cambios de F-084)
+## `bash harness/init.sh` (2026-12-12)
 
-- 1.ª pasada: rojo solo por
-  `tests/test_f059_ejecucion.py::test_f059_r9_timeout_mata_el_arbol_y_no_es_rojo`
-  (`1 failed, 1416 passed`, no existía `nieto.pid`), con varias suites de otros
-  proyectos corriendo a la vez en la máquina.
-- 2.ª pasada: `ENTORNO LISTO`; raíz `2344 passed, 47 skipped in 1551.19s`.
-
-## `bash harness/init.sh` final (T13, 2026-12-12)
-
-- 1.ª pasada, roja: solo en la raíz,
+- De partida, sin cambios de F-084: 1.ª pasada, roja solo por
+  `test_f059_r9_timeout_mata_el_arbol_y_no_es_rojo` (`1 failed, 1416 passed`);
+  2.ª, `ENTORNO LISTO`, raíz `2344 passed, 47 skipped`.
+- T13: 1.ª pasada, roja solo por
   `test_f059_r7_el_arranque_va_antes_y_se_para_al_terminar[…30-2-TIMEOUT]`
-  (`1 failed, 1427 passed`; el proceso nieto seguía vivo 0,5 s después de
-  matarlo). Servicios en verde. **No es el `r9` conocido**, pero es del mismo
-  fichero y mecanismo; F-084 no toca ni el test ni `harness/*.py`, y el fichero
-  pasó solo 3 de 3 veces (98 passed). Se atribuye a la carga, sin demostrarlo.
-- 2.ª pasada, mismo árbol: `ENTORNO LISTO`, sin `[KO]` (servicios por caché).
+  (`1 failed, 1427 passed`): no es el `r9` conocido, pero sí su fichero y
+  mecanismo. F-084 no los toca y aparte pasó 3 de 3 veces. Se atribuye a la
+  carga, sin demostrarlo. 2.ª, mismo árbol: `ENTORNO LISTO`, sin `[KO]`.
+- Tras T14 y T15: `ENTORNO LISTO` a la primera, sin `[KO]` (api y front, por caché).
+
+## Tests que pidió la review (T15, B2)
+
+Sin tocar producción, así que pasan a la primera: su RED son los mutantes de la
+review, en una copia desechable (`git archive`; base `73 passed`):
+
+```
+m2  r7_el_empate_exacto_no_se_repite_con_la_fonetica  assert (13, 1.0, 'auto_nombre') is None            → 1 failed, 72 passed
+m3  r8_sin_descripcion_cuentan_como_iguales (2)       assert None == (11, 0.9, 'auto_categoria')         → 2 failed, 71 passed
+```
+
+Sin `res` en ninguna, vale la letra de R8: iguales, la de código menor (4 de
+45.076 partidas tienen `tex` sin `res`, todas de `CD`; medido por el líder).
 
 ## Decisiones y desviaciones de la spec
 
 - R8: si coinciden descripción **y** código, gana el menor `ide`. Sin ello, el
   resultado dependería del orden de las filas. El líder lo añadió después a R8.
-- AYTE (D4 a): implementada tal cual. El líder leyó en Sigrid las categorías:
-  la única con «AYTE» es «AYTE. ALBAÑIL», que ya buscaba en CI y CD por
-  «albañil». No cambia nada hoy.
-- `text_match.py` y `partida_catalog.py`, byte a byte como estaban (R19).
+- AYTE (D4 a): tal cual. En Sigrid (leído por el líder) la única categoría con
+  «AYTE» es «AYTE. ALBAÑIL», que ya buscaba en CI y CD: hoy no cambia nada.
 
 ## Tests por requisito (`test_f084_rN_…`)
 
@@ -192,23 +190,17 @@ MANUAL; R23, retirado; R24-R28, `test_f084_parte_anterior.py`.
 
 | Evidencia | Resultado |
 |---|---|
-| Tests | raíz 2344 passed, 47 skipped; api 2059 passed (5 de F-084); front 851 passed (1); transfer 2551 passed (154) |
+| Tests | raíz 2344 passed, 47 skipped; api 2059 passed (5 de F-084); front 851 passed (1); transfer 2554 passed (157) |
 | Cobertura de las líneas cambiadas | `PUERTA COBERTURA`: 100,0 % de 87 (87/87, umbral 90 %, nivel `critico`) |
 | Mutación | `python -m harness.mutacion --feature F-084` sobre `d8a6ea4` (después, solo tests y papeleo): 65 generados, 38 candidatos (uno por línea), 38 evaluados: 35 muertos, **3 supervivientes**, 0 timeouts; 814,8 s, 4 workers |
-| Ronda a mano | 21 mutantes de orden y literales: 18 muertos, 1 hueco cerrado con test (R5), **2 supervivientes** |
-| Tiempo de las suites | raíz 1298,4 s; api 275,6 s; front 267,3 s; transfer 107,2 s |
+| Ronda a mano | 21 mutantes de orden y literales: 18 muertos, 1 hueco cerrado con test (R5), **2 supervivientes**. De los 13 de la review, m2 y m3 ya mueren |
+| Tiempo de las suites | raíz 1499,4 s; transfer 61,3 s; api 275,6 s y front 267,3 s (su última pasada sin caché) |
 | Capa e2e | N/A: ningún servicio declara el bloque e2e |
 
 **Los 5 supervivientes se proponen como equivalentes; falta la aceptación
-escrita del humano.** Demostración de cada uno en `progress/mutacion_F-084.md`:
-
-1. `partida_matcher.py:205`, `strict=True` → `False`: las dos listas miden igual.
-2. `propuesta_partida.py:110`, `ano * 100` → `* 101`: mismo orden con meses 1-12.
-3. `reglas_vinculados.py:314`, `n is None` → `not n`: un nodo siempre es verdadero.
-4. E1, `partida_matcher.py`, rol exacto y puntuación del rol, permutados: con
-   rol exacto la puntuación ya es la máxima.
-5. E21, `registro_vinculados.py`, `ci` sin `titular=titular`: se llama en la
-   misma vuelta del bucle.
+escrita del humano**: `partida_matcher.py:205`, `propuesta_partida.py:110`,
+`reglas_vinculados.py:314`, E1 y E21. Motivo y demostración ejecutable de cada
+uno, en `progress/mutacion_F-084.md`.
 
 ## Documento del ecosistema (T14, B1)
 
