@@ -208,7 +208,7 @@ El método `viaje` no estaba en los dos documentos que listan los métodos; el
 «no aplica» de antes era un error. Ahora consta en `docs/INTEGRACION.md` §5 (sus
 tres `origen`, quién lo guarda y quién lo escribe; son seis) y §7 (orden de
 despliegue y la api vieja), y en esos dos sitios de
-`C:\Users\pgris\PycharmProjects\azure-apps\dedicacion.md`: commit **`fae53d0`**
+`C:\Users\pgris\PycharmProjects\azure-apps\dedicacion.md`: commits **`fae53d0`** y `a2364cf` (cabecera, del líder)
 en `main`, solo ese fichero, tras `git pull --rebase` sin conflicto. Sin push.
 
 ## Pendiente
