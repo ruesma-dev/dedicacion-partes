@@ -1,7 +1,7 @@
 <!-- progress/manual_F-084.md -->
 # F-084 · Verificaciones MANUAL
 
-**PENDIENTE. Nadie ha lanzado nada de esto con el código de F-084.**
+**HECHAS M1 y M2 el 2026-12-12 por el líder (solo lectura): CUMPLEN.** Resultado al final.
 
 M1 y M2 **solo leen Sigrid** (`POST /api/sql/read`): ni `preflight`, ni
 `ejecutar`, ni escrituras. Los puede lanzar el humano o el líder. (La M3 de la
@@ -80,4 +80,16 @@ Tarda unos minutos (40 presupuestos y el historial de dos años).
 D11 no mueve estas cifras con ninguna opción de D12-D14 (`progress/explore_F-084.md`
 §6): el paso 1 propone lo mismo en las 466 líneas.
 
-**Resultado real**: (pendiente)
+**Resultado real** (líder, 2026-12-12; M1 con `dev` `531f878`, M2 con la rama en
+`662faa6`): **cumplen las dos, con las cifras esperadas**.
+
+- **M1**: `coinciden con lo escrito 453 de 466 · por parte anterior 423`; `lineas
+  466 · llegan al casamiento 43 · coinciden con lo escrito 31 · propuestas fuera de
+  CI 2`. Los dos recursos: 24 líneas (recurso y obra), 19 con partida de `CD`; en la 0729,
+  `18.65` y `02.01.31`.
+- **M2**: `coinciden con lo escrito 457 de 466 · por parte anterior 423`; `lineas
+  466 · llegan al casamiento 43 · coinciden con lo escrito 35 · propuestas fuera de
+  CI 0`. Los dos recursos: 24 de 24 en `CI*`; en la 0729, `CI.01.16` a los dos.
+
+Medida aparte para O1 de la review (solo lectura, 40 obras de 2026): de 45.076
+partidas, 76 no tienen `res` y solo 4 de ellas tienen `tex`, todas de `CD`.

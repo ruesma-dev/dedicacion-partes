@@ -69,7 +69,7 @@ aciertos de nombre). **Viaje**: vinculado de tipo `VIAJE` (`auxrestip.cod`).
   normalizadas no son todas iguales, ENTONCES el casamiento no debe proponer y
   pasa al último parte. Nunca «la primera del presupuesto». (capa: unit)
 - **R8.** `[D5]` CUANDO todas las empatadas tienen la misma `res` normalizada
-  (`CI.01.08` y `CI.01.08_1`, «CAPATAZ»), el sistema debe proponer la de
+  (`CI.01.08` y `CI.01.08_1`, «CAPATAZ»; o ninguna la tiene), el sistema debe proponer la de
   código menor en orden natural (`clave_orden_codigo`) y, a igual código, la
   de menor `ide`, sea cual sea su orden en el presupuesto. (capa: unit)
 - **R9.** El caso de la 0729 debe tener un test con un presupuesto inventado:

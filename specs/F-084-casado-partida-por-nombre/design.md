@@ -199,9 +199,9 @@ Firma: «Decidido por Pablo Gris el 2026-12-03 (D1, D2) y el 2026-12-12
 **¿Cruza la frontera del proyecto? No** en contrato: ni endpoint, ni tabla, ni
 columna, ni variable, ni lectura nueva de Sigrid (el historial lee dos columnas
 más de `hmores` en la misma consulta a `sigrid-api`). El valor `viaje` de
-`metodo` viaja solo entre la api y el transfer de este monorepo.
-`azure-apps/dedicacion.md` no describe el casado ni los métodos: **no se
-actualiza**. Sí cambia qué partida se **propone** (y se escribe si nadie la
+`metodo` viaja solo entre la api y el transfer de este monorepo, pero la lista
+de métodos está en `docs/INTEGRACION.md` §5 y en `azure-apps/dedicacion.md`:
+**se actualizan los dos** (corregido en la review, B1). Sí cambia qué partida se **propone** (y se escribe si nadie la
 cambia), en Sigrid; y `partes`, que no consume nada nuestro, tiene el mismo
 fallo en su copia: aviso del líder (T12), no documento.
 
@@ -245,5 +245,6 @@ decisión abierta.
 - **Riesgo: una abreviatura nueva** en Sigrid no se reconoce hasta que se
   añada a la lista (D4); queda como hoy, no peor.
 - **Descartado: tocar `text_match`** (lo usa `partes`): basta `normalize`.
-- **Descartado: un módulo nuevo** con el casador y la copia intacta (§1), y
-  viajes por cuenta (D9 b).
+- **Riesgo: un viaje guardado con «la del trabajador» no sigue a la propuesta
+  del titular** si esta cambia (R14, R17). Hoy no hay viajes vinculados (§8 D8).
+- **Descartado: un módulo nuevo** y la copia intacta; viajes por cuenta (D9 b).
