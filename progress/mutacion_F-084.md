@@ -75,7 +75,7 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 > siempre lo mismo, y `strict` solo cambia algo si miden distinto.
 > Demostración (desde `services/dedicacion-transfer`): `.venv/Scripts/python.exe -c "p=[((1,),0),((2,),1)]; c=[k for k,_ in p]; print(list(zip(c,p,strict=True))==list(zip(c,p,strict=False)))"`
 > → `True`; vale para toda lista, porque la longitud es la misma.
-> Decisión: mutante **equivalente**, propuesto; falta la aceptación del humano.
+> Decisión: mutante **equivalente**, aceptado por el humano el 2026-12-12 («ok a amabas cosas»).
 
 ### 2. `services/dedicacion-transfer/application/services/propuesta_partida.py:110` [entero]
 
@@ -86,12 +86,12 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 #### Análisis
 
 > Por qué ningún test lo caza: la clave solo se compara (`max` e igualdad), y
-> con `mes` entre 1 y 12 (`hmores.mes`) tanto `ano*100+mes` como `ano*101+mes`
+> con `mes` entre 1 y 12 (`hmo.mes`) tanto `ano*100+mes` como `ano*101+mes`
 > ordenan igual que `(ano, mes)` y no repiten valor.
 > Demostración, exhaustiva para los años 0-2100 y los meses 0-12:
 > `python -c "import itertools as i; P=list(i.product(range(2101),range(13))); print(sorted(P,key=lambda p:p[0]*101+p[1])==sorted(P,key=lambda p:p[0]*100+p[1])==P, len({a*101+m for a,m in P})==len(P))"`
 > → `True True`.
-> Decisión: mutante **equivalente**, propuesto; falta la aceptación del humano.
+> Decisión: mutante **equivalente**, aceptado por el humano el 2026-12-12 («ok a amabas cosas»).
 
 ### 3. `services/dedicacion-transfer/application/services/reglas_vinculados.py:314` [veracidad]
 
@@ -106,7 +106,7 @@ Cada superviviente es una línea que ningún test comprueba de verdad, o una mut
 > vacío. `not n` y `n is None` dicen lo mismo.
 > Demostración (desde `services/dedicacion-transfer`): `.venv/Scripts/python.exe -c "from application.services.partida_catalog import PartidaNodo as P; print(bool(P(ide=0,padide=None,cod=None,res=None,tex=None)), hasattr(P,'__bool__'), hasattr(P,'__len__'))"`
 > → `True False False`.
-> Decisión: mutante **equivalente**, propuesto; falta la aceptación del humano.
+> Decisión: mutante **equivalente**, aceptado por el humano el 2026-12-12 («ok a amabas cosas»).
 
 ## No muertos: código de salida
 
@@ -188,7 +188,7 @@ lado). PM = `partida_matcher.py`, PP = `propuesta_partida.py`, RV =
 >           for c in T for p in N if m._rol_exacto(c, m._rol_texto(p))))
 > ```
 > → `True` (con tres palabras, 21.780 pares de rol exacto y ninguno distinto de 1,0).
-> Decisión: **equivalente**, propuesto; falta la aceptación del humano.
+> Decisión: **equivalente**, aceptado por el humano el 2026-12-12 («ok a amabas cosas»).
 
 #### Análisis de E21
 
@@ -209,4 +209,4 @@ lado). PM = `partida_matcher.py`, PP = `propuesta_partida.py`, RV =
 > print(len(n), w() is None)
 > ```
 > → `1 True`: una llamada, dentro de la función, y nadie se queda con `ci`.
-> Decisión: **equivalente**, propuesto; falta la aceptación del humano.
+> Decisión: **equivalente**, aceptado por el humano el 2026-12-12 («ok a amabas cosas»).

@@ -197,8 +197,8 @@ MANUAL; R23, retirado; R24-R28, `test_f084_parte_anterior.py`.
 | Tiempo de las suites | raíz 1499,4 s; transfer 61,3 s; api 275,6 s y front 267,3 s (su última pasada sin caché) |
 | Capa e2e | N/A: ningún servicio declara el bloque e2e |
 
-**Los 5 supervivientes se proponen como equivalentes; falta la aceptación
-escrita del humano**: `partida_matcher.py:205`, `propuesta_partida.py:110`,
+**Los 5 supervivientes, equivalentes: aceptados por el humano el 2026-12-12
+(«ok a amabas cosas»)**: `partida_matcher.py:205`, `propuesta_partida.py:110`,
 `reglas_vinculados.py:314`, E1 y E21. Motivo y demostración ejecutable de cada
 uno, en `progress/mutacion_F-084.md`.
 
