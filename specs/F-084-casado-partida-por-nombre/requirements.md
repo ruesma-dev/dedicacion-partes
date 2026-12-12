@@ -125,7 +125,9 @@ aciertos de nombre). **Viaje**: vinculado de tipo `VIAJE` (`auxrestip.cod`).
   `test_f050_r5_filas_barajadas_misma_propuesta` (sus filas ganan `hide`); en
   `test_f068_reglas.py`, `test_f068_r2_gana_la_de_mas_can_sumado` y
   `test_f068_r2_empate_no_propone`; en `test_f068_sql.py`,
-  `test_f068_r11_sql_exacta_y_parametros`; en la api,
+  `test_f068_r11_sql_exacta_y_parametros` y `test_f068_r11_lotes_de_recursos`
+  (solo la constante `SQL` que comparten; añadido por el humano el 2026-12-12,
+  «ok»); en la api,
   `test_f068_r17_metodos_de_propuesta_de_subfila`. Ni los de mapeo
   (`FILA_SIGRID`) ni `test_f055_r38_a_que_no_propone_pasa_a_c_no_a_b`. Si otro
   lo pide, PARA y se pregunta. (capa: unit)
