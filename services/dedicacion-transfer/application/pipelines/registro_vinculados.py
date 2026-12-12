@@ -9,7 +9,8 @@ Aparte de `registro_pipeline.py` para no engordarlo:
   titular en postventa, VAR o partida no `CI*`; si no (F-068), su
   historial en la obra y, sin él, su cuenta (la subcuenta de la cuenta de
   su hora por defecto, `reshor.caaide`, entre las cuentas del presupuesto
-  de la obra) y su nombre. F-074: SOLO corre en segundo plano (la cola del
+  de la obra) y su nombre, o, si es un viaje (F-084), la regla de viajes
+  (`partida_de_viaje`). F-074: SOLO corre en segundo plano (la cola del
   mes y el selector), nunca en el preflight.
 - El preflight (R12-R26), en los puntos del pipeline donde sus lecturas
   van JUNTO a las de los titulares (R27): `decidir` tras la partida del
@@ -92,6 +93,8 @@ from application.services.reglas_vinculados import (
     clave_sin_partida_vinculado,
     decidir_vinculados,
     es_linea_de,
+    es_viaje,
+    partida_de_viaje,
     partida_del_vinculado,
     partida_por_cuenta_o_nombre,
     partida_por_historial,
@@ -215,7 +218,11 @@ class PasoVinculados:
                     return partida_por_historial(historial(), rid,
                                                  int(origen_ide), nodos)
 
-                def ci(rid: int = rid, v: dict = v):
+                def ci(rid: int = rid, v: dict = v,
+                       titular: PartidaTitular = titular):
+                    if es_viaje(v.get("tipo")):
+                        # F-084 (R12-R16): ni su cuenta ni su nombre.
+                        return partida_de_viaje(nodos, titular)
                     sub = subcuenta_de_linea(horas().get(rid, []), None)
                     return partida_por_cuenta_o_nombre(
                         nodos, cuentas(), sub, v.get("tipo_res"),

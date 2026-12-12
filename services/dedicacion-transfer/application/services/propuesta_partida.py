@@ -8,16 +8,18 @@ allí, no aquí. Módulo PURO: recibe el presupuesto de la obra (los nodos de
 La propuesta es la del primer paso que dé una, en el orden a → c → b
 (F-055 R38, D10 del 2026-10-14; en F-050 era a → b → c):
 
-  a. PARTE ANTERIOR (`parte_anterior`): el mes más reciente con líneas del
-     recurso en ESTA obra; gana la partida con más `can` sumado.
+  a. PARTE ANTERIOR (`parte_anterior`): la partida de la ÚLTIMA línea con
+     `can` > 0 del recurso en ESTA obra (F-084, D11; hasta entonces, la de
+     más `can` sumado del último mes).
   c. CASAMIENTO por nombre y categoría (`resolver_normal`, `auto_*`).
   b. ÚLTIMO PARTE (`ultimo_parte`): el mes más reciente con líneas del
      recurso en OTRA obra; gana el par (código, descripción) con más `can`,
      trasladado a esta obra si casa con UNA sola hoja activa. Como el
      casamiento casi siempre da algo, (b) solo actúa cuando no casa nada.
 
-Un empate, o un traslado con cero o varias hojas, hace que ese paso no
-proponga: nunca «la primera». Toda propuesta es hoja activa del presupuesto.
+Un empate, un traslado con cero o varias hojas o, en (a), una última que ya
+no es hoja activa, hace que ese paso no proponga: nunca «la primera». Toda
+propuesta es hoja activa del presupuesto.
 
 El MAYOR (CD, CI, CP u OTRO) de una partida se toma de la RAÍZ de la que
 cuelga, no de `categoria` (que mira antes la descripción de la propia hoja y
@@ -26,7 +28,6 @@ copia cerrada de `partes`.
 """
 from __future__ import annotations
 
-import re
 from collections.abc import Iterable
 from dataclasses import dataclass
 
@@ -35,7 +36,10 @@ from application.services.partida_catalog import (
     PartidaNodo,
     clasifica_categoria,
 )
-from application.services.partida_matcher import ambito_categoria
+from application.services.partida_matcher import (
+    ambito_categoria,
+    clave_orden_codigo,
+)
 from application.services.partida_resolver import resolver_normal
 
 #: R20: una partida elegida que ya no es hoja activa del presupuesto de la
@@ -44,8 +48,6 @@ from application.services.partida_resolver import resolver_normal
 MOTIVO_PARTIDA_NO_HOJA = (
     "la partida {cod} elegida no es una partida hoja activa del presupuesto "
     "de la obra {obra}: no se escribe; elige otra partida")
-
-_TROZOS = re.compile(r"[0-9]+|[^0-9]+")
 
 
 @dataclass(frozen=True)
@@ -61,6 +63,9 @@ class LineaHistorial:
     paride: int
     par_cod: str | None
     par_res: str | None
+    #: F-084 (R28): con qué se ordena «la última» dentro del mes.
+    hide: int = 0          # hmores.ide
+    fec: int = 0           # hmores.fec, entero AAAAMMDD
 
 
 @dataclass(frozen=True)
@@ -70,16 +75,6 @@ class Propuesta:
     res: str | None
     metodo: str            # parte_anterior | ultimo_parte | auto_* | postventa
     origen: str | None = None
-
-
-def clave_orden_codigo(cod: str | None) -> tuple:
-    """Orden natural de un código: los grupos de dígitos como enteros y el
-    resto en mayúsculas (`CI.1.9` antes que `CI.1.10`). Cada trozo lleva
-    delante si es texto (`True`) o número (`False`): así nunca se compara un
-    número con un texto, y los números van antes."""
-    return tuple((False, int(t)) if t.isascii() and t.isdigit()
-                 else (True, t.upper())
-                 for t in _TROZOS.findall((cod or "").strip()))
 
 
 def ventana(ano: int, mes: int, meses_atras: int) -> tuple[int, int]:
@@ -109,24 +104,34 @@ def _origen(lineas: list[LineaHistorial]) -> str:
     return f"parte {partes} · {l.mes:02d}/{l.ano} · obra {obras}"
 
 
+def _clave_ultima(l: LineaHistorial) -> tuple[int, int, int]:
+    """F-084 (R24, D12): el orden de «la última»: el mes del parte, la `fec`
+    de la línea y su `ide` (la última escrita)."""
+    return l.ano * 100 + l.mes, l.fec, l.hide
+
+
 def previa_en_obra(historial: Iterable[LineaHistorial], recurso: int | None,
                    obra_ide: int,
                    hojas: dict[int, PartidaNodo]) -> Propuesta | None:
-    """Paso (a), parte anterior: el recurso en esta obra."""
+    """Paso (a), parte anterior: la partida de la ÚLTIMA línea con `can` > 0
+    del recurso en esta obra (F-084, R24). Dos partidas con la misma clave
+    (solo sin `ide`) o una que ya no está en `hojas` (R25: no se busca otra
+    más antigua): None."""
     propias = [l for l in historial
-               if l.reside == recurso and l.obride == obra_ide and l.paride]
+               if l.reside == recurso and l.obride == obra_ide and l.paride
+               and (l.can or 0) > 0]
     if not propias:
         return None
-    del_mes = _del_ultimo_mes(propias)
-    sumas: dict[int, float] = {}
-    for l in del_mes:
-        sumas[l.paride] = sumas.get(l.paride, 0.0) + float(l.can or 0)
-    ganadora = _maximo_unico(sumas)
-    nodo = hojas.get(ganadora)
+    ultima = max(_clave_ultima(l) for l in propias)
+    partidas = {l.paride for l in propias if _clave_ultima(l) == ultima}
+    if len(partidas) > 1:
+        return None
+    nodo = hojas.get(partidas.pop())
     if nodo is None:
         return None
     return Propuesta(nodo.ide, nodo.cod, nodo.res, "parte_anterior",
-                     _origen([l for l in del_mes if l.paride == ganadora]))
+                     _origen([l for l in _del_ultimo_mes(propias)
+                              if l.paride == nodo.ide]))
 
 
 def _clave_traslado(cod: str | None, res: str | None) -> tuple:

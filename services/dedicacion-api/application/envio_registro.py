@@ -61,6 +61,7 @@ TEXTOS_ORIGEN = {
     "titular": "la del trabajador",
     "capitulo_ci4": "capítulo CI.4 en empate",
     "delegacion": "partida de delegación",
+    "viaje": "regla de viajes",
 }
 _ERROR_OBRA = "Error de la obra: no se registra"
 

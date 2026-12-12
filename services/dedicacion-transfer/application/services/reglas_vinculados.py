@@ -31,6 +31,10 @@ si no, `partida_por_cuenta_o_nombre`: una hoja con su cuenta, el casador
 del trabajador entre varias (o entre las `CI*` si ninguna) y, en empate, la
 única del capítulo CI.4. Si nada decide, sin partida, nunca la primera.
 
+F-084: un VIAJE (`es_viaje`) no pasa por la cuenta ni el nombre: tras el
+historial va a la partida de viajes de la obra, a la de su titular o a la
+de vehículos (`partida_de_viaje`).
+
 Las lecturas (presupuesto, cuentas, validez de la elegida) son del
 pipeline; este módulo no importa ningún cliente.
 """
@@ -71,18 +75,36 @@ METODO_CI_TIPO = "ci_tipo"      # la CI de su tipo (R15)
 #: anterior» del trabajador; (R7): la única del capítulo CI.4 en un empate.
 METODO_PARTE_ANTERIOR = "parte_anterior"
 METODO_CAPITULO_CI4 = "capitulo_ci4"
+#: F-084 (R12-R15): la de la regla de viajes; su `origen` dice cuál es.
+METODO_VIAJE = "viaje"
 #: F-068 (R16): los métodos de una propuesta PROPIA del vinculado (la del
-#: historial, la de su cuenta, las del casador y la del CI.4): la guardada
-#: que vale se escribe tal cual. La de `titular` se recalcula.
+#: historial, la de su cuenta, las del casador y la del CI.4; F-084, R17: y
+#: la de viajes): la guardada que vale se escribe tal cual. La de `titular`
+#: se recalcula.
 METODOS_PROPUESTA_PROPIA = (METODO_PARTE_ANTERIOR, METODO_CI_TIPO,
                             "auto_nombre", "auto_categoria",
-                            METODO_CAPITULO_CI4)
+                            METODO_CAPITULO_CI4, METODO_VIAJE)
+
+#: F-084 (R12): los tipos de recurso (`auxrestip.cod`) que son un viaje.
+TIPOS_VIAJE = frozenset({"VIAJE"})
+#: R12 (D9): una palabra de la descripción que hace de viajes una partida.
+_PALABRAS_VIAJES = {"viaje", "viajes"}
+#: R15 (D9): cómo se llama, entera, la partida de vehículos.
+_RES_VEHICULOS = {"vehiculo", "vehiculos"}
+#: R12-R15: de dónde sale la partida de un viaje (`partida_origen`).
+ORIGEN_VIAJES = "partida de viajes"
+ORIGEN_VIAJE_TITULAR = "la del trabajador"
+ORIGEN_VIAJE_VEHICULOS = "vehículos"
 
 #: Sin partida (R16): ninguna hoja activa con la subcuenta, o varias.
 MOTIVO_SIN_CI = "sin_ci"
 MOTIVO_VARIAS_CI = "varias_ci"
 #: F-068 (R9): sin su cuenta, varias casan por nombre y el CI.4 no desempata.
 MOTIVO_EMPATE_NOMBRE = "empate_nombre"
+#: F-084 (R13, R15): un viaje con varias partidas de viajes en la obra, o
+#: sin ninguna, sin la de su titular y sin una sola de vehículos.
+MOTIVO_VARIAS_VIAJES = "varias_viajes"
+MOTIVO_SIN_VIAJE = "sin_viaje"
 #: R15: la elegida que no es hoja activa del presupuesto (como F-050).
 MOTIVO_ELEGIDA_NO_VALIDA = (
     "la partida {cod} elegida para el recurso vinculado no es una partida "
@@ -142,7 +164,8 @@ _METODO_VAR = "var"
 @dataclass(frozen=True)
 class PartidaElegida:
     """Una partida concreta: la elegida en la subfila, la CI del tipo o,
-    F-068, la del historial (con su `origen`) o la del nombre."""
+    F-068, la del historial (con su `origen`) o la del nombre; F-084, la de
+    un viaje (con su `origen`)."""
     paride: int
     cod: str | None = None
     res: str | None = None
@@ -255,8 +278,47 @@ def partida_ci_del_tipo(hojas: dict[int, PartidaNodo],
     return _elegida(candidatas[0]), METODO_CI_TIPO
 
 
-def _elegida(n: PartidaNodo) -> PartidaElegida:
-    return PartidaElegida(paride=int(n.ide), cod=n.cod, res=n.res)
+def _elegida(n: PartidaNodo, origen: str | None = None) -> PartidaElegida:
+    return PartidaElegida(paride=int(n.ide), cod=n.cod, res=n.res,
+                          origen=origen)
+
+
+def es_viaje(tipo: str | None) -> bool:
+    """F-084 (R12): ¿el tipo del vinculado (`auxrestip.cod`) es un viaje?"""
+    return (tipo or "").strip().upper() in TIPOS_VIAJE
+
+
+def partida_de_viaje(hojas: dict[int, PartidaNodo], titular: PartidaTitular
+                     ) -> tuple[PartidaElegida | None, str]:
+    """F-084 (R12-R15, D8, D9): la partida de un viaje cuyo titular va a una
+    `CI*` de obra normal (o no tiene), sin elegida ni historial. La única
+    hoja activa `CI*` de `hojas` (el presupuesto de la obra) con la palabra
+    «VIAJE» o «VIAJES»; con varias, la única del capítulo CI.4 o, si no,
+    None (`varias_viajes`); sin ninguna, la del titular; si él no tiene, la
+    que se llama «VEHICULO(S)» (varias, la única del CI.4) o None
+    (`sin_viaje`). La partida lleva en `origen` cuál es. Ni la cuenta ni el
+    nombre del recurso se miran (R16)."""
+    cis = [n for n in hojas.values()
+           if n.es_hoja and n.activa and _es_ci(n.cod)]
+    viajes = [n for n in cis if _PALABRAS_VIAJES & set(tm._tokens(n.res))]
+    if viajes:
+        n = _la_unica(viajes)
+        if n is None:
+            return None, MOTIVO_VARIAS_VIAJES
+        return _elegida(n, ORIGEN_VIAJES), METODO_VIAJE
+    if titular.paride:
+        return PartidaElegida(
+            paride=int(titular.paride), cod=titular.cod, res=titular.res,
+            origen=ORIGEN_VIAJE_TITULAR), METODO_VIAJE
+    n = _la_unica([n for n in cis if tm.normalize(n.res) in _RES_VEHICULOS])
+    if n is None:
+        return None, MOTIVO_SIN_VIAJE
+    return _elegida(n, ORIGEN_VIAJE_VEHICULOS), METODO_VIAJE
+
+
+def _la_unica(nodos: list[PartidaNodo]) -> PartidaNodo | None:
+    """F-084 (R13, R15): la única; con varias, la única del CI.4."""
+    return nodos[0] if len(nodos) == 1 else desempate_ci4(nodos)
 
 
 def partida_por_cuenta_o_nombre(
@@ -303,8 +365,8 @@ def partida_por_historial(historial: Iterable[LineaHistorial],
     """F-068 (R2, R3, D2): el «parte anterior» del vinculado en la obra con
     la MISMA función que el del trabajador (`previa_en_obra`), solo con sus
     líneas en partidas `CI*` (por código, como R17 de F-044) y entre las
-    hojas activas de `hojas` (el presupuesto de la obra): la del último mes
-    con más `can` sumado, con su `origen`. Empate o ganadora que no es hoja
+    hojas activas de `hojas` (el presupuesto de la obra): la de la última
+    línea con `can` > 0 (F-084, R27), con su `origen`. Si ya no es hoja
     activa: None (este paso no propone)."""
     p = previa_en_obra(
         [l for l in historial if _es_ci(l.par_cod)], recurso, obra_ide,
@@ -523,6 +585,11 @@ _POR_QUE_SIN_CI = {
     MOTIVO_EMPATE_NOMBRE: "ninguna partida del presupuesto tiene la cuenta "
                           "de su tipo y varias casan por nombre: ni el "
                           "historial ni el capítulo CI.4 deciden",
+    # F-084 (R13, R15, R18): los de un viaje.
+    MOTIVO_VARIAS_VIAJES: "la obra tiene varias partidas de viajes y el "
+                          "capítulo CI.4 no decide",
+    MOTIVO_SIN_VIAJE: "la obra no tiene partida de viajes, el trabajador no "
+                      "tiene partida y no hay una sola de vehículos",
 }
 #: R16: aviso de la acción (lo pinta el modal) y motivo de la omisión si
 #: nadie confirma; se formatean con tipo, cod y por_que. Caben en los 300

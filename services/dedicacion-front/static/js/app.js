@@ -252,6 +252,8 @@ function rotuloOrigen(metodo, origen) {
     capitulo_ci4: "capítulo CI.4 en empate",
     // F-053 (R14): la de delegación de la obra, para un delegado.
     delegacion: "partida de delegación",
+    // F-084 (R18): la de un viaje vinculado.
+    viaje: "regla de viajes",
   };
   if (!metodo) return "";
   const texto = textos[metodo] || metodo;

@@ -561,7 +561,11 @@ Desde F-044 (recursos vinculados; `docs/ARCHITECTURE.md#regla-vinculado`):
   `origen`, «parte P · MM/AAAA · obra O»), `auto_nombre`, `auto_categoria`
   y `capitulo_ci4`; la api guarda como propuesta de subfila esos, `ci_tipo`
   y `titular`, y el transfer escribe tal cual la guardada con uno de los
-  cinco primeros si sigue siendo hoja activa.
+  cinco primeros si sigue siendo hoja activa. Desde F-084 hay uno más,
+  `viaje` (un vinculado de tipo `VIAJE`;
+  `docs/ARCHITECTURE.md#regla-vinculado`), con `origen` «partida de
+  viajes», «la del trabajador» o «vehículos»: la api lo guarda y el
+  transfer lo escribe tal cual, con la misma condición; son seis.
 - La api sirve al front las subfilas en el cuadrante (`lineas[].vinculados`)
   y `GET …/partidas` y `PUT …/partida` con `vinculado_ide`; guarda la
   elegida, la propuesta y la traza de cada subfila en
@@ -817,6 +821,7 @@ que sí se estaba haciendo. En local el front venía con 120 s y la api con
 | Cambiar `sync.vinculados` de `config.yaml` (`campo`, `desde`, `tipos_excluidos`, `sql`) | Mal escrito, la api no arranca. `desde` decide desde qué periodo viajan los vinculados; un tipo que sale de `tipos_excluidos` se vincula en el siguiente sync (F-044) |
 | Vaciar `DELEGADO_TIPOS` del transfer | Los delegados vuelven a registrarse como cualquiera, en el parte de su obra (F-053); lo ya escrito en el parte de delegación no se mueve |
 | Publicar la api de F-053 antes que el transfer | Nada se rompe: la api nueva solo acepta un método de propuesta más (`delegacion`) que el transfer viejo no manda. **Orden de despliegue: transfer → api → front** (F-053) |
+| Publicar la api de F-084 antes que el transfer | Nada se rompe: la api nueva solo acepta un método de propuesta más (`viaje`), que el transfer viejo no manda. Al revés (transfer nuevo, api vieja): la api vieja no guarda las propuestas `viaje` y ese vinculado sale al registrar «sin partida», a confirmar, hasta publicar la api (nunca una partida inventada). **Orden de despliegue: transfer → api → front** (F-084) |
 | Cambiar en el transfer la elección del parte o la regla de la cuenta (`estado_parte.py`, `cuenta_analitica.py`) sin cambiarla en `partes` | Los dos servicios dejan de caer en el mismo parte o de poner la misma cuenta: dos complementarios en un mes, o un asiento analítico (`ANA`) con cuentas distintas para la misma persona. Las copias se vigilan con `tests/test_f037_copias_partes.py` (F-037) |
 
 ### Si tocan algo de otros

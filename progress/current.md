@@ -1,6 +1,8 @@
 <!-- progress/current.md -->
 # Trabajo en curso
 
+**F-084 CERRADA (`done`) el 2026-12-12, SIN DESPLEGAR** (OK del humano a integrar y a los 5 mutantes equivalentes: «ok a amabas cosas»; resumen en `progress/history.md`). Partida propuesta = la última del parte anterior; casado por nombre exacto y después fonético, solo contra la descripción corta; empates sin propuesta y regla de viajes. Transfer, y el rótulo en api y front. Reviews principal y de evidencias APROBADAS; MANUAL M1-M2 hechas, cumplen. **Queda del humano:** push de `dev` y de `azure-apps`, desplegar transfer → api → front y lo de «⚠». Copia de trabajo `../porcentajes-f088`.
+
 **F-090 CERRADA (`done`) el 2026-12-11, SIN DESPLEGAR** (OK del humano a la PARADA 2: «ok»; resumen en `progress/history.md`). Spec aprobada ese día («a», D1 = (a): la postventa va en F-091, `pending`); reviews principal y de evidencias APROBADAS; mutación sin supervivientes; MANUAL T8 hecha por el líder, cumple. **Queda del humano:** push de `dev` y de `azure-apps` (`49cdd0e`, `7badbb9`), desplegar solo el transfer (`.\d.local.ps1 transfer`) **antes de registrar diciembre**, y T9 (en «⚠»): en el parte de delegación, cada obra seguida (delegado y sus auxiliares) y al final, sin meterse entre otra obra ni en meses anteriores. Orden aprobado por el humano («ok»); causa y datos en `progress/explore_F-090.md`. Solo el transfer, rigor `critico`. **Spec escrita el 2026-12-11** (`specs/F-090-orden-parte-delegacion/`, 19 requisitos, aprobada): un cambio de una condición en `_posiciones_fase_t`. **D1** (el mismo defecto en el parte de postventa y en los cierres de racha) va aparte, en **F-091** (`pending`, dada de alta en esta rama). Comandos de la prueba MANUAL en `progress/manual_F-090.md` (escribe en la 0404: OK expreso). Debe estar desplegada antes de registrar diciembre. Rama `feature/F-090-orden-parte-delegacion`, copia de trabajo `../porcentajes-f088`.
 
 **F-077 APARCADA el 2026-12-11 por el humano** («la feature de km quiero verla con negocio»): terminada, revisada y con la prueba en local hecha en su rama (`feature/F-077-importes-en-euros-por-persona`, worktree `../porcentajes-f077`); le falta el OK a la PARADA 2. Aquí, en `dev`, sigue `todo`. No se integra ni se despliega sin ese OK.
@@ -14,8 +16,6 @@
 **F-085 SPEC APROBADA el 2026-12-09** («hazlo», D1-D6 en (a)): `spec_ready` en su rama `feature/F-085-casillas-vinculados-en-el-editor` (worktree `../porcentajes-f085`, commit `d337d6d`); aquí, en `dev`, sigue `todo` hasta integrar su rama. Se implementa después de F-077.
 
 **F-073 REDEFINIDA el 2026-12-11 por el humano** (sigue `todo`, sin spec): el Excel del registro se completa con la comparativa de lo mandado contra lo que de verdad quedó escrito, releído en Sigrid (detalle y decisiones por cerrar en su entrada de `harness/features.json`). Lo ya desplegado de F-088 no cambia.
-
-**F-084 a `todo` el 2026-12-09** («sube f84 a todo»): casado de partida por nombre; sin spec todavía.
 
 **F-070 CERRADA (`done`) y DESPLEGADA el 2026-12-04** (front `r20261204-1512`, `ca-dedicacion-front--r20261204151208`, `Healthy` y 100 % del tráfico, comprobado por el líder; lanzado por el humano) (OK del humano a la PARADA 2: «ok»; resumen en `progress/history.md`). Solo el front: bloque superior fijo y scroll solo en la zona de trabajadores. **MANUAL M1 HECHA por el humano el 2026-12-04, cumple** («funciona todo bien», `progress/manual_F-070.md`). **Queda del humano:** push de `dev` y de `azure-apps` (`eb3f4e8`) y Ctrl+F5 en producción. Worktree `../porcentajes-f070`: tres *junctions* sin versionar a los venv de la copia principal; quitarlas con `rmdir` antes de borrar el worktree.
 
@@ -518,10 +518,16 @@ obra e imputada al CP); F-044 queda en persona, gasoil, vehículo y teléfono
 (KM no). Juan quiere registrar **octubre entero desde la app**. F-045 desplegada.
 F-049 desplegada. F-050 desplegada. F-055 cerrada y desplegada el 2026-10-17. F-056 cerrada y
 desplegada el 2026-10-19. F-057 cerrada el 2026-10-19 y desplegada el
-2026-10-20. F-051 cerrada y desplegada el 2026-10-21. F-030 cerrada y desplegada el 2026-10-22. F-061 cerrada y desplegada el 2026-10-23. Orden de lo pendiente: el de `BACKLOG.md`. **Hoy (2026-12-11):** F-090 en review (debe desplegarse antes de registrar diciembre); F-077 aparcada por el humano hasta verla con negocio; después, el orden de `BACKLOG.md`.
+2026-10-20. F-051 cerrada y desplegada el 2026-10-21. F-030 cerrada y desplegada el 2026-10-22. F-061 cerrada y desplegada el 2026-10-23. Orden de lo pendiente: el de `BACKLOG.md`. **Hoy (2026-12-12):** F-084 y F-090 cerradas, sin desplegar (F-090 debe estarlo antes de registrar diciembre); F-077 aparcada por el humano hasta verla con negocio; después, el orden de `BACKLOG.md`.
 
 ## ⚠ Lo que espera al humano
 
+- **F-084 (cerrada, sin desplegar):** MANUAL M1-M2 hechas por el líder, cumplen (`progress/manual_F-084.md`).
+  - **Aviso (T12, dado al humano al cerrar):** `partes` tiene el mismo fallo de casado en sus dos copias de `partida_matcher.py` (`partes-persistencia` y `partes-front`). Además, decide el humano la nota de que la nuestra ya no es copia literal en la lista de `CLAUDE.md` (O4 de la review).
+  - **`azure-apps`:** `fae53d0`, `a2364cf` y el de la cabecera de F-090 ya en `dev`, pendientes de push del humano (`pull --rebase` y después `push`).
+  - **Despliegue, en este orden:** transfer → api → front (design §1).
+  - **Antes de que Administración vincule los recursos `VIAJE`:** un viaje guardado con «la del trabajador» no sigue a la propuesta del titular si esta cambia (O2 de la review; design §9).
+- **Arnés, propuesta de la review de F-084** (decide el humano; valdría también para `arnes-base`): cuando la spec responda «no» a la frontera, que cite la búsqueda hecha en `INTEGRACION.md` y en el documento de `azure-apps`.
 - **F-090 (cerrada, sin desplegar): MANUAL T9** (T8 HECHA el 2026-12-11 por el líder con el OK expreso del humano: cumple; quedan 28 líneas `PRUEBA-PORC` de 1/2100 y 2/2100 en la 0404, limpieza solo con OK expreso).
   - **T8 (M1-M4), ANTES de integrar. ESCRIBE en Sigrid**, solo en la obra 0404, en modo pruebas y en el año 2100: la lanza el humano, o el líder con su OK expreso para esta acción. Requisito: `OBRA_PRUEBAS_FORZAR=true` en el `.env` del transfer local (lo pone el humano). Comandos exactos y lo esperado en `progress/manual_F-090.md`: en PowerShell, desde `C:\Users\pgris\PycharmProjects\porcentajes\services\dedicacion-transfer`, el bloque `$rama`/`$m` de ese fichero y luego `$m | .venv/Scripts/python.exe - $rama estado`, después `mes1`, `mes2` (dos veces), `vinculado` y `obra`. La primera línea debe decir `codigo F-090`. Limpieza (`limpiar --confirmar`), solo con OK expreso.
   - **T9, DESPUÉS de desplegar el transfer** (antes de registrar diciembre): registrar diciembre con **los dos delegados en la misma tanda** y abrir en Sigrid el parte de delegación de 2026; cada obra seguida (delegado y auxiliares), por código, y todo diciembre detrás de noviembre. Solo mirar; resultado en `progress/manual_F-090.md`.

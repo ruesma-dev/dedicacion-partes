@@ -332,7 +332,7 @@ OTRA = 692000
 
 def _l(mes: int, paride: int, can: float = 1.0, *, recurso: int = 10,
        obra: int = OBRA, ano: int = 2026, parte: str = "PT26/00300",
-       obra_cod: str = "0678") -> LineaHistorial:
+       obra_cod: str = "0678", hide: int = 0) -> LineaHistorial:
     """Una línea del historial con la forma de `historial_de_vinculados`
     (la de `LineaHistorial`): el código y la descripción de su partida,
     los del presupuesto."""
@@ -340,7 +340,8 @@ def _l(mes: int, paride: int, can: float = 1.0, *, recurso: int = 10,
     return LineaHistorial(
         reside=recurso, obride=obra, obra_cod=obra_cod, parte_cod=parte,
         ano=ano, mes=mes, can=can, paride=paride,
-        par_cod=n.cod if n else "CI.9.9", par_res=n.res if n else "OTRA")
+        par_cod=n.cod if n else "CI.9.9", par_res=n.res if n else "OTRA",
+        hide=hide)
 
 
 def _ph(historial, recurso=10, obra=OBRA):
@@ -366,14 +367,19 @@ def test_f068_r2_ultimo_mes_cruza_el_ano():
 
 
 def test_f068_r2_gana_la_de_mas_can_sumado():
-    assert _ph([_l(9, 60101, 0.5), _l(9, 60401, 0.3),
-                _l(9, 60401, 0.3)]).paride == 60401
-    assert _ph([_l(9, 60101, 0.7), _l(9, 60401, 0.3),
-                _l(9, 60401, 0.3)]).paride == 60101
+    """F-084 (R27, D11 y D13, lista cerrada de R20): ya no se suma `can`:
+    gana la última línea, como en el parte anterior del trabajador."""
+    assert _ph([_l(9, 60101, 0.7, hide=1), _l(9, 60401, 0.3, hide=2),
+                _l(9, 60401, 0.3, hide=3)]).paride == 60401
+    assert _ph([_l(9, 60101, 0.5, hide=3), _l(9, 60401, 0.3, hide=1),
+                _l(9, 60401, 0.3, hide=2)]).paride == 60101
 
 
 def test_f068_r2_empate_no_propone():
-    assert _ph([_l(9, 60101, 0.5), _l(9, 60401, 0.5)]) is None
+    """F-084 (D11, lista cerrada de R20): el empate es el de la clave de «la
+    última» (mes, `fec` e `ide`), no el de `can`."""
+    assert _ph([_l(9, 60101, 0.9, hide=7),
+                _l(9, 60401, 0.1, hide=7)]) is None
 
 
 def test_f068_r2_la_ganadora_que_no_es_hoja_activa_no_propone():

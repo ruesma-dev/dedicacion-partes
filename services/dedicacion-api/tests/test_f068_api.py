@@ -64,7 +64,8 @@ def _prop(metodo: str, origen: str | None = ORIGEN) -> dict:
 def test_f068_r17_metodos_de_propuesta_de_subfila():
     assert METODOS_PROPUESTA_VINCULADO == (
         "ci_tipo", "titular", "parte_anterior", "auto_nombre",
-        "auto_categoria", "capitulo_ci4")
+        "auto_categoria", "capitulo_ci4",
+        "viaje")                    # F-084 (D8, lista cerrada de R20)
 
 
 @pytest.mark.parametrize("metodo", [*PROPIOS, "titular"])

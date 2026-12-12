@@ -66,11 +66,11 @@ def _nodos(filas=None):
 
 def _h(*, obra=OBRA, ano=2026, mes=9, can=1.0, paride=2105, cod="CI.1.5",
        res="JEFE DE OBRA", parte="PT26/00319", obra_cod=None,
-       recurso=RECURSO) -> LineaHistorial:
+       recurso=RECURSO, hide=0, fec=0) -> LineaHistorial:
     return LineaHistorial(
         reside=recurso, obride=obra,
         obra_cod=obra_cod or f"0{obra}", parte_cod=parte, ano=ano, mes=mes,
-        can=can, paride=paride, par_cod=cod, par_res=res)
+        can=can, paride=paride, par_cod=cod, par_res=res, hide=hide, fec=fec)
 
 
 def _hojas(nodos):
@@ -193,23 +193,38 @@ def test_f050_r1_paso1_solo_ese_recurso_y_esa_obra():
 
 
 def test_f050_r2_paso1_gana_la_de_mas_can_sumado_en_el_mes():
-    hist = [_h(can=0.3, parte="PT26/00319"),
-            _h(can=0.3, parte="PT26/00400"),
-            _h(can=0.5, paride=2108, cod="CI.1.8"),
-            _h(mes=8, can=5.0, paride=2108, cod="CI.1.8")]
+    """F-084 (D11, lista cerrada de R20): el paso (1) ya no suma `can`. Gana
+    la de la última línea del mes, aunque otra sume más; el origen, con
+    todas las suyas de ese mes."""
+    hist = [_h(can=0.2, parte="PT26/00319", hide=1),
+            _h(can=0.2, parte="PT26/00400", hide=3),
+            _h(can=0.5, paride=2108, cod="CI.1.8", hide=2),
+            _h(mes=8, can=5.0, paride=2108, cod="CI.1.8", hide=4)]
     p = previa_en_obra(hist, RECURSO, OBRA, _hojas(_nodos()))
     assert (p.paride, p.origen) == (
         2105, "parte PT26/00319, PT26/00400 · 09/2026 · obra 0694")
 
 
 def test_f050_r2_paso1_empate_no_propone_nunca_la_primera():
-    hist = [_h(can=0.5), _h(can=0.5, paride=2108, cod="CI.1.8")]
+    """F-084 (D11, lista cerrada de R20): el empate es el de la clave de «la
+    última» (mes, `fec` e `ide`), no el de `can`."""
+    hist = [_h(can=0.9, hide=7, fec=20260930),
+            _h(can=0.1, paride=2108, cod="CI.1.8", hide=7, fec=20260930)]
     assert previa_en_obra(hist, RECURSO, OBRA, _hojas(_nodos())) is None
 
 
 def test_f050_r2_paso1_empate_por_redondeo_tambien_es_empate():
-    hist = [_h(can=0.1), _h(can=0.2), _h(can=0.3, paride=2108, cod="CI.1.8")]
-    assert previa_en_obra(hist, RECURSO, OBRA, _hojas(_nodos())) is None
+    """F-084 (D11, lista cerrada de R20): el mismo `can` sumado ya no es un
+    empate en el paso (1): gana la última. Sigue siéndolo en el (3)."""
+    hist = [_h(can=0.1, hide=1), _h(can=0.2, hide=2),
+            _h(can=0.3, paride=2108, cod="CI.1.8", hide=3)]
+    assert previa_en_obra(hist, RECURSO, OBRA,
+                          _hojas(_nodos())).paride == 2108
+    ajenas = [_h(obra=OTRA, can=0.1, paride=88001),
+              _h(obra=OTRA, can=0.2, paride=88001),
+              _h(obra=OTRA, can=0.3, paride=88002, cod="CI.1.9",
+                 res="ADMINISTRATIVO")]
+    assert ultima_de_recurso(ajenas, RECURSO, OBRA, _hojas(_nodos())) is None
 
 
 def test_f050_r3_paso1_hoja_de_baja_o_capitulo_no_se_propone():
@@ -327,10 +342,12 @@ def test_f050_r1_nada_casa_sin_propuesta():
 
 # ============================ R5 · el orden ============================== #
 def test_f050_r5_filas_barajadas_misma_propuesta():
-    hist = [_h(mes=9, can=0.3, parte="PT26/00319"),
-            _h(mes=9, can=0.3, parte="PT26/00400"),
-            _h(mes=9, can=0.5, paride=2108, cod="CI.1.8"),
-            _h(mes=8, paride=2109, cod="CI.1.9"),
+    # F-084 (D11, lista cerrada de R20): las filas, con el `ide` que dice
+    # cuál es la última.
+    hist = [_h(mes=9, can=0.3, parte="PT26/00319", hide=11),
+            _h(mes=9, can=0.3, parte="PT26/00400", hide=13),
+            _h(mes=9, can=0.5, paride=2108, cod="CI.1.8", hide=12),
+            _h(mes=8, paride=2109, cod="CI.1.9", hide=14),
             _h(obra=OTRA, mes=10, paride=88001, cod="CI.1.10",
                res="TOPOGRAFO")]
     esperado = proponer_partida(_nodos(), hist, RECURSO, OBRA, None, None)
@@ -471,12 +488,20 @@ def test_f050_r5_las_propuestas_y_el_historial_son_inmutables():
 
 def test_f050_r2_diferencias_por_debajo_de_la_millonesima_son_empate():
     """`can` viaja con 4 decimales: lo que difiere menos de 1e-6 es ruido de
-    coma flotante y empata; 1e-6 o más, no."""
-    empate = [_h(can=0.3000004), _h(can=0.3, paride=2108, cod="CI.1.8")]
-    assert previa_en_obra(empate, RECURSO, OBRA, _hojas(_nodos())) is None
-    gana = [_h(can=0.300002), _h(can=0.3, paride=2108, cod="CI.1.8")]
-    assert previa_en_obra(gana, RECURSO, OBRA, _hojas(_nodos())).paride \
-        == 2105
+    coma flotante y empata; 1e-6 o más, no. F-084 (D11, lista cerrada de
+    R20): en el paso (3); en el (1) el `can` ya no decide, gana la última."""
+    def ajenas(can):
+        return [_h(obra=OTRA, can=can, paride=88001),
+                _h(obra=OTRA, can=0.3, paride=88002, cod="CI.1.9",
+                   res="ADMINISTRATIVO")]
+    hojas = _hojas(_nodos())
+    assert ultima_de_recurso(ajenas(0.3000004), RECURSO, OBRA, hojas) is None
+    assert ultima_de_recurso(ajenas(0.300002), RECURSO, OBRA,
+                             hojas).paride == 2105
+    for can in (0.3000004, 0.300002):
+        propias = [_h(can=can, hide=1),
+                   _h(can=0.3, paride=2108, cod="CI.1.8", hide=2)]
+        assert previa_en_obra(propias, RECURSO, OBRA, hojas).paride == 2108
 
 
 def test_f050_r2_una_linea_sin_can_suma_cero():

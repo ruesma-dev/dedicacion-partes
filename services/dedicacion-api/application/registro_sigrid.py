@@ -126,9 +126,10 @@ def es_metodo_de_propuesta(metodo: str | None) -> bool:
 #: su tipo o la partida del titular. `manual` es una elegida: no se guarda.
 #: F-068 (R17): y los métodos propios del orden nuevo (historial, nombre y
 #: capítulo CI.4); `manual` (la elegida) no es una propuesta.
+#: F-084 (R18): y el de la regla de viajes.
 METODOS_PROPUESTA_VINCULADO = ("ci_tipo", "titular", "parte_anterior",
                                "auto_nombre", "auto_categoria",
-                               "capitulo_ci4")
+                               "capitulo_ci4", "viaje")
 
 
 def es_metodo_de_propuesta_vinculado(metodo: str | None) -> bool:

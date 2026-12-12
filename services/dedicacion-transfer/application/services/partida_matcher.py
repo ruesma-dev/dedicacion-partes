@@ -5,7 +5,7 @@ con una PARTIDA del presupuesto.
 Senales y prioridad (de mas a menos fuerte):
   1. ROL + NOMBRE: la categoria casa con el ROL de la partida (texto antes del
      parentesis, p.ej. "CAPATAZ" en "CAPATAZ (MARTIN)") Y el nombre del
-     recurso aparece en la descripcion. -> 1.00 (auto_nombre)
+     recurso aparece en la descripcion corta. -> 1.00 (auto_nombre)
   2. NOMBRE COMPLETO: >=2 tokens del nombre aparecen (nombre+apellido), aunque
      el rol no case. -> 0.92 (auto_nombre). Asi el nombre completo tiene
      prioridad, pero un APELLIDO suelto (1 token comun) NO pisa un rol correcto.
@@ -14,9 +14,22 @@ Senales y prioridad (de mas a menos fuerte):
 
 El parentesis de la descripcion se ignora para casar la categoria (asi
 "OFICIAL (REMATES Y AYUDAS)" casa "Oficial" limpio).
+
+COPIA de `partes-persistencia` (lista cerrada de `CLAUDE.md`), pero NO
+literal desde F-084 (2026-12-12; la regla, en
+`docs/ARCHITECTURE.md#regla-partida`; el porque, en
+`specs/F-084-casado-partida-por-nombre/`). Aqui, y no en `partes`:
+  - el nombre se compara SOLO con la descripcion corta (`res`), nunca con el
+    texto largo: primero palabra a palabra, EXACTO; si asi ninguna hoja casa
+    por nombre, otra pasada con la tolerancia fonetica de siempre;
+  - `ING`, `ADMVO` y `AYTE` se leen enteras en la categoria, en el rol y en
+    el ambito (`ABREVIATURAS_CATEGORIA`);
+  - un empate entre hojas de descripcion distinta no propone (nunca "la
+    primera del presupuesto"); entre iguales, la de codigo menor.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 from application.services import text_match as tm
@@ -32,6 +45,13 @@ UMBRAL_ROL = 0.50          # fraccion de tokens de categoria que casan el rol
 NOMBRE_TOKEN_MIN_LEN = 4   # longitud minima de token de nombre para contar
 NOMBRE_FUERTE_MIN = 2      # nº de tokens de nombre que dan prioridad (nombre completo)
 
+#: F-084 (R5, D4): abreviaturas de categoria que el casador lee enteras
+#: (lista cerrada: las que usan las categorias de persona de Sigrid).
+ABREVIATURAS_CATEGORIA = {"ing": "ingeniero", "admvo": "administrativo",
+                          "ayte": "ayudante"}
+
+_TROZOS = re.compile(r"[0-9]+|[^0-9]+")
+
 
 @dataclass
 class PartidaMatch:
@@ -45,6 +65,26 @@ def _content_tokens(texto: str | None) -> list[str]:
     return [t for t in toks if len(t) >= 3 and t not in _STOP]
 
 
+def _enteras(tokens: list[str]) -> list[str]:
+    """Los tokens con las abreviaturas de categoria enteras (R5)."""
+    return [ABREVIATURAS_CATEGORIA.get(t, t) for t in tokens]
+
+
+def _tokens_categoria(texto: str | None) -> list[str]:
+    """Las palabras que cuentan de una categoria o de un rol."""
+    return _enteras(_content_tokens(texto))
+
+
+def clave_orden_codigo(cod: str | None) -> tuple:
+    """Orden natural de un código: los grupos de dígitos como enteros y el
+    resto en mayúsculas (`CI.1.9` antes que `CI.1.10`). Cada trozo lleva
+    delante si es texto (`True`) o número (`False`): así nunca se compara un
+    número con un texto, y los números van antes."""
+    return tuple((False, int(t)) if t.isascii() and t.isdigit()
+                 else (True, t.upper())
+                 for t in _TROZOS.findall((cod or "").strip()))
+
+
 def _rol_texto(p: PartidaNodo) -> str:
     """Rol de la partida = descripcion (res) hasta el primer parentesis."""
     base = (p.res or p.tex or "")
@@ -56,6 +96,11 @@ def _rol_texto(p: PartidaNodo) -> str:
 
 def _folded(tokens) -> set[str]:
     return {tm.phonetic_fold(t) for t in tokens if len(t) >= 3}
+
+
+def _rol_folded(p: PartidaNodo) -> set[str]:
+    """Las palabras del rol, plegadas y con las abreviaturas enteras."""
+    return _folded(_enteras(tm._tokens(_rol_texto(p))))
 
 
 def _token_en(token: str, folded: set[str]) -> bool:
@@ -81,7 +126,7 @@ def _score_rol(categoria: str | None, rol_folded: set[str]) -> float:
     tokens del ROL cubiertos por la categoria, y se queda con la mayor.
     Asi "OFIC. 1a ALBANIL" casa la partida "OFICIAL" (el rol entero esta
     contenido en la categoria) aunque la categoria traiga mas apellidos."""
-    cats = _content_tokens(categoria)
+    cats = _tokens_categoria(categoria)
     if not cats:
         return 0.0
     hits_cat = sum(1 for t in cats if _token_en(t, rol_folded))
@@ -97,14 +142,72 @@ def _score_rol(categoria: str | None, rol_folded: set[str]) -> float:
 
 
 def _rol_exacto(categoria: str | None, rol_texto: str) -> bool:
-    a = _content_tokens(categoria)
-    b = _content_tokens(rol_texto)
+    a = _tokens_categoria(categoria)
+    b = _tokens_categoria(rol_texto)
     return bool(a) and set(a) == set(b)
 
 
-def _hits_nombre(nombre: str | None, full_folded: set[str]) -> int:
-    names = [t for t in _content_tokens(nombre) if len(t) >= NOMBRE_TOKEN_MIN_LEN]
-    return sum(1 for t in names if _token_en(t, full_folded))
+def _tokens_nombre(nombre: str | None) -> list[str]:
+    return [t for t in _content_tokens(nombre)
+            if len(t) >= NOMBRE_TOKEN_MIN_LEN]
+
+
+def _hits_exactos(nombre: str | None, res: str | None) -> int:
+    """R1: palabras del nombre IGUALES a una de la descripcion corta."""
+    palabras = set(tm._tokens(res))
+    return sum(1 for t in _tokens_nombre(nombre) if t in palabras)
+
+
+def _hits_foneticos(nombre: str | None, res: str | None) -> int:
+    """R2: palabras del nombre parecidas (plegado, distancia <= 1, prefijo
+    de 4 letras) a una de la descripcion corta."""
+    folded = _folded(tm._tokens(res))
+    return sum(1 for t in _tokens_nombre(nombre) if _token_en(t, folded))
+
+
+def _puntuadas(
+    categoria: str | None, nombre: str | None,
+    candidatas: list[PartidaNodo], umbral: float, *, exacto: bool,
+) -> list[tuple[tuple, PartidaMatch]]:
+    """Una pasada: `(clave, partida casada)` de cada candidata que casa, con
+    el nombre exacto o con la tolerancia fonetica. La clave ordena por
+    puntuacion, rol exacto, puntuacion del rol y palabras del nombre."""
+    hits = _hits_exactos if exacto else _hits_foneticos
+    out: list[tuple[tuple, PartidaMatch]] = []
+    for p in candidatas:
+        rol_score = _score_rol(categoria, _rol_folded(p))
+        rol_ok = rol_score >= umbral
+        nombre_hits = hits(nombre, p.res)
+        if rol_ok and nombre_hits >= 1:
+            score, metodo = 1.0, "auto_nombre"           # rol + nombre
+        elif nombre_hits >= NOMBRE_FUERTE_MIN:
+            score, metodo = 0.92, "auto_nombre"          # nombre completo (prioridad)
+        elif rol_ok:
+            score, metodo = 0.50 + 0.40 * rol_score, "auto_categoria"  # solo rol
+        else:
+            continue                                     # apellido suelto / nada
+        clave = (score, _rol_exacto(categoria, _rol_texto(p)), rol_score,
+                 nombre_hits)
+        out.append((clave, PartidaMatch(partida=p, score=round(score, 4),
+                                        metodo=metodo)))
+    return out
+
+
+def _ganadora(puntuadas: list[tuple[tuple, PartidaMatch]]
+              ) -> PartidaMatch | None:
+    """R7-R8 (D5 b): la de mejor clave (a 6 decimales). Si empatan varias
+    de descripcion distinta, None; si todas se llaman igual, la de codigo
+    menor (y, a igual codigo, la de menor `ide`)."""
+    if not puntuadas:
+        return None
+    claves = [tuple(round(x, 6) for x in clave) for clave, _ in puntuadas]
+    mejor = max(claves)
+    empatadas = [m for clave, (_, m) in zip(claves, puntuadas, strict=True)
+                 if clave == mejor]
+    if len({tm.normalize(m.partida.res) for m in empatadas}) > 1:
+        return None
+    return min(empatadas, key=lambda m: (clave_orden_codigo(m.partida.cod),
+                                         m.partida.ide))
 
 
 def match_partida(
@@ -115,43 +218,15 @@ def match_partida(
     umbral: float = UMBRAL_ROL,
 ) -> PartidaMatch | None:
     """Mejor partida para (categoria, nombre) entre ``candidatas``. ``None``
-    si nada casa. Ver prioridades en el docstring del modulo."""
-    mejor: PartidaMatch | None = None
-    mejor_rol = 0.0
-    mejor_exacto = False
-    mejor_nombre = 0
-
-    for p in candidatas:
-        rol_folded = _folded(tm._tokens(tm.normalize(_rol_texto(p))))
-        full_folded = _folded(
-            tm._tokens(tm.normalize(f"{p.res or ''} {p.tex or ''}"))
-        )
-        if not rol_folded and not full_folded:
-            continue
-        rol_score = _score_rol(categoria, rol_folded)
-        rol_ok = rol_score >= umbral
-        nombre_hits = _hits_nombre(nombre, full_folded)
-
-        if rol_ok and nombre_hits >= 1:
-            score, metodo = 1.0, "auto_nombre"           # rol + nombre
-        elif nombre_hits >= NOMBRE_FUERTE_MIN:
-            score, metodo = 0.92, "auto_nombre"          # nombre completo (prioridad)
-        elif rol_ok:
-            score, metodo = 0.50 + 0.40 * rol_score, "auto_categoria"  # solo rol
-        else:
-            continue                                     # apellido suelto / nada
-
-        exacto = _rol_exacto(categoria, _rol_texto(p))
-        # Mejor por: score, luego rol exacto, luego mas score de rol, luego mas hits.
-        clave = (score, 1 if exacto else 0, rol_score, nombre_hits)
-        clave_mejor = (
-            mejor.score if mejor else -1.0,
-            1 if mejor_exacto else 0, mejor_rol, mejor_nombre,
-        )
-        if mejor is None or clave > clave_mejor:
-            mejor = PartidaMatch(partida=p, score=round(score, 4), metodo=metodo)
-            mejor_rol, mejor_exacto, mejor_nombre = rol_score, exacto, nombre_hits
-
+    si nada casa o si empatan hojas distintas. Ver prioridades en el
+    docstring del modulo. F-084 (R2, D3 a): la pasada fonetica, solo si en
+    la exacta ninguna hoja casa por nombre."""
+    puntuadas = _puntuadas(categoria, nombre, candidatas, umbral,
+                           exacto=True)
+    if not any(m.metodo == "auto_nombre" for _, m in puntuadas):
+        puntuadas = _puntuadas(categoria, nombre, candidatas, umbral,
+                               exacto=False)
+    mejor = _ganadora(puntuadas)
     if mejor is None or mejor.score < 0.50:
         return None
     return mejor
@@ -177,8 +252,9 @@ _VARIABLE = {
 def ambito_categoria(categoria: str | None) -> set[str]:
     """Capitulos donde buscar la partida segun la categoria del trabajador:
     {'CI'} para mando/indirectos; {'CI','CD'} para oficiales/peones (varia) y
-    para categorias desconocidas (mas recall)."""
-    toks = set(_content_tokens(categoria))
+    para categorias desconocidas (mas recall). F-084 (R6): con las
+    abreviaturas enteras ("ING. INSTALACIONES" y "ADMVO OBRA", solo CI)."""
+    toks = set(_tokens_categoria(categoria))
     if toks & _VARIABLE:
         return {"CI", "CD"}
     if toks & _MANDO_CI:
