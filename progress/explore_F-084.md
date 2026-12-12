@@ -109,9 +109,67 @@ historial): `ci_tipo` 887, `varias_ci` 64, `capitulo_ci4` 54, `auto_categoria`
 nombre (D7 c): 1 cambio, un `VP` de la 0686 que pasa de sin propuesta a
 `CI.00.08` «VEHICULOS» cuando se escribió en `CI.03P.9`.
 
-## 6. Lo que no se ha podido medir
+## 6. D11: el parte anterior por la última línea (2026-12-12)
 
-- Cuántas propuestas `auto_*` hay **guardadas** hoy en la base `dedicacion`
-  (periodos abiertos, sin elegida): no se ha leído PostgreSQL. M3 empieza por
-  ese recuento.
+Lecturas de Sigrid solo en lectura (`hmores` con `ide`, `fec` y `pos`, ventana
+de 2024-10 a 2026-11, obras normales; sin `GG`, `POSTV2` ni `VAR`).
+
+**Cuándo hay más de una partida en el mes.** Titulares: 5.141 líneas en 5.074
+grupos recurso-obra-mes; solo 21 grupos tienen varias partidas, y en 19 todas
+las líneas tienen la misma `fec` (el último día del mes: día 31 en 2.614
+líneas, 30 en 2.028, 28 en 428). Los casos: fases duplicadas (`CI_F1.x` y
+`CI_F2.x` en el mismo parte) y regularizaciones (un parte de junio con líneas
+de `fec` de enero a abril, escritas después). Orden de las varias: `fec` e
+`ide` coinciden en 20 de 21, `fec` y `pos` en 21, `ide` y `pos` en 20; la de
+más `can` coincide con la de `fec` más reciente solo en 3 (en 11 hay empate de
+`can`). Vinculados: 10.387 líneas, 58 grupos con varias, 55 con la misma
+`fec`; `ide` y `pos` coinciden en 57.
+
+**Sobre las 466 líneas de §3** (la regla de la rama simulada con cada variante;
+«coinciden» = la propuesta es la partida escrita):
+
+| Variante | Coinciden (de 466) | Paso 1 | Llegan al casamiento | Cambian frente a hoy |
+|---|---|---|---|---|
+| hoy (`dev`) | 453 | 423 | 43 | — |
+| F-084 sin D11 (D1-D9 decididas) | 457 | 423 | 43 | 10, todas en el casamiento |
+| D11 por mes + `fec` + `ide`, `can` > 0 (D12 a) | 457 | 423 | 43 | 10, ninguna en el paso 1 |
+| D11 solo `ide` (D12 b) / solo `pos` (D12 c) | 457 | 423 | 43 | ídem |
+| D11 con todas las líneas, también `can` ≤ 0 | 457 | 423 | 43 | ídem |
+| D11 y, si es de baja, la anterior activa (D14 b) | 457 | 423 | 43 | ídem |
+| D11 y también el paso 3 por la última (D13 b) | 457 | 423 | 43 | ídem |
+
+D11 no cambia ninguna propuesta del paso 1 en octubre y noviembre: ninguno de
+esos trabajadores tuvo, en su último mes en la obra, más de una partida. El
+recuento de `dev` se repitió con el script de M1 (453 de 466 y 423).
+
+**Vinculados** (historial de F-068 R2 con D11, 1.023 líneas de §5): el paso
+propone en 898 antes y después, 0 cambios; coincide con lo escrito en 894.
+
+**Lo que se propondría el mes siguiente** (el final del historial, todos los
+pares recurso-obra): titulares, 712 pares, **4 cambian**: 2 de fases
+(`CI_F1.01.19` → `CI_F2.01.19` y `CI_F1.01.02` → `CI_F2.01.02` en la 0693: la
+`F2` se escribió después con algo menos de `can`) y 2 que solo tienen líneas a
+0 o negativas (hoy proponen esa partida; con `can` > 0, nada). Otros 3 pares
+tienen el último mes a 0 o negativo y D11 va al mes anterior: la misma
+partida. Vinculados, 1.500 pares, **7 cambian**: 2 de fases (la 0693) y 5 con
+solo líneas a 0. Entre `fec` + `ide`, `ide` y `pos`, 0 diferencias.
+
+**Tests anteriores que caen con D11** (simulado en una copia del transfer en
+el scratchpad, no en el repositorio; diff de fallos contra la copia sin
+tocar): con «misma clave sin `ide` ⇒ no propone» caen 4
+(`test_f050_r2_paso1_gana_la_de_mas_can_sumado_en_el_mes`,
+`test_f050_r2_diferencias_por_debajo_de_la_millonesima_son_empate`,
+`test_f050_r5_filas_barajadas_misma_propuesta`,
+`test_f068_r2_gana_la_de_mas_can_sumado`); los de «empate» siguen pasando,
+pero por el empate de clave de sus dobles sin `ide`, así que R20 los reescribe
+también. Con «la última de la lista» caían además
+`test_f055_r38_a_que_no_propone_pasa_a_c_no_a_b` y, por arrastre,
+`test_f055_r21_cada_propuesta_da_lo_mismo_suelta_y_en_lote`: por eso design
+§3.1 elige no proponer. Falta la SQL exacta de `test_f068_sql.py`, que cae al
+añadir las columnas.
+
+## 7. Lo que no se ha podido medir
+
 - Propuestas reales de viaje: no hay ningún viaje vinculado (§4).
+- Las propuestas `auto_*` ya guardadas en la base `dedicacion` (no se leyó
+  PostgreSQL): con D10 (a) se quedan como están.
