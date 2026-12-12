@@ -174,8 +174,8 @@ ya se hizo en F-055. Además, los constructores de filas `_h` (F-050) y `_l`
 
 ## Decisiones y desviaciones de la spec
 
-- R8: si coinciden descripción **y** código, gana el menor `ide`. La spec no lo
-  dice; sin ello, el resultado dependería del orden de las filas.
+- R8: si coinciden descripción **y** código, gana el menor `ide`. Sin ello, el
+  resultado dependería del orden de las filas. El líder lo añadió después a R8.
 - AYTE (D4 a): implementada tal cual. El líder leyó en Sigrid las categorías:
   la única con «AYTE» es «AYTE. ALBAÑIL», que ya buscaba en CI y CD por
   «albañil». No cambia nada hoy.

@@ -70,8 +70,8 @@ aciertos de nombre). **Viaje**: vinculado de tipo `VIAJE` (`auxrestip.cod`).
   pasa al último parte. Nunca «la primera del presupuesto». (capa: unit)
 - **R8.** `[D5]` CUANDO todas las empatadas tienen la misma `res` normalizada
   (`CI.01.08` y `CI.01.08_1`, «CAPATAZ»), el sistema debe proponer la de
-  código menor en orden natural (`clave_orden_codigo`), sea cual sea su orden
-  en el presupuesto. (capa: unit)
+  código menor en orden natural (`clave_orden_codigo`) y, a igual código, la
+  de menor `ide`, sea cual sea su orden en el presupuesto. (capa: unit)
 - **R9.** El caso de la 0729 debe tener un test con un presupuesto inventado:
   categoría «ING. INSTALACIONES», nombre de pila de 4 letras que casa
   fonéticamente con «irán» del `tex` de partidas de `CD`, partidas «INST. …»

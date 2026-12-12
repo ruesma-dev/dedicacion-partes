@@ -3,11 +3,13 @@
 
 **Fichero generado por `harness/backlog.py` a partir de `harness/features.json`. No lo edites a mano**: edita el JSON y vuelve a generarlo (lo hace solo `bash harness/init.sh`).
 
-Resumen: **87 features**, 30 abiertas y 57 terminadas. Por columna: 0 en Review, 1 en Blocked, 1 en In progress, 0 en Spec aprobada, 4 en To do, 24 en Backlog y 57 en Done.
+Resumen: **87 features**, 30 abiertas y 57 terminadas. Por columna: 1 en Review, 1 en Blocked, 0 en In progress, 0 en Spec aprobada, 4 en To do, 24 en Backlog y 57 en Done.
 
 ## Review
 
-_Nada esperando revisión._
+| # | Feature | La tiene | Prioridad | Rigor | Rama |
+|---|---|---|---|---|---|
+| F-084 | Casado de partida por nombre: comparar primero exacto y después fonético, solo contra la descripción corta; empates sin propuesta, «ING.» como ingeniero y regla de los gastos de viaje | reviewer | 6 | critico | `feature/F-084-casado-partida-por-nombre` |
 
 ## Blocked
 
@@ -17,9 +19,7 @@ _Nada esperando revisión._
 
 ## In progress
 
-| # | Feature | La tiene | Prioridad | Rigor | Rama |
-|---|---|---|---|---|---|
-| F-084 | Casado de partida por nombre: comparar primero exacto y después fonético, solo contra la descripción corta; empates sin propuesta, «ING.» como ingeniero y regla de los gastos de viaje | implementer | 6 | critico | `feature/F-084-casado-partida-por-nombre` |
+_Ninguna feature en implementación._
 
 ## Spec aprobada
 
@@ -147,7 +147,7 @@ Petición del humano el 2026-12-03 («sí, da de alta la de la caja»), tras el 
 
 ### F-084 · Casado de partida por nombre: comparar primero exacto y después fonético, solo contra la descripción corta; empates sin propuesta, «ING.» como ingeniero y regla de los gastos de viaje
 
-estado **en curso** · spec aprobada el 2026-12-12 · prioridad 6 · rigor `critico` · SDD sí · rama `feature/F-084-casado-partida-por-nombre`
+estado **en QA / revisión** · spec aprobada el 2026-12-12 · prioridad 6 · rigor `critico` · SDD sí · rama `feature/F-084-casado-partida-por-nombre`
 
 Petición del humano el 2026-12-03 («primero comparar sin la tolerancia fonética y luego, si no encuentra más, pasar a fonética» y «mete también que compare solo contra descripción corta»), tras el diagnóstico del líder (solo lectura en Sigrid y simulación local con el código del transfer) de dos correos de Administración del mismo día.
 CASO 1 (obra 0729, noviembre 2026): a un trabajador con categoría «ING. INSTALACIONES» y sin parte anterior en la obra se le propone la 18.65 «INST. INTERIOR BAÑO STAFF M» (costes directos, fontanería) con método `auto_nombre`, y sus vinculados (teléfono, caja, gasoil, vehículo) la heredan. Causas, todas en `partida_matcher.py`: (a) el nombre se busca en `res` + `tex` (el texto largo del pliego) con `phonetic_fold` y distancia OSA ≤ 1, y el nombre de pila del trabajador, de cuatro letras, casa con la palabra «irán» del texto de la partida; (b) la categoría casa al 50 % (el umbral) porque «INSTALACIONES» casa por prefijo con la abreviatura «INST.»; (c) «ING.» no se reconoce como ingeniero (`_MANDO_CI` no lo tiene y el prefijo exige 4 letras), así que el ámbito es CI+CD y no solo CI; (d) 13 hojas empatan a 1.0 y gana la primera del presupuesto (`match_partida` se queda con la primera en un empate, en contra de la regla «nunca la primera» del resto de la propuesta). Simulado: solo con comparación exacta del nombre, el casado por categoría empata entre 67 hojas y propone otra de costes directos (02.01.31); con «ING.» = ingeniero casan solo CI.01.16 y CI.01.17 «INGENIERO INSTALACIONES» (misma descripción), y sin propuesta por empate la app pasa a «último parte», que traslada CI.01.16 (la de su última obra). No se ha escrito nada en Sigrid con la 18.65 (comprobado el 2026-12-03).
