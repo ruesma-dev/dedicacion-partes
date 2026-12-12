@@ -109,6 +109,18 @@ pytest services/dedicacion-front/tests/test_f084_front.py          → 1 failed
 rotulo_del_metodo_viaje            assert 'viaje: "regla de viajes",' in 'function rotuloOrigen(metodo, origen) {…'
 ```
 
+### T8 · `docs/ARCHITECTURE.md` (R21)
+
+```
+pytest services/dedicacion-transfer/tests/test_f084_docs.py        → 4 failed, 1 passed
+el_parte_anterior_es_la_ultima_linea   AssertionError: gana la partida de la **última** línea con `can` > 0
+el_casamiento                          assert 0 == 1
+el_vinculado_y_los_viajes              assert 'la última línea, como el parte anterior' in '22. <a id="regla-vinculado">…'
+la_decision_con_su_fecha_y_su_spec     AssertionError: specs/F-084-casado-partida-por-nombre/
+```
+
+**Sin RED**: la cabecera de `partida_matcher.py`, que se escribió en T4.
+
 ## Portero de partida (2026-12-12, sin cambios de F-084)
 
 - 1.ª pasada: rojo solo por

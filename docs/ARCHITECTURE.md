@@ -760,19 +760,31 @@ Réplica del patrón validado en `partes-transfer`. Contrato de dos fases:
       el preflight), la del primer paso que dé una, en este orden: (1) **parte
       anterior**: el mes más reciente con líneas `M*` del recurso en un
       parte de trabajo de **esa obra**, del periodo del cuadrante (incluido)
-      hacia atrás hasta `PROPUESTA_MESES_ATRAS` meses; (2) el
-      **casamiento** por nombre y categoría de `partes` (`resolver_normal`);
+      hacia atrás hasta `PROPUESTA_MESES_ATRAS` meses: gana la partida de
+      la **última** línea con `can` > 0 (el mes más reciente; en él, la
+      `fec` más reciente y, a igual `fec`, la última escrita); si ya no es
+      hoja activa, este paso no propone (F-084, D11); (2) el
+      **casamiento** por nombre y categoría (`resolver_normal`);
       (3) **último parte**: el mes más reciente del recurso en **otra**
-      obra, trasladado a esta por código **y** descripción iguales. En (1)
-      y (3) gana la partida (o el par código-descripción) con más `can`
-      sumado en ese mes; un empate, o un traslado a cero o a varias hojas,
-      hace que ese paso no proponga, nunca «la primera». El orden de las
-      filas no cambia nada.
+      obra, trasladado a esta por código **y** descripción iguales. En (3)
+      gana la partida (el par código-descripción) con más `can` sumado en
+      ese mes; un empate, o un traslado a cero o a varias hojas, hace que
+      ese paso no proponga, nunca «la primera». El orden de las filas no
+      cambia nada.
     - **El orden (1) parte anterior → (2) casamiento → (3) último parte**
       es de F-055 (D10, 2026-10-14); en F-050 el último parte iba antes que
       el casamiento. El casamiento da algo casi siempre que haya categoría
       (basta un token de la categoría parecido al rol de alguna hoja), así
       que el último parte **solo actúa cuando el casamiento no da nada**.
+    - **El casamiento** (F-084). El nombre del trabajador se compara solo
+      con la descripción corta de la partida (`res`), nunca con su texto
+      largo: primero palabra a palabra, exacto; si así no casa ninguna
+      hoja, con la tolerancia fonética. La categoría casa con el rol como
+      antes, leyendo `ING`, `ADMVO` y `AYTE` como ingeniero, administrativo
+      y ayudante (también para el ámbito: CI o CI+CD). Si empatan hojas de
+      descripción distinta, el casamiento no propone y decide el último
+      parte; si todas se llaman igual (dos «CAPATAZ», `CI.01.08` y
+      `CI.01.08_1`), la de código menor.
     - **Qué líneas cuentan:** las de partes de trabajo (`con.tip` del
       ajuste) con hora `M*`, `paride` ≠ 0 y partida del presupuesto de la
       obra de su parte (no cuentan las escritas en la obra de pruebas). Toda
@@ -853,7 +865,10 @@ Réplica del patrón validado en `partes-transfer`. Contrato de dos fases:
     orden, a c b») · F-055, `specs/F-055-preflight-rapido/requirements.md`
     R38. El registro usa la definida y la regla solo corre en segundo
     plano: decidido por Pablo Gris el 2026-11-23 (D1-D8) · F-074,
-    `specs/F-074-partida-sin-automatica/requirements.md`.*
+    `specs/F-074-partida-sin-automatica/requirements.md`. La última línea
+    del parte anterior y el casamiento: decididos por Pablo Gris el
+    2026-12-03 (D1, D2) y el 2026-12-12 (D3-D14) · F-084,
+    `specs/F-084-casado-partida-por-nombre/`.*
 20. <a id="regla-cero"></a>**Las líneas del parte se editan, nunca se
     borran.** Al registrar, el transfer no emite ningún `DELETE`: lo que
     antes se borraba e insertaba se **edita en su sitio** (`UPDATE`), y la
@@ -1095,9 +1110,9 @@ Réplica del patrón validado en `partes-transfer`. Contrato de dos fases:
       1. **Historial** («parte anterior», `parte_anterior`): las líneas de
          ese recurso en esa obra con partida `CI*`, en la ventana del
          trabajador (`PROPUESTA_MESES_ATRAS` meses hacia atrás, con el
-         periodo); del último mes, la de más `can` sumado si es la única y
+         periodo); la última línea, como el parte anterior, si su partida
          es hoja activa. Es la **misma** función que el «parte anterior» de
-         [`#regla-partida`](#regla-partida). Empate: este paso no propone.
+         [`#regla-partida`](#regla-partida).
       2. **Su cuenta** (`ci_tipo`): la **única** hoja activa de la obra cuya
          cuenta tiene la subcuenta de la cuenta del vinculado (la «CI de su
          tipo», `CICO13` ↔ `CI.4.13`).
@@ -1109,6 +1124,11 @@ Réplica del patrón validado en `partes-transfer`. Contrato de dos fases:
       4. **Capítulo CI.4 en empate** (`capitulo_ci4`): la **única** empatada
          cuyo código, normalizado y partido por puntos, empieza por `CI` y
          un número igual a 4 (`CI.4.13`, `CI.04.13`; no `CI0.04.05`).
+      5. **Viajes** (tipo `VIAJE`, F-084): no pasan por 2-4. Tras el
+         historial, la partida de viajes de la obra (hoja `CI*` con «VIAJE»
+         o «VIAJES»; varias, la única del CI.4); si no tiene, la del
+         trabajador; si él no tiene, la de vehículos (`CI*` que se llama
+         «VEHICULOS»). Método `viaje`. «GASTOS DESPLAZADOS» no vale.
       Si ninguno decide, la subfila no tiene propuesta y su celda dice «no
       encuentra partida» con el motivo. Estos pasos corren **solo en
       segundo plano** (la cola y el selector), nunca al registrar (F-074).
@@ -1166,7 +1186,12 @@ Réplica del patrón validado en `partes-transfer`. Contrato de dos fases:
     `specs/F-044-recursos-vinculados/requirements.md`. El orden de la
     partida lo enmendó Pablo Gris el 2026-10-28 («el criterio debe ser
     como el principal…»; «ok, preferir CI.4 en empate»; D1-D5 con la A) ·
-    F-068, `specs/F-068-propuesta-vinculado-como-titular/requirements.md`.*
+    F-068, `specs/F-068-propuesta-vinculado-como-titular/requirements.md`.
+    El historial por la última línea, el casado por nombre y los viajes:
+    decididos por Pablo Gris el 2026-12-03 (D1, D2) y el 2026-12-12
+    (D3-D14) · F-084, `specs/F-084-casado-partida-por-nombre/`; regla de
+    viajes de la Dirección de Administración y Control de Costes, correo
+    del 2026-12-03.*
 
     Al sincronizar, de sus líneas en Sigrid no se trae nada
     ([`#regla-traer-sigrid`](#regla-traer-sigrid)); al registrar, la suya
