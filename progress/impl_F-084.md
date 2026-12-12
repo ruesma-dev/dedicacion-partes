@@ -78,6 +78,26 @@ RED**: R4 entero, el orden puro de R10 y R19; y, de los demás, lo que ya valía
 (la fonética sin ninguna exacta, el 0,92 de dos palabras, los empates por debajo
 de la mejor clave y R8 cuando la menor ya iba delante).
 
+### T5 · Los viajes (R11-R17), con `reglas_vinculados.py` de antes
+
+```
+pytest services/dedicacion-transfer/tests/test_f084_viajes.py      → 40 failed, 11 passed in 1.94s
+r12_la_cola_propone_la_partida_de_viajes       {'paride': 82210, … 'ci_tipo'} == {'paride': 82420, … 'viaje'}
+r16_ni_por_su_cuenta_ni_por_su_nombre[30]      {'paride': 82210, … 'ci_tipo'} == {'paride': 80001, … 'viaje'}   («GASTOS ESTABLECIMIENTO»)
+r16_ni_por_su_cuenta_ni_por_su_nombre[32]      {'paride': 82217, … 'ci_tipo'} == {'paride': 80001, … 'viaje'}   («GASTOS DESPLAZADOS»)
+r14_cada_viaje_con_su_titular                  (82210, 82217) == (80001, 80002)
+r15_titular_sin_partida_a_vehiculos            {'paride': 82210, … 'ci_tipo'} == {'paride': 82309, … 'viaje'}
+r13_r15_sin_propuesta_con_su_motivo… (2)       {'paride': 82210, …} is None
+r17_la_guardada_de_viaje_es_propia             'viaje' in ('parte_anterior', 'ci_tipo', 'auto_nombre', …)
+r17_el_preflight_escribe_la_guardada_tal_cual  ('escribir', …, None, None) == ('escribir', … 'partida de viajes')
+r17_el_preflight_omite_la_que_ya_no_es_hoja    ('escribir', None) == ('omitir', 'CI.4.20')
+r12…r15 sobre `partida_de_viaje` y `es_viaje` (27)   AttributeError: no existen
+```
+
+**Sin RED**: R11 (como en F-068), el historial por delante y, de R16, el titular
+en `CD`, postventa o VAR. «Los motivos caben» pasa porque sin texto sale el
+código.
+
 ## Portero de partida (2026-12-12, sin cambios de F-084)
 
 - 1.ª pasada: rojo solo por
