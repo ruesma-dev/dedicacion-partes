@@ -1373,11 +1373,12 @@
         "Spec SDD aprobada por el humano; `bash harness/init.sh` en verde; review APROBADA contra `CHECKPOINTS.md`.",
         "El caso de la 0729 (categoría «ING. INSTALACIONES», presupuesto con CI.01.16/CI.01.17 «INGENIERO INSTALACIONES» y partidas de fontanería cuyo texto largo dice «irán») queda cubierto por un test unitario y ya no propone ninguna partida de costes directos."
       ],
-      "status": "todo",
+      "status": "in_progress",
       "sdd": true,
       "rigor": "critico",
       "priority": 6,
-      "branch": "feature/F-084-casado-partida-por-nombre"
+      "branch": "feature/F-084-casado-partida-por-nombre",
+      "spec_aprobada": "2026-12-12"
     },
     {
       "id": "F-085",

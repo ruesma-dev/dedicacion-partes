@@ -191,7 +191,7 @@ En `#regla-vinculado`, «Partida», un punto 5 tras el 4:
 >    DESPLAZADOS» no vale.
 
 Firma: «Decidido por Pablo Gris el 2026-12-03 (D1, D2) y el 2026-12-12
-(D3-D11) y el AAAA-MM-DD (D12-D14) · F-084,
+(D3-D14) · F-084,
 `specs/F-084-casado-partida-por-nombre/`; regla de viajes de la Dirección de Administración y Control de Costes, correo del 2026-12-03».
 
 ## 7. Frontera
@@ -229,12 +229,12 @@ titular y 7 de 1.500 del vinculado (explore §6).
 | D9 Cómo se reconocen «viajes» y «vehículos» | (a) por `res`: viajes = `CI*` con «VIAJE(S)»; vehículos = `CI*` que se llama «VEHICULO(S)»; varias ⇒ la única del CI.4, si no, sin propuesta; (b) por cuenta: no vale, «VIAJES Y DESPLAZAMIENTOS» lleva `CICO20`, `CICO17` (la de «GASTOS DESPLAZADOS») o ninguna | (a) | **(a)**, el humano el 2026-12-12 («ok a lo demas») |
 | D10 Propuestas guardadas antes de desplegar | (a) se quedan (no caducan, F-055); (b) M3: el humano borra en la base `dedicacion` las `propuesta_*` `auto_*` sin elegida de los periodos abiertos y la cola las recalcula; (c) código en la api para invalidarlas | (b) | **(a)**, el humano el 2026-12-12 («d10 a»): R23 y M3 salen |
 | D11 Paso 1, «parte anterior» | — | — | **La última, no la de más horas**, el humano el 2026-12-12 («1 parte anterior, usa la ultima, no la de mas horas. asi 2, casamiento, seria solo si no ha estado en esta obra»). Cambia F-050/F-055: los tests que caen, uno a uno en R20 |
-| D12 Qué es «la última» | (a) la del mes más reciente; en él, la de `fec` más reciente; a igual `fec`, la de mayor `ide` (la última escrita); (b) solo `ide`; (c) `pos`. En los 712 pares, las tres eligen lo mismo: en 19 de los 21 meses con varias partidas todas tienen la misma `fec` (el último día), y solo una regularización con `fec` atrasada separa `fec` de `ide`. Las tres, con `can` > 0: una línea a 0 o negativa no es trabajo, anula o quita horas de esa partida; contarlas cambiaría 2 de 712 pares y 5 de 1.500, a proponer justo la partida vaciada | (a), con `can` > 0 | |
-| D13 Alcance | (a) el paso 1 del titular y el historial del vinculado (la misma `previa_en_obra`); el paso 3 sigue con la de más `can` del último mes; (b) también el paso 3; (c) solo el titular (el vinculado necesitaría su propia función). Vinculado: 0 cambios en 1.023 líneas; paso 3: 0 en las 466 (con F-084 ninguna llega a él). En el paso 3 el recurso está en varias obras el mismo mes, y «la última» sería la del último parte escrito, no la de su trabajo | (a) | |
-| D14 La última ya no es hoja activa | (a) el paso 1 no propone y sigue el casamiento, como hoy; (b) la última que sí lo sea (lectura literal de «casamiento solo si no ha estado en esta obra»). 0 casos en las 466; una partida de baja suele ser un presupuesto reorganizado, y las anteriores son aún más viejas | (a) | |
+| D12 Qué es «la última» | (a) la del mes más reciente; en él, la de `fec` más reciente; a igual `fec`, la de mayor `ide` (la última escrita); (b) solo `ide`; (c) `pos`. En los 712 pares, las tres eligen lo mismo: en 19 de los 21 meses con varias partidas todas tienen la misma `fec` (el último día), y solo una regularización con `fec` atrasada separa `fec` de `ide`. Las tres, con `can` > 0: una línea a 0 o negativa no es trabajo, anula o quita horas de esa partida; contarlas cambiaría 2 de 712 pares y 5 de 1.500, a proponer justo la partida vaciada | (a), con `can` > 0 | **(a)**, el humano el 2026-12-12 («ok» a la spec) |
+| D13 Alcance | (a) el paso 1 del titular y el historial del vinculado (la misma `previa_en_obra`); el paso 3 sigue con la de más `can` del último mes; (b) también el paso 3; (c) solo el titular (el vinculado necesitaría su propia función). Vinculado: 0 cambios en 1.023 líneas; paso 3: 0 en las 466 (con F-084 ninguna llega a él). En el paso 3 el recurso está en varias obras el mismo mes, y «la última» sería la del último parte escrito, no la de su trabajo | (a) | **(a)**, el humano el 2026-12-12 («ok» a la spec) |
+| D14 La última ya no es hoja activa | (a) el paso 1 no propone y sigue el casamiento, como hoy; (b) la última que sí lo sea (lectura literal de «casamiento solo si no ha estado en esta obra»). 0 casos en las 466; una partida de baja suele ser un presupuesto reorganizado, y las anteriores son aún más viejas | (a) | **(a)**, el humano el 2026-12-12 («ok» a la spec) |
 
-Con D12 (b) o (c) solo cambia `_clave_ultima`; con D13 (b), también
-`ultima_de_recurso` y sus tests (R20 crece); con D14 (b), R25 se invierte.
+**Spec y plan aprobados por el humano el 2026-12-12** («ok»): no queda ninguna
+decisión abierta.
 
 ## 9. Riesgos y alternativas descartadas
 

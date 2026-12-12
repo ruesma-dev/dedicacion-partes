@@ -75,7 +75,7 @@ Tarda unos minutos (40 presupuestos y el historial de dos años).
 | Paso | Código | Esperado |
 |---|---|---|
 | M1 | copia principal (`dev`) | `coinciden con lo escrito 453 de 466 · por parte anterior 423` y `lineas 466 · llegan al casamiento 43 · coinciden con lo escrito 31 · propuestas fuera de CI 2`; para `1619681` y `2481800`, una línea por obra de noviembre, casi todas de `CD` (en la 0729, `18.65` y `02.01.31`). Comprobado por el spec-author el 2026-12-12 con `dev` (`f1040c7`), las dos líneas |
-| M2 | rama F-084 (D1-D11 decididas; D12-D14 como recomienda design §8) | `coinciden con lo escrito 457 de 466 · por parte anterior 423` y `lineas 466 · llegan al casamiento 43 · coinciden con lo escrito 35 · propuestas fuera de CI 0`; para los dos recursos, ningún casamiento fuera de `CI*` (con `ING` su ámbito es solo `CI`) y en la 0729 `CI.01.16` |
+| M2 | rama F-084 (D1-D14 decididas) | `coinciden con lo escrito 457 de 466 · por parte anterior 423` y `lineas 466 · llegan al casamiento 43 · coinciden con lo escrito 35 · propuestas fuera de CI 0`; para los dos recursos, ningún casamiento fuera de `CI*` (con `ING` su ámbito es solo `CI`) y en la 0729 `CI.01.16` |
 
 D11 no mueve estas cifras con ninguna opción de D12-D14 (`progress/explore_F-084.md`
 §6): el paso 1 propone lo mismo en las 466 líneas.

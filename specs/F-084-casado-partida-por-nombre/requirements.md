@@ -7,9 +7,8 @@ tablas de rótulos** de la api y del front (design §1). Origen: dos correos de
 Administración del 2026-12-03 (la 0729 y los viajes). Medida:
 `progress/explore_F-084.md`.
 
-**Decidido por el humano**: D1 y D2 el 2026-12-03; D3-D10 y D11 el 2026-12-12
-(citas en design §8). Lo marcado `[D12]`-`[D14]` sigue la opción recomendada
-y cambia si el humano elige otra.
+**Decidido por el humano**: D1 y D2 el 2026-12-03; D3-D14 el 2026-12-12
+(citas en design §8). No queda ninguna abierta.
 
 Glosario. **Casamiento**: el paso (2) de `#regla-partida` (`resolver_normal` →
 `match_partida`). **Casar por nombre**: salir `auto_nombre`. **`res`**: la
