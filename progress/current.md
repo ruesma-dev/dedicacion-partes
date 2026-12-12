@@ -523,7 +523,7 @@ desplegada el 2026-10-19. F-057 cerrada el 2026-10-19 y desplegada el
 ## ⚠ Lo que espera al humano
 
 - **F-084 (cerrada, sin desplegar):** MANUAL M1-M2 hechas por el líder, cumplen (`progress/manual_F-084.md`).
-  - **Aviso (T12, dado al humano al cerrar):** `partes` tiene el mismo fallo de casado en sus dos copias de `partida_matcher.py` (`partes-persistencia` y `partes-front`) Además, decide el humano la nota de que la nuestra ya no es copia literal en la lista de `CLAUDE.md` (O4 de la review).
+  - **Aviso (T12, dado al humano al cerrar):** `partes` tiene el mismo fallo de casado en sus dos copias de `partida_matcher.py` (`partes-persistencia` y `partes-front`). Además, decide el humano la nota de que la nuestra ya no es copia literal en la lista de `CLAUDE.md` (O4 de la review).
   - **`azure-apps`:** `fae53d0`, `a2364cf` y el de la cabecera de F-090 ya en `dev`, pendientes de push del humano (`pull --rebase` y después `push`).
   - **Despliegue, en este orden:** transfer → api → front (design §1).
   - **Antes de que Administración vincule los recursos `VIAJE`:** un viaje guardado con «la del trabajador» no sigue a la propuesta del titular si esta cambia (O2 de la review; design §9).
