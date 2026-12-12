@@ -15,4 +15,4 @@ Rama `feature/F-084-casado-partida-por-nombre` (copia de trabajo `../porcentajes
 - [x] T10: cobertura y mutación de las líneas cambiadas, con los supervivientes analizados en `progress/impl_F-084.md`  |  Verificación: `python -m harness.mutacion --feature F-084` → `progress/mutacion_F-084.md` válido, 0 supervivientes sin justificar
 - [ ] T11: MANUAL (humano o líder; **solo lectura** de Sigrid), R22: M1 y M2 de `progress/manual_F-084.md` con el código de la rama  |  Verificación: MANUAL (humano): comandos y lo esperado en `progress/manual_F-084.md`; resultado real anotado ahí
 - [ ] T12: líder, al cerrar: avisar al humano de que `partes` tiene el mismo fallo de casado en sus dos copias (`services/partes-persistencia/…/partida_matcher.py` y `services/partes-front/…/partida_matcher.py`, la que usa el selector de `partes-front`), con el enlace a esta spec; sin tocar `partes`  |  Verificación: aviso anotado en `progress/current.md` y en el resumen final
-- [ ] T13: ejecutar `bash harness/init.sh` en verde  |  Verificación: `bash harness/init.sh` sin `[KO]`
+- [x] T13: ejecutar `bash harness/init.sh` en verde  |  Verificación: `bash harness/init.sh` sin `[KO]`

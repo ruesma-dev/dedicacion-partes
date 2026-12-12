@@ -1,5 +1,19 @@
 # F-084 · Informe del implementer (`critico`)
 
+## Hecho
+
+- **Parte anterior**: la partida de la última línea con `can` > 0 (mes, `fec`,
+  `ide`), no la del mes que más `can` suma. Igual en los vinculados.
+- **Casador**: primero el nombre exacto y solo si ninguna casa, el parecido;
+  el nombre, solo contra la descripción corta; `ING`, `ADMVO` y `AYTE` enteras
+  en la categoría; empate de descripciones distintas, sin propuesta.
+- **Viajes vinculados**: partida de viajes → la del trabajador → vehículos.
+
+Producción: en el transfer, `partida_matcher.py`, `propuesta_partida.py`,
+`reglas_vinculados.py`, `registro_vinculados.py` y `sigrid_write_client.py` (dos
+columnas más en dos `SELECT`); en la api, `registro_sigrid.py` y
+`envio_registro.py`; en el front, `app.js` (el rótulo). Y `docs/ARCHITECTURE.md`.
+
 ## Fase RED
 
 ### T1 · El parte anterior (R24-R28), con el código de antes
@@ -147,3 +161,58 @@ ya se hizo en F-055. Además, los constructores de filas `_h` (F-050) y `_l`
   (`1 failed, 1416 passed`, no existía `nieto.pid`), con varias suites de otros
   proyectos corriendo a la vez en la máquina.
 - 2.ª pasada: `ENTORNO LISTO`; raíz `2344 passed, 47 skipped in 1551.19s`.
+
+## `bash harness/init.sh` final (T13, 2026-12-12)
+
+- 1.ª pasada, roja: solo en la raíz,
+  `test_f059_r7_el_arranque_va_antes_y_se_para_al_terminar[…30-2-TIMEOUT]`
+  (`1 failed, 1427 passed`; el proceso nieto seguía vivo 0,5 s después de
+  matarlo). Servicios en verde. **No es el `r9` conocido**, pero es del mismo
+  fichero y mecanismo; F-084 no toca ni el test ni `harness/*.py`, y el fichero
+  pasó solo 3 de 3 veces (98 passed). Se atribuye a la carga, sin demostrarlo.
+- 2.ª pasada, mismo árbol: `ENTORNO LISTO`, sin `[KO]` (servicios por caché).
+
+## Decisiones y desviaciones de la spec
+
+- R8: si coinciden descripción **y** código, gana el menor `ide`. La spec no lo
+  dice; sin ello, el resultado dependería del orden de las filas.
+- AYTE (D4 a): implementada tal cual. El líder leyó en Sigrid las categorías:
+  la única con «AYTE» es «AYTE. ALBAÑIL», que ya buscaba en CI y CD por
+  «albañil». No cambia nada hoy.
+- `text_match.py` y `partida_catalog.py`, byte a byte como estaban (R19).
+
+## Tests por requisito (`test_f084_rN_…`)
+
+R1-R10 y R19, `test_f084_casado.py`; R11-R17, `test_f084_viajes.py`; R18,
+`test_f084_viajes.py` (motivos), `test_f084_api.py` y `test_f084_front.py`; R20,
+la tabla de arriba y las suites anteriores; R21, `test_f084_docs.py`; R22,
+MANUAL; R23, retirado; R24-R28, `test_f084_parte_anterior.py`.
+
+## Evidencias
+
+| Evidencia | Resultado |
+|---|---|
+| Tests | raíz 2344 passed, 47 skipped; api 2059 passed (5 de F-084); front 851 passed (1); transfer 2551 passed (154) |
+| Cobertura de las líneas cambiadas | `PUERTA COBERTURA`: 100,0 % de 87 (87/87, umbral 90 %, nivel `critico`) |
+| Mutación | `python -m harness.mutacion --feature F-084` sobre `d8a6ea4` (después, solo tests y papeleo): 65 generados, 38 candidatos (uno por línea), 38 evaluados: 35 muertos, **3 supervivientes**, 0 timeouts; 814,8 s, 4 workers |
+| Ronda a mano | 21 mutantes de orden y literales: 18 muertos, 1 hueco cerrado con test (R5), **2 supervivientes** |
+| Tiempo de las suites | raíz 1298,4 s; api 275,6 s; front 267,3 s; transfer 107,2 s |
+| Capa e2e | N/A: ningún servicio declara el bloque e2e |
+
+**Los 5 supervivientes se proponen como equivalentes; falta la aceptación
+escrita del humano.** Demostración de cada uno en `progress/mutacion_F-084.md`:
+
+1. `partida_matcher.py:205`, `strict=True` → `False`: las dos listas miden igual.
+2. `propuesta_partida.py:110`, `ano * 100` → `* 101`: mismo orden con meses 1-12.
+3. `reglas_vinculados.py:314`, `n is None` → `not n`: un nodo siempre es verdadero.
+4. E1, `partida_matcher.py`, rol exacto y puntuación del rol, permutados: con
+   rol exacto la puntuación ya es la máxima.
+5. E21, `registro_vinculados.py`, `ci` sin `titular=titular`: se llama en la
+   misma vuelta del bucle.
+
+## Pendiente
+
+- MANUAL del líder (T11, R22): M1 y M2 de `progress/manual_F-084.md`, solo
+  lectura. T12: aviso al humano de que `partes` tiene el mismo fallo de casado.
+- Documento del ecosistema: no aplica, no cruza la frontera (design §7).
+- Fuera de alcance: las propuestas ya guardadas no se recalculan (D10 a).
