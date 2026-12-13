@@ -3407,6 +3407,7 @@ Rama `feature/F-090-orden-parte-delegacion` · `sdd: true` · rigor `critico` ·
 - **Ecosistema.** `azure-apps/dedicacion.md` `49cdd0e` y `7badbb9`, pendientes de push del humano.
 - **Medido para D1.** En la postventa de noviembre, 23 de 57 titulares tienen los auxiliares separados por la misma causa: F-091 (`pending`).
 - **Pendiente.** Push de `dev` y de `azure-apps`; desplegar solo el transfer antes de registrar diciembre; T9 (humano): registrar diciembre con los dos delegados en la misma tanda y mirar el parte. Noviembre lo ordena Administración a mano.
+- **Desplegada (2026-12-13).** Transfer `r20261213-2013`, api `r20261213-2016` y front `r20261213-2018` (F-084 y F-090 juntas), `Healthy` y 100 % del tráfico, modo real; `azure-apps` `7c977db`.
 
 ## 2026-12-12 · F-084 · Partida propuesta: la última del parte anterior, casado por nombre exacto y regla de viajes
 
@@ -3416,3 +3417,4 @@ Rama `feature/F-084-casado-partida-por-nombre` · `sdd: true` · rigor `critico`
 - **Verificado.** `init.sh` en verde (transfer 2554, api 2059, front 851, raíz 2344 + 47 skipped), cobertura 87/87. Review principal APROBADA en la pasada 2 (la 1.ª pidió documentar `viaje` y dos tests); mutación: 35 de 38 muertos y 5 equivalentes aceptados (3 de la herramienta y 2 a mano); review de evidencias APROBADA, con la campaña repetida. MANUAL M1-M2 (solo lectura, octubre y noviembre): de 453 a 457 coincidencias con lo escrito, de 466, y ninguna propuesta fuera de CI (`progress/manual_F-084.md`).
 - **Ecosistema.** `azure-apps/dedicacion.md` `fae53d0`, `a2364cf` y el de la cabecera de F-090, pendientes de push del humano.
 - **Pendiente.** Push de `dev` y de `azure-apps`; desplegar transfer → api → front. Aviso a `partes`: el mismo fallo de casado en `partes-persistencia` y `partes-front`. Las propuestas ya guardadas no se recalculan (D10). Antes de vincular los recursos `VIAJE`, ver el riesgo de design §9.
+- **Desplegada (2026-12-13).** Transfer `r20261213-2013`, api `r20261213-2016` y front `r20261213-2018` (F-084 y F-090 juntas), `Healthy` y 100 % del tráfico, modo real; `azure-apps` `7c977db`.
